@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="1795944135">
+<meta name="rr-build" content="1795944517">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151517">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -703,7 +703,7 @@ function fromData(d){
   const cards=(Array.isArray(d.cards)?d.cards:[]).map(c=>{if(c&&c.type==="note"){c=Object.assign({},c,{type:"intro",note:true})}if(c&&c.type==="multi"){c=Object.assign({},c,{type:"body",mg:c.layout||"2x3",dim:0})}const t=TYPES[c.type]?c.type:"body";const raw=c.f||c,n=newCard(t,raw);
     if(t!=="grid"&&c.mg==="free"){const L=layClean(c.lay,0);if(L!==undefined){n.mg="free";n.lay=L}}
     if(t!=="grid"&&c.mg==="col"&&Array.isArray(c.boxes)&&c.boxes.length){n.mg="col";n.boxes=c.boxes.slice(0,24).map(b=>({x:Math.max(-1600,Math.min(1000,+b.x||0)),y:Math.max(-1600,Math.min(1000,+b.y||0)),w:Math.max(80,Math.min(1600,+b.w||400)),h:Math.max(80,Math.min(1600,+b.h||400))}))}
-    if(t!=="grid"&&(LAYOUTS[c.mg]||n.mg==="free"||n.mg==="col")){n.mg=n.mg||c.mg;n.slots=newSlots();ensureSlots(n,Array.isArray(c.slots)?c.slots.length:0);n.si=0;if(c.fit==="cover")n.fit="cover";if(isFinite(c.gg))n.gg=Math.max(0,Math.min(120,+c.gg));if(isFinite(c.gh2))n.gh2=Math.max(30,Math.min(85,+c.gh2));for(const k of ["gx","gy","gm","gmT","gmB","gmL","gmR"])if(isFinite(c[k]))n[k]=Math.max(0,Math.min(200,+c[k]));if(isFinite(c.gz))n.gz=Math.max(30,Math.min(200,+c.gz))}
+    if(t!=="grid"&&(LAYOUTS[c.mg]||n.mg==="free"||n.mg==="col")){n.mg=n.mg||c.mg;for(const k of ["gox","goy"])if(isFinite(c[k])&&c[k])n[k]=Math.max(-1300,Math.min(1300,Math.round(+c[k])));n.slots=newSlots();ensureSlots(n,Array.isArray(c.slots)?c.slots.length:0);n.si=0;if(c.fit==="cover")n.fit="cover";if(isFinite(c.gg))n.gg=Math.max(0,Math.min(120,+c.gg));if(isFinite(c.gh2))n.gh2=Math.max(30,Math.min(85,+c.gh2));for(const k of ["gx","gy","gm","gmT","gmB","gmL","gmR"])if(isFinite(c[k]))n[k]=Math.max(0,Math.min(200,+c[k]));if(isFinite(c.gz))n.gz=Math.max(30,Math.min(200,+c.gz))}
     if(c.type==="checklist"){n.dim=0;n.decos.push({t:"memo",text:(String(raw.head||"").trim()?raw.head+"\n":"")+String(raw.item||""),x:null,y:null,s:(+c.ms||100)/100,chk:!!c.chk,hf:c.hf,hfH:c.hfH})}
     if(Array.isArray(c.decos))for(const o of c.decos)if(o&&DECO[o.t])n.decos.push({mst:o.t==="memo"&&o.mst&&typeof o.mst==="object"?JSON.parse(JSON.stringify(o.mst)):undefined,chk:o.t==="memo"?!!o.chk:undefined,hf:typeof o.hf==="string"?o.hf:undefined,hfH:typeof o.hfH==="string"?o.hfH:undefined,t:o.t,text:String(o.text||""),x:typeof o.x==="number"?o.x:null,y:typeof o.y==="number"?o.y:null,s:typeof o.s==="number"?o.s:1,fw:+o.fw>=100&&+o.fw<=900?+o.fw:undefined,rot:+o.rot||0,st:o.st&&typeof o.st==="object"?JSON.parse(JSON.stringify(o.st)):undefined});
     for(const [k,dt] of [["badge","badge"],["bubble","bubble"],["comment","box"]])if(typeof raw[k]==="string"&&raw[k].trim())n.decos.push({t:dt,text:raw[k],x:null,y:null,s:1});for(const k of ["px","py","ox","oy","zoom","dim","gh","gs","scale","ls","lh"])if(typeof c[k]==="number")n[k]=c[k];if(["mirror","blur","color","black","white"].includes(c.fill))n.fill=c.fill;if(/^#[0-9a-f]{6}$/i.test(c.gc||""))n.gc=c.gc;if(c.fw&&typeof c.fw==="object"){n.fw={};for(const k in c.fw)if(+c.fw[k]>=100&&+c.fw[k]<=900)n.fw[k]=+c.fw[k]}
@@ -727,7 +727,7 @@ function fromData(d){
 }
 function toData(){const r=toDataRaw();r.pid=S.pid;r.cards.forEach((o,i)=>{const c=S.cards[i];if(c.img)o.m=mid(c.img);if(c.slots)o.slots=c.slots.map(q=>({m:q.img?mid(q.img):null,px:q.px,py:q.py,zoom:q.zoom,fillc:q.fillc||undefined}));if(c.si)o.si=c.si;
   o.idecos=c.decos.map((d,j)=>d.t==="img"&&d.img?{j,m:mid(d.img),rot:d.rot||0,shape:d.shape,iz:d.iz,ix:d.ix,iy:d.iy,bw:d.bw,bc:d.bc,x:d.x,y:d.y,s:d.s}:null).filter(Boolean);if(c.fs)o.fs=c.fs});return r}
-function toDataRaw(){return {brandLock:!!S.brandLock,brandCat:S.brandCat,id:S.id,corner:S.corner,hl:S.hl,hdr:S.hdr,hdrPos:S.hdrPos,subBox:S.subBox,ac:S.ac,fontT:S.fontT,fontB:S.fontB,hwa:S.hwa,hwb:S.hwb,showHeader:S.showHeader,sample:S.sample,check:S.check,caption:S.caption,cards:S.cards.map(c=>({type:c.type,f:c.f,mg:c.mg||undefined,lay:c.mg==="free"?(c.lay||null):undefined,boxes:c.mg==="col"?c.boxes:undefined,fit:c.mg?c.fit:undefined,gg:c.mg&&c.gg!=null?c.gg:undefined,gx:c.mg&&c.gx!=null?c.gx:undefined,gy:c.mg&&c.gy!=null?c.gy:undefined,gm:c.mg&&c.gm!=null?c.gm:undefined,gh2:c.mg?c.gh2:undefined,gmT:c.mg?c.gmT:undefined,gmB:c.mg?c.gmB:undefined,gmL:c.mg?c.gmL:undefined,gmR:c.mg?c.gmR:undefined,gz:c.mg&&c.gz?c.gz:undefined,splitInit:c.splitInit||undefined,rule:c.rule||undefined,bg:c.bg||undefined,psh:c.psh&&c.psh.on?c.psh:undefined,tc:c.tc||undefined,tsh:typeof c.tsh==="boolean"?c.tsh:undefined,note:c.note||undefined,chk:c.chk||undefined,hf:c.hf||undefined,hfH:c.hfH||undefined,ms:c.ms||undefined,ty:c.ty||undefined,off:c.off&&Object.keys(c.off).length?c.off:undefined,px:c.px,py:c.py,ox:c.ox||0,oy:c.oy||0,zoom:c.zoom,dim:c.dim,scale:c.scale,ls:c.ls,lh:c.lh,gh:c.gh,gs:c.gs,gc:c.gc,fill:c.fill,decos:c.decos.filter(o=>o.t!=="img").map(o=>({t:o.t,mst:o.mst||undefined,chk:o.chk||undefined,hf:o.hf||undefined,hfH:o.hfH||undefined,text:o.text,x:o.x,y:o.y,s:o.s,fw:o.fw,rot:o.rot||0,st:o.st||undefined})),fw:c.fw}))}}
+function toDataRaw(){return {brandLock:!!S.brandLock,brandCat:S.brandCat,id:S.id,corner:S.corner,hl:S.hl,hdr:S.hdr,hdrPos:S.hdrPos,subBox:S.subBox,ac:S.ac,fontT:S.fontT,fontB:S.fontB,hwa:S.hwa,hwb:S.hwb,showHeader:S.showHeader,sample:S.sample,check:S.check,caption:S.caption,cards:S.cards.map(c=>({type:c.type,f:c.f,mg:c.mg||undefined,gox:c.mg&&c.gox?c.gox:undefined,goy:c.mg&&c.goy?c.goy:undefined,lay:c.mg==="free"?(c.lay||null):undefined,boxes:c.mg==="col"?c.boxes:undefined,fit:c.mg?c.fit:undefined,gg:c.mg&&c.gg!=null?c.gg:undefined,gx:c.mg&&c.gx!=null?c.gx:undefined,gy:c.mg&&c.gy!=null?c.gy:undefined,gm:c.mg&&c.gm!=null?c.gm:undefined,gh2:c.mg?c.gh2:undefined,gmT:c.mg?c.gmT:undefined,gmB:c.mg?c.gmB:undefined,gmL:c.mg?c.gmL:undefined,gmR:c.mg?c.gmR:undefined,gz:c.mg&&c.gz?c.gz:undefined,splitInit:c.splitInit||undefined,rule:c.rule||undefined,bg:c.bg||undefined,psh:c.psh&&c.psh.on?c.psh:undefined,tc:c.tc||undefined,tsh:typeof c.tsh==="boolean"?c.tsh:undefined,note:c.note||undefined,chk:c.chk||undefined,hf:c.hf||undefined,hfH:c.hfH||undefined,ms:c.ms||undefined,ty:c.ty||undefined,off:c.off&&Object.keys(c.off).length?c.off:undefined,px:c.px,py:c.py,ox:c.ox||0,oy:c.oy||0,zoom:c.zoom,dim:c.dim,scale:c.scale,ls:c.ls,lh:c.lh,gh:c.gh,gs:c.gs,gc:c.gc,fill:c.fill,decos:c.decos.filter(o=>o.t!=="img").map(o=>({t:o.t,mst:o.mst||undefined,chk:o.chk||undefined,hf:o.hf||undefined,hfH:o.hfH||undefined,text:o.text,x:o.x,y:o.y,s:o.s,fw:o.fw,rot:o.rot||0,st:o.st||undefined})),fw:c.fw}))}}
 function persist(){try{localStorage.setItem("rr-kit",JSON.stringify(toData()))}catch(e){}}
 function newPid(){return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function restore(){try{const t=localStorage.getItem("rr-kit");if(t)return fromData(JSON.parse(t))}catch(e){}return fromData(SAMPLE)}
@@ -838,7 +838,7 @@ const ph=c=>c&&isSlotted(c)&&c.slots?c.slots[c.si||0]:c;
 const LAYOUTS={"2x1":[2,1],"1x2":[1,2],"2x2":[2,2],"2x3":[2,3],"3x2":[3,2],"3x3":[3,3],"h2":[2,0],"h3":[3,0],"h4":[4,0]};
 /* 자유 분할(free): c.lay 나무 {d:"h"(좌우)|"v"(위아래), s:[비율], k:[자식|null]} · null 하나가 사진 칸
    자유 배치(col): c.boxes=[{x,y,w,h}] (사진 자리 안쪽을 0~1000으로 본 값, 뒤에 있을수록 위에 그려짐) */
-function innerBox(c){const B=c.type==="split"?{x:0,y:0,w:W,h:SPLIT_H}:{x:0,y:0,w:W,h:H},m=c.gm??48,mT=c.gmT??m,mB=c.gmB??m,mL=c.gmL??m,mR=c.gmR??m;return {x:B.x+mL,y:B.y+mT,w:B.w-mL-mR,h:B.h-mT-mB}}
+function innerBox(c){const B=c.type==="split"?{x:c.gox||0,y:c.goy||0,w:W,h:SPLIT_H}:{x:c.gox||0,y:c.goy||0,w:W,h:H},m=c.gm??48,mT=c.gmT??m,mB=c.gmB??m,mL=c.gmL??m,mR=c.gmR??m;return {x:B.x+mL,y:B.y+mT,w:B.w-mL-mR,h:B.h-mT-mB}}
 function layWalk(node,x,y,w,h,gx,gy,out,divs){if(!node){out.push({x,y,w:Math.max(20,w),h:Math.max(20,h)});return}
   const n=node.k.length,hz=node.d==="h",g=hz?gx:gy,tot=node.s.reduce((a,b)=>a+b,0)||1,avail=Math.max(1,(hz?w:h)-g*(n-1));let pos=hz?x:y;
   for(let i=0;i<n;i++){const len=avail*node.s[i]/tot;if(hz)layWalk(node.k[i],pos,y,len,h,gx,gy,out,divs);else layWalk(node.k[i],x,pos,w,len,gx,gy,out,divs);pos+=len;
@@ -869,20 +869,22 @@ function layMerge(c){const refs=leafRefs(c.lay||null),j=c.si||0,r=refs[j];if(!r|
   const nj=ni>r.i?j+1:j-1,a=c.slots[j],b=c.slots[nj],keep=a&&a.img?a:b&&b.img?b:a,lo=Math.min(r.i,ni);
   r.p.s.splice(lo,2,r.p.s[r.i]+r.p.s[ni]);r.p.k.splice(lo,2,null);c.slots.splice(Math.min(j,nj),2,keep);c.si=Math.min(j,nj);c.lay=layNorm(c.lay);ensureSlots(c,0)}
 function layHit(c,p){if(!S||dockCat!=="photo")return null;
+  if(dockTool==="gpos"&&c.mg)return {mode:"gmove",p0:p,x0:c.gox||0,y0:c.goy||0};
   if(c.mg==="free"&&dockTool==="lay"){const divs=[];freeRects(c,divs);let best=null,bd=34;for(const d of divs){const per=Math.abs((d.hz?p.x:p.y)-d.at),al=d.hz?p.y:p.x;if(per<bd&&al>=d.a0&&al<=d.a1){bd=per;best=d}}
     return best?{mode:"div",d:best,p0:p,s0:best.node.s.slice()}:null}
   if(c.mg==="col"&&dockTool==="boxes"){const rs=colRects(c),si=c.si||0;
     if(rs[si]&&Math.hypot(p.x-(rs[si].x+rs[si].w),p.y-(rs[si].y+rs[si].h))<52)return {mode:"bsize",k:si,p0:p,b0:{...c.boxes[si]}};
     for(let k=rs.length-1;k>=0;k--){const r=rs[k];if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h){if(k!==si){c.si=k;buildFields()}return {mode:"bmove",k,p0:p,b0:{...c.boxes[k]},moved:false}}}}
   return null}
-function layDrag(c,p,drag){if(drag.mode==="div"){const d=drag.d,s=d.node.s,i=d.i,sum=drag.s0[i]+drag.s0[i+1],mn=Math.min(sum/2,60*d.tot/d.avail);
+function layDrag(c,p,drag){if(drag.mode==="gmove"){const sn=v=>Math.abs(v)<14?0:v;c.gox=Math.round(Math.max(-W*0.9,Math.min(W*0.9,sn(drag.x0+p.x-drag.p0.x))));c.goy=Math.round(Math.max(-H*0.9,Math.min(H*0.9,sn(drag.y0+p.y-drag.p0.y))));if(!c.gox)delete c.gox;if(!c.goy)delete c.goy;return}
+  if(drag.mode==="div"){const d=drag.d,s=d.node.s,i=d.i,sum=drag.s0[i]+drag.s0[i+1],mn=Math.min(sum/2,60*d.tot/d.avail);
     let a=drag.s0[i]+(d.hz?p.x-drag.p0.x:p.y-drag.p0.y)*d.tot/d.avail;a=Math.max(mn,Math.min(sum-mn,a));if(Math.abs(a-sum/2)<8*d.tot/d.avail)a=sum/2;s[i]=a;s[i+1]=sum-a;return}
   const R=innerBox(c),b=c.boxes[drag.k],b0=drag.b0,dx=(p.x-drag.p0.x)/R.w*1000,dy=(p.y-drag.p0.y)/R.h*1000,sn=(v,ts)=>{for(const t of ts)if(Math.abs(v-t)<12)return t;return v};
   if(Math.hypot(p.x-drag.p0.x,p.y-drag.p0.y)>8)drag.moved=true;
   if(drag.mode==="bmove"){let x=b0.x+dx,y=b0.y+dy;x=sn(x,[0,500-b0.w/2,1000-b0.w]);y=sn(y,[0,500-b0.h/2,1000-b0.h]);b.x=Math.round(Math.max(-b0.w+60,Math.min(940,x)));b.y=Math.round(Math.max(-b0.h+60,Math.min(940,y)))}
   else{let w=b0.w+dx,h=b0.h+dy;w=sn(b0.x+w,[1000,500])-b0.x;h=sn(b0.y+h,[1000,500])-b0.y;b.w=Math.round(Math.max(80,Math.min(1600,w)));b.h=Math.round(Math.max(80,Math.min(1600,h)))}}
 /* 사진 자리(보통 카드는 카드 전체, 사진+글은 위 65%)를 격자로 나눔 */
-function multiRects(c){if(c.mg==="free")return freeRects(c);if(c.mg==="col")return colRects(c);const [cols,rows]=LAYOUTS[c.mg]||LAYOUTS["2x3"],B=c.type==="split"?{x:0,y:0,w:W,h:SPLIT_H}:{x:0,y:0,w:W,h:H},m=c.gm??48,mT=c.gmT??m,mB=c.gmB??m,mL=c.gmL??m,mR=c.gmR??m,gx=c.gx??c.gg??24,gy=c.gy??c.gg??24,cw=(B.w-mL-mR-(cols-1)*gx)/cols,ch=(B.h-mT-mB-(rows-1)*gy)/rows,out=[];
+function multiRects(c){if(c.mg==="free")return freeRects(c);if(c.mg==="col")return colRects(c);const [cols,rows]=LAYOUTS[c.mg]||LAYOUTS["2x3"],B=c.type==="split"?{x:c.gox||0,y:c.goy||0,w:W,h:SPLIT_H}:{x:c.gox||0,y:c.goy||0,w:W,h:H},m=c.gm??48,mT=c.gmT??m,mB=c.gmB??m,mL=c.gmL??m,mR=c.gmR??m,gx=c.gx??c.gg??24,gy=c.gy??c.gg??24,cw=(B.w-mL-mR-(cols-1)*gx)/cols,ch=(B.h-mT-mB-(rows-1)*gy)/rows,out=[];
   if(rows===0){/* 위에 큰 칸 하나 + 아래 작은 칸 cols개 */const iw=B.w-mL-mR,ih=B.h-mT-mB-gy,th=ih*(c.gh2??62)/100,bh=ih-th,sw=(iw-(cols-1)*gx)/cols;
     out.push({x:B.x+mL,y:B.y+mT,w:iw,h:th});for(let k=0;k<cols;k++)out.push({x:B.x+mL+k*(sw+gx),y:B.y+mT+th+gy,w:Math.max(20,sw),h:Math.max(20,bh)});return out}
   for(let r=0;r<rows;r++)for(let k=0;k<cols;k++)out.push({x:B.x+mL+k*(cw+gx),y:B.y+mT+r*(ch+gy),w:Math.max(20,cw),h:Math.max(20,ch)});return out}
@@ -1143,6 +1145,7 @@ function drawMulti(ctx,c,showSel,transparent){const rs=multiRects(c);
       ctx.drawImage(im,r.x+(r.w-dw)*(sl.px/100),r.y+(r.h-dh)*(sl.py/100),dw,dh)}
     else if(!transparent&&showSel){ctx.fillStyle="#F1F1F3";ctx.fillRect(r.x,r.y,r.w,r.h);font(ctx,600,26,"x");ctx.fillStyle="#9a9ca3";TC(ctx,"+ 사진",r.x+r.w/2,r.y+r.h/2+9)}
     ctx.restore();if(showSel&&i===(c.si||0)){shadow(ctx,false);ctx.strokeStyle="#0A7CFF";ctx.lineWidth=5;ctx.strokeRect(r.x+2.5,r.y+2.5,r.w-5,r.h-5)}});
+  if(showSel&&dockCat==="photo"&&dockTool==="gpos"&&rs.length){shadow(ctx,false);const x0=Math.min(...rs.map(r=>r.x)),y0=Math.min(...rs.map(r=>r.y)),x1=Math.max(...rs.map(r=>r.x+r.w)),y1=Math.max(...rs.map(r=>r.y+r.h));ctx.save();ctx.setLineDash([12,8]);ctx.strokeStyle="#0A7CFF";ctx.lineWidth=4;ctx.strokeRect(x0-8,y0-8,x1-x0+16,y1-y0+16);ctx.restore();}
   if(showSel&&dockCat==="photo"&&c.mg==="free"&&dockTool==="lay"){const divs=[];freeRects(c,divs);shadow(ctx,false);for(const d of divs){const m=(d.a0+d.a1)/2,L=Math.min(90,(d.a1-d.a0)*0.5),cx=d.hz?d.at:m,cy=d.hz?m:d.at,w=d.hz?16:L,h=d.hz?L:16;
     ctx.fillStyle="#fff";ctx.strokeStyle="#0A7CFF";ctx.lineWidth=4;rr(ctx,cx-w/2,cy-h/2,w,h,8);ctx.fill();ctx.stroke()}}
   if(showSel&&dockCat==="photo"&&c.mg==="col"&&dockTool==="boxes"){shadow(ctx,false);ctx.save();ctx.setLineDash([10,8]);ctx.strokeStyle="rgba(10,124,255,.55)";ctx.lineWidth=2;rs.forEach(r=>ctx.strokeRect(r.x,r.y,r.w,r.h));ctx.restore();
@@ -1511,7 +1514,7 @@ function snapBox(b){const T=16;let dx=0,dy=0,bx=T+1,by=T+1;snapX=snapY=null;
       try{pv.setPointerCapture(e.pointerId)}catch(x){}return}
     sel=i;drag={mode:"move",ox:p.x-ds[i].x,oy:p.y-ds[i].y,x0:p.x,y0:p.y,moved:false,i};try{pv.setPointerCapture(e.pointerId)}catch(x){}buildDecos();draw()});
   pv.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;const p=pos(e);pts.set(e.pointerId,p);if(!drag)return;
-    if(drag.mode==="div"||drag.mode==="bmove"||drag.mode==="bsize"){layDrag(S.cards[cur],p,drag);drawSoon();return}
+    if(drag.mode==="div"||drag.mode==="bmove"||drag.mode==="bsize"||drag.mode==="gmove"){layDrag(S.cards[cur],p,drag);drawSoon();return}
     if(drag.mode==="photo"||drag.mode==="tap"||drag.mode==="pzoom"){const c0=S.cards[cur],c=ph(c0),R=photoR(c0);
       if(Math.hypot(p.x-(drag.x0||0),p.y-(drag.y0||0))>12)drag.moved=true;
       if(drag.mode==="pzoom"&&pts.size>=2){const [a,b]=[...pts.values()];c.zoom=Math.round(Math.min(250,Math.max(25,drag.z0*Math.hypot(a.x-b.x,a.y-b.y)/drag.d0)));$("zoom").value=c.zoom;$("zoomV").textContent=c.zoom+"%";drawSoon()}
@@ -1542,7 +1545,7 @@ function snapBox(b){const T=16;let dx=0,dy=0,bx=T+1,by=T+1;snapX=snapY=null;
     else if(pts.size>=2){const [a,b]=[...pts.values()];d.s=clampS(drag.s0*Math.hypot(a.x-b.x,a.y-b.y)/drag.d0);if(drag.a0!=null)d.rot=snapRot(drag.r0+(Math.atan2(b.y-a.y,b.x-a.x)-drag.a0)*180/Math.PI)}
     drawSoon()});
   const end=e=>{pts.delete(e.pointerId);if(!drag)return;snapX=snapY=null;
-    if(drag.mode==="div"||drag.mode==="bmove"||drag.mode==="bsize"){drag=null;S.sample=false;paint();renderCtl();return}
+    if(drag.mode==="div"||drag.mode==="bmove"||drag.mode==="bsize"||drag.mode==="gmove"){drag=null;S.sample=false;paint();renderCtl();return}
     if(drag.mode==="group"){const g=drag;drag=null;if(!g.moved&&g.was&&e.type==="pointerup")msel.delete(g.i);buildDecos();paint();return}
     if(drag.mode==="text"&&drag.moved){const g=drag;drag=null;paint();const c0=S.cards[cur],now=(c0.off&&c0.off[g.f])||{x:0,y:0};if(now.x!==g.o0.x||now.y!==g.o0.y)undoSnack(c0,g.f,g.o0);return}
     const tapped=!drag.moved&&e.type==="pointerup"&&(drag.mode==="tap"||drag.mode==="photo"||drag.mode==="move"||drag.mode==="text");
@@ -2341,7 +2344,7 @@ function renderDock(){const dt=$("dtools");if(!dt)return;let tools=TOOLS[dockCat
   if(dockCat==="photo"&&S&&S.cards[cur]&&S.cards[cur].type!=="grid"){const c=S.cards[cur];
     const setMg=k=>{if(!k){delete c.mg;c.si=0;paint();renderDock();return}if(k==="free")toFree(c);if(k==="col")toCol(c);if(k==="free"||k==="col")dockTool=k==="free"?"lay":"boxes";if(!c.mg){c.slots=c.slots&&c.slots.length>=9?c.slots:newSlots();if(c.img&&!isVid(c)&&!c.slots.some(q=>q.img))c.slots[0].img=c.img;c.si=0;c.fit=c.fit||"contain"}c.mg=k;ensureSlots(c,multiRects(c).length);if((c.si||0)>=multiRects(c).length)c.si=0;paint();renderDock();layoutSoon()};
     const mgTool={k:"layout",l:"사진 격자",ic:"grid",...chipsFrom([["끄기",()=>setMg(null),()=>!c.mg]].concat(Object.keys(LAYOUTS).map(k=>[k==="2x1"?"좌우 반반":k==="1x2"?"위아래 반반":k[0]==="h"?"큰 1 + 작은 "+k[1]:k.replace("x"," × "),()=>setMg(k),()=>c.mg===k]),[["자유 분할",()=>setMg("free"),()=>c.mg==="free"],["자유 배치",()=>setMg("col"),()=>c.mg==="col"]]))};
-    if(c.mg)tools=[tools[0],tools[1],mgTool,c.mg==="free"?{k:"lay",l:"칸 나누기",ic:"grid",type:"lay"}:c.mg==="col"?{k:"boxes",l:"상자 배치",ic:"grid",type:"boxes"}:null,{k:"mfit",l:"맞춤",ic:"fit",...chipsFrom([["전체 보이게",()=>{c.fit="contain";for(const q of c.slots){q.px=50;q.py=50;q.zoom=100}paint()},()=>c.fit!=="cover"],["꽉 채우기",()=>{c.fit="cover";for(const q of c.slots){q.px=50;q.py=50;q.zoom=100}paint()},()=>c.fit==="cover"]])},
+    if(c.mg)tools=[tools[0],tools[1],mgTool,c.mg==="free"?{k:"lay",l:"칸 나누기",ic:"grid",type:"lay"}:c.mg==="col"?{k:"boxes",l:"상자 배치",ic:"grid",type:"boxes"}:null,{k:"gpos",l:"격자 위치",ic:"move",type:"gpos"},{k:"mfit",l:"맞춤",ic:"fit",...chipsFrom([["전체 보이게",()=>{c.fit="contain";for(const q of c.slots){q.px=50;q.py=50;q.zoom=100}paint()},()=>c.fit!=="cover"],["꽉 채우기",()=>{c.fit="cover";for(const q of c.slots){q.px=50;q.py=50;q.zoom=100}paint()},()=>c.fit==="cover"]])},
       (c.mg[0]==="h"?{k:"gh2",l:"큰 칸 높이",ic:"height",type:"cslider",key:"gh2",min:30,max:85,def:62,unit:"%"}:null),{k:"gz",l:"사진 크기",ic:"zoom",type:"cslider",key:"gz",min:30,max:200,def:100,unit:"%"},...(c.mg==="col"?[]:[{k:"gx",l:"좌우 간격",ic:"ls",type:"cslider",key:"gx",min:0,max:160,def:24,unit:""},{k:"gy",l:"상하 간격",ic:"lh",type:"cslider",key:"gy",min:0,max:160,def:24,unit:""}]),{k:"gm",l:"바깥 여백",ic:"fit",type:"margin"},tools.find(t=>t.k==="zoom"),{k:"cfill",l:"칸 배경 채우기",ic:"magic",...chipsFrom([["이 칸",()=>{const q=ph(c);if(q.img){q.fillc=edgeColor(q.src&&!q.fillc?q.img:q.img);paint()}},()=>!!ph(c).fillc],["모든 칸",()=>{for(const q of c.slots.slice(0,multiRects(c).length))if(q.img&&!isVid(q))q.fillc=edgeColor(q.img);paint()}],["채우기 빼기",()=>{for(const q of c.slots)delete q.fillc;paint()}]])},
       {k:"ccut",l:"누끼 따기",ic:"cut",...chipsFrom([["이 칸 AI 누끼",()=>cellCut("ai",false)],["모든 칸 AI 누끼",()=>cellCut("ai",true)],["단색 배경 빼기",()=>cellCut("flat",false)],["원래대로",()=>{for(const q of [ph(c)])if(q.src){q.img=q.src;delete q.src}paint()}],["모두 원래대로",()=>{for(const q of c.slots)if(q.src){q.img=q.src;delete q.src}paint()}]])},
       {k:"rmslot",l:"이 칸 비우기",ic:"trash",act:()=>{const q=ph(c);q.img=null;delete q.src;delete q.fillc;q.px=50;q.py=50;q.zoom=100;paint()}},tools.find(t=>t.k==="solid"),tools.find(t=>t.k==="dim")].filter(Boolean);
@@ -2412,6 +2415,18 @@ $("dctl").classList.remove("dmemo");const box=$("dctl"),all=[{k:"dedit",type:"de
     const r=document.createElement("input");r.type="range";r.min=0;r.max=240;r.value=cv();r.style.flex="1";r.setAttribute("aria-label","바깥 여백 "+k);const v=document.createElement("span");v.className="dv";v.textContent=cv();
     r.oninput=()=>{if(k==="gm"){c.gm=+r.value;for(const q of ["gmT","gmB","gmL","gmR"])delete c[q]}else c[k]=+r.value;v.textContent=r.value;drawSoon()};r.onchange=()=>paint();
     r.ondblclick=()=>{if(k==="gm"){for(const q of ["gm","gmT","gmB","gmL","gmR"])delete c[q]}else delete c[k];paint();renderCtl()};row.append(r,v);box.append(seg,row);return}
+  if(t.type==="gpos"){const c=S.cards[cur],g=document.createElement("span");g.className="mstep dpad";
+    const v=document.createElement("span");v.className="dl";const show=()=>v.textContent=(c.gox||c.goy)?"가로 "+(c.gox||0)+" · 세로 "+(c.goy||0):"원래 자리";
+    for(const [dx,dy,lb] of [[-1,0,"←"],[0,-1,"↑"],[0,1,"↓"],[1,0,"→"]]){const b=document.createElement("button");b.textContent=lb;b.style.touchAction="none";
+      let tm=0,cnt=0;const step=()=>{const sp=Math.round(Math.min(30,5+cnt*1.5));c.gox=(c.gox||0)+dx*sp;c.goy=(c.goy||0)+dy*sp;if(!c.gox)delete c.gox;if(!c.goy)delete c.goy;show();drawSoon()};
+      const stop=()=>{if(tm){clearTimeout(tm);tm=0}S.sample=false;paint()};
+      b.addEventListener("pointerdown",e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}cnt=0;step();const tick=()=>{cnt++;step();tm=setTimeout(tick,60)};tm=setTimeout(tick,380)});
+      for(const ev of ["pointerup","pointercancel","lostpointercapture"])b.addEventListener(ev,stop);b.addEventListener("contextmenu",e=>e.preventDefault());g.append(b)}
+    const r=document.createElement("div");r.className="chips";const ch=(txt,fn)=>{const b=document.createElement("button");b.className="chip";b.textContent=txt;b.onclick=()=>{fn();S.sample=false;paint();renderCtl()};r.append(b)};
+    ch("원래 자리",()=>{delete c.gox;delete c.goy});ch("가로 가운데",()=>{const rs=multiRects(c),x0=Math.min(...rs.map(q=>q.x)),x1=Math.max(...rs.map(q=>q.x+q.w));c.gox=Math.round((c.gox||0)+W/2-(x0+x1)/2);if(!c.gox)delete c.gox});
+    ch("세로 가운데",()=>{const rs=multiRects(c),B=c.type==="split"?SPLIT_H:H,y0=Math.min(...rs.map(q=>q.y)),y1=Math.max(...rs.map(q=>q.y+q.h));c.goy=Math.round((c.goy||0)+B/2-(y0+y1)/2);if(!c.goy)delete c.goy});
+    const h=document.createElement("span");h.className="dl tipw";h.textContent="이 도구가 열려 있을 때 사진 위를 끌면 격자 전체가 같이 움직여요 · 원래 자리 근처에선 딱 붙어요";
+    show();box.classList.add("dmemo");box.append(lab,g,v,r,h);return}
   if(t.type==="lay"||t.type==="boxes"){const c=S.cards[cur];box.classList.add("dmemo");box.append(lab);
     const done=()=>{S.sample=false;if((c.si||0)>=multiRects(c).length)c.si=0;ensureSlots(c,multiRects(c).length);buildFields();paint();renderCtl()};
     const row=()=>{const r=document.createElement("div");r.className="chips";box.append(r);return r},btn=(r,txt,fn,pr)=>{const b=document.createElement("button");b.className="chip";b.textContent=txt;if(pr!=null)b.setAttribute("aria-pressed",pr);b.onclick=()=>{fn();done()};r.append(b)};

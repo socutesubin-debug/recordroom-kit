@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="1795953743">
+<meta name="rr-build" content="1795954726">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151517">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -669,7 +669,7 @@ function fontChips(chips,curName,pick){
     for(const f of sec.list){linkFont(f.n);const c=document.createElement("button");c.className="chip";c.textContent=(isFav(f.n)?"★ ":"")+f.n;c.style.fontFamily='"'+f.n+'"'+FB;c.setAttribute("aria-pressed",curName===f.n);c.onclick=()=>{useFont(f.n);pick(f.n)};chips.append(c)}}
   setTimeout(()=>{chips.scrollLeft=0},0)}
 /* 제목·본문 따로: 모든 카드 공통 크기·자간·행간·정렬 */
-const FIELD_ROLE={cover:{title:"fontT",sub:"fontB"},body:{text:"fontB"},qa:{q:"fontT",text:"fontB",note:"fontB"},product:{brand:"fontT",name:"fontB",price:"fontB"},intro:{title:"fontT",text:"fontB"},outro:{text:"fontB",title:"fontT",lead:"fontB"},split:{title:"fontT",text:"fontB"}};
+const FIELD_ROLE={cover:{title:"fontT",sub:"fontB"},body:{text:"fontB"},qa:{q:"fontT",text:"fontB",note:"fontB"},product:{brand:"fontT",name:"fontB",price:"fontB"},intro:{title:"fontT",text:"fontB"},outro:{text:"fontB",title:"fontT",lead:"fontB"},split:{title:"fontT",text:"fontB"},frame:{text:"fontB"}};
 const TY0={ls:0,lh:100,sz:100,al:""};
 function normTy(t){const o={};for(const r of ["T","B"]){const q=(t&&t[r])||{};o[r]={ls:Math.max(-60,Math.min(150,+q.ls||0)),lh:Math.max(60,Math.min(200,+q.lh||100)),sz:Math.max(50,Math.min(200,+q.sz||100)),al:["left","center","right"].includes(q.al)?q.al:""}}return o}
 function tyR(f){if(CC&&CC.type==="outro")return null;const r=CC&&(FIELD_ROLE[CC.type]||{})[f];return r==="fontT"?"T":r==="fontB"?"B":null}
@@ -703,9 +703,9 @@ const $=id=>document.getElementById(id);
 const off=document.createElement("canvas");off.width=W;off.height=H;
 
 function newCard(type,f){const d=(getStyle().types||{})[type]||{};const c={type,f:{},decos:[],img:null,fill:"blur",px:50,py:50,zoom:100,dim:d.dim??TYPES[type].dim,gh:d.gh??(type==="product"?38:58),gs:d.gs??40,gc:d.gc||"#000000",scale:d.scale??100,ls:d.ls??(type==="outro"?0:-20),lh:d.lh??100};if(d.fw)c.fw={...d.fw};if(type==="grid"){c.slots=[0,1,2].map(()=>({img:null,px:50,py:50,zoom:100}));c.si=0}const df=Object.assign({},TYPES[type].def,(getStyle().defF||{})[type]);for(const [k] of TYPES[type].fields)c.f[k]=(f&&typeof f[k]==="string")?f[k]:(df[k]||"");
-  if(type==="frame"){c.pf={...FRAME_PF};c.fill="white";c.psh={on:1,o:35,b:40,d:24,a:90}}return c}
+  if(type==="frame"){c.pf={...FRAME_PF};c.fill="white";c.psh={...FRAME_SH}}return c}
 /* 액자 사진: 흰 바탕 가운데 3:4 사진 틀 + 은은한 그림자, 아래 가운데 정렬 본문 */
-const FRAME_PF={x:216,y:128,w:648,h:864};
+const FRAME_PF={x:216,y:128,w:648,h:864},FRAME_SH={on:1,o:16,b:46,d:14,a:90};
 function fromData(d){
   const cards=(Array.isArray(d.cards)?d.cards:[]).map(c=>{if(c&&c.type==="note"){c=Object.assign({},c,{type:"intro",note:true})}if(c&&c.type==="multi"){c=Object.assign({},c,{type:"body",mg:c.layout||"2x3",dim:0})}const t=TYPES[c.type]?c.type:"body";const raw=c.f||c,n=newCard(t,raw);
     if(t!=="grid"&&c.mg==="free"){const L=layClean(c.lay,0);if(L!==undefined){n.mg="free";n.lay=L}}
@@ -720,7 +720,7 @@ function fromData(d){
     if(n.type==="checklist"){n.chk=!!c.chk;if(typeof c.hf==="string"&&FONTS.some(x=>x.n===c.hf))n.hf=c.hf;if(typeof c.hfH==="string"&&FONTS.some(x=>x.n===c.hfH))n.hfH=c.hfH;if(+c.ms>=50&&+c.ms<=170)n.ms=+c.ms}
     if(c.note&&n.type==="intro")n.note=true;
     if(/^#[0-9a-f]{6}$/i.test(c.bg||"")&&n.type!=="grid")n.bg=c.bg;
-    if(/^#[0-9a-f]{6}$/i.test(c.tc||""))n.tc=c.tc;if(c.pf&&typeof c.pf==="object"&&[c.pf.x,c.pf.y,c.pf.w,c.pf.h].every(isFinite)&&+c.pf.w>=40&&+c.pf.h>=40)n.pf={x:Math.round(+c.pf.x),y:Math.round(+c.pf.y),w:Math.round(Math.min(W*2,+c.pf.w)),h:Math.round(Math.min(H*2,+c.pf.h))};if(c.psh&&typeof c.psh==="object"){n.psh={on:c.psh.on?1:0};for(const [k,lo,hi] of [["o",0,100],["b",0,120],["d",0,120],["a",-180,180]])if(isFinite(c.psh[k]))n.psh[k]=Math.max(lo,Math.min(hi,+c.psh[k]))}if(typeof c.tsh==="boolean")n.tsh=c.tsh;
+    if(/^#[0-9a-f]{6}$/i.test(c.tc||""))n.tc=c.tc;if(c.pf&&typeof c.pf==="object"&&[c.pf.x,c.pf.y,c.pf.w,c.pf.h].every(isFinite)&&+c.pf.w>=40&&+c.pf.h>=40)n.pf={x:Math.round(+c.pf.x),y:Math.round(+c.pf.y),w:Math.round(Math.min(W*2,+c.pf.w)),h:Math.round(Math.min(H*2,+c.pf.h))};if(c.psh&&typeof c.psh==="object"){n.psh={on:c.psh.on?1:0};if(t==="frame"&&c.psh.o===35&&c.psh.b===40&&c.psh.d===24&&c.psh.a===90)c=Object.assign({},c,{psh:{...FRAME_SH}});for(const [k,lo,hi] of [["o",0,100],["b",0,120],["d",0,120],["a",-180,180]])if(isFinite(c.psh[k]))n.psh[k]=Math.max(lo,Math.min(hi,+c.psh[k]))}if(typeof c.tsh==="boolean")n.tsh=c.tsh;
     if(n.type==="split"&&(c.rule===1||c.rule===2))n.rule=c.rule;
     if(n.type==="split"&&c.splitInit)n.splitInit=1;
     if(typeof c.m==="string")n._m=c.m;

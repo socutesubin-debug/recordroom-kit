@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="1795934136">
+<meta name="rr-build" content="1795936142">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151517">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -157,6 +157,7 @@ h2 small{display:block;font-weight:500;margin-top:2px}
 .bar .iconBtn:disabled{opacity:.25}
 .overlay{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}
 .overlay[hidden]{display:none}
+.fcols{display:flex;flex-wrap:wrap;gap:6px;padding:6px 2px 2px;align-items:center}.fcols .fct{width:100%;font-size:12px;color:var(--muted)}.fcols button.sw{width:34px;height:34px;min-height:0;border-radius:50%;border:2px solid rgba(255,255,255,.25);padding:0}.fcols button.tx{min-height:34px;padding:0 12px;border-radius:999px;font-size:13px}
 .igv{background:#fff;color:#0f0f0f;font-family:-apple-system,"Pretendard",sans-serif}.igTop{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:calc(env(safe-area-inset-top) + 6px) 8px 6px;border-bottom:1px solid #efefef;text-align:center;font-size:16px}
 .igX{background:none;border:0;color:#0f0f0f;font-size:20px;min-height:40px}.igScroll{flex:1;overflow-y:auto;padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
 .igHead{display:flex;align-items:center;gap:10px;padding:10px 12px}.igAv{width:32px;height:32px;border-radius:50%;background:#111;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #d62976}.igName{font-weight:600;font-size:14px}.igMore{margin-left:auto;font-weight:700}
@@ -317,7 +318,7 @@ ul.check{margin:0;padding-left:18px;color:var(--warn);font-size:13.5px}
         <span class="fgrp"><button id="ftWm" aria-label="얇게">−</button><span id="ftWv">굵기</span><button id="ftWp" aria-label="굵게">+</button></span>
         <span class="fgrp"><button id="ftSm" aria-label="작게">−</button><span id="ftSv">크기</span><button id="ftSp" aria-label="크게">+</button></span>
         <button class="fx" id="ftClose" aria-label="닫기">×</button></div>
-      <div class="frow"><button data-w="b" class="f-b">B</button><button data-w="i" class="f-i">I</button><button data-w="u" class="f-u">U</button><button data-w="s" class="f-s">S</button><button data-w="c" class="f-c">색</button><button data-w="hl" class="f-hl">형광</button><button class="ffont" id="ftFont">글꼴 ▾</button></div>
+      <div class="frow"><button data-w="b" class="f-b">B</button><button data-w="i" class="f-i">I</button><button data-w="u" class="f-u">U</button><button data-w="s" class="f-s">S</button><button class="f-c" id="ftCol">색 ▾</button><button data-w="hl" class="f-hl">형광</button><button class="ffont" id="ftFont">글꼴 ▾</button></div>
       <div class="frow" id="ftTy"><span class="ftyl" id="ftTyL">제목 전체</span>
         <span class="fgrp"><button data-al="left" aria-label="왼쪽 정렬">⇤</button><button data-al="center" aria-label="가운데 정렬">↔</button><button data-al="right" aria-label="오른쪽 정렬">⇥</button></span>
         <span class="fgrp"><button id="ftLm" aria-label="자간 좁게">−</button><span id="ftLv">자간</span><button id="ftLp" aria-label="자간 넓게">+</button></span>
@@ -326,6 +327,7 @@ ul.check{margin:0;padding-left:18px;color:var(--warn);font-size:13.5px}
         <span class="fgrp fnudge"><button data-nx="-1" data-ny="0" aria-label="왼쪽으로">←</button><button data-nx="0" data-ny="-1" aria-label="위로">↑</button><button data-nx="0" data-ny="1" aria-label="아래로">↓</button><button data-nx="1" data-ny="0" aria-label="오른쪽으로">→</button></span>
         <span class="fnv" id="ftPos"></span></div>
       <div class="flist" id="ftFonts" hidden></div>
+      <div class="fcols" id="ftCols" hidden></div>
     </div>
 
     <span class="tapHint" id="tapHint">글자나 사진을 누르면 바로 고칠 수 있어요</span>
@@ -1292,7 +1294,10 @@ function fmtSub(label,cls,opts,fn,scroll){const b=document.createElement("button
 fmtSub("자간","f-t",[[-60,"-6%"],[-40,"-4%"],[-20,"-2%"],[-10,"-1%"],[10,"+1%"],[20,"+2%"],[40,"+4%"],[0,"원래대로"]],v=>applyWrap("t",v));
 fmtSub("행간","f-L",[[60,"60%"],[80,"80%"],[90,"90%"],[120,"120%"],[150,"150%"],[200,"200%"],[0,"원래대로"]],v=>applyLine(v));
 fmtSub("글꼴","f-f",()=>[[0,"원래대로"]].concat(fontSections().flatMap(sec=>sec.list.map(f=>{linkFont(f.n);return [f.n,f.n,"font-family:'"+f.n+"'"]}))),v=>applyWrap("f",v||0),true);
-fmtSub("색상","f-k",[["#141414","검정","color:#141414;background:#ddd"],["#FFFFFF","흰색"],["#8E8E93","회색","color:#8E8E93"],["#8B0A7E","보라","color:#c34bb6"],["#FF3B30","빨강","color:#FF3B30"],["#0A7CFF","파랑","color:#3f97ff"],["#FFD43B","노랑","color:#FFD43B"],["#DDF53F","라임","color:#DDF53F"],[0,"원래대로"]],v=>applyWrap("k",v));
+const TPAL=[["#FFFFFF","흰색"],["#141414","검정"],["#F3EEE4","크림"],["#8E8E93","회색"],["#8B0A7E","보라"],["#FF3B30","빨강"],["#C8102E","레드"],["#FF8A3D","주황"],["#FFD43B","노랑"],["#DDF53F","라임"],["#34C759","초록"],["#0A7CFF","파랑"],["#7FB2FF","하늘"],["#FF8FB8","핑크"]];
+function recentCols(){try{return (JSON.parse(localStorage.getItem("rr-cols")||"[]")||[]).filter(x=>/^#[0-9a-f]{6}$/i.test(x)).slice(0,8)}catch(e){return []}}
+function pushCol(v){if(!/^#[0-9a-f]{6}$/i.test(v))return;const r=[v.toUpperCase()].concat(recentCols().filter(x=>x.toUpperCase()!==v.toUpperCase())).slice(0,8);try{localStorage.setItem("rr-cols",JSON.stringify(r))}catch(e){}}
+fmtSub("색상","f-k",()=>recentCols().map(h=>[h,"● 최근",(h.toUpperCase()==="#FFFFFF"?"":"color:"+h)]).concat(TPAL.map(([h,n])=>[h,n,h==="#141414"?"color:#141414;background:#ddd":h==="#FFFFFF"?"":"color:"+h])).concat([["pick","직접 고르기…"],[0,"원래대로"]]),v=>{if(v==="pick"){const sv=fmtSel.slice();pickColor("#ffffff",h=>{fmtSel=sv;pushCol(h);applyWrap("k",h)});return}if(v)pushCol(v);applyWrap("k",v)},true);
 {const zb=document.createElement("button");zb.type="button";zb.className="f-z";zb.textContent="크기";zb.title="고른 부분 크기";zb.dataset.k="z";zb.addEventListener("mousedown",e=>e.preventDefault());
   const sub=document.createElement("div");sub.className="fmtW";sub.hidden=true;
   for(const [v,lab] of [[70,"70%"],[85,"85%"],[115,"115%"],[130,"130%"],[150,"150%"],[0,"원래대로"]]){const b=document.createElement("button");b.type="button";b.textContent=lab;b.addEventListener("mousedown",e=>e.preventDefault());b.onclick=()=>{applyWrap("z",v);sub.hidden=true};sub.append(b)}
@@ -1306,7 +1311,7 @@ function applyWrap(tg,v){const el=fmtTarget;if(!el||!el.isConnected)return;let [
 function fmtSync(){const el=fmtTarget;if(!el)return;if(document.activeElement===el)fmtSel=[el.selectionStart,el.selectionEnd];
   const st=fmtState(el.value,fmtSel[0]);for(const b of fmtBar.children)if(b.dataset.k)b.setAttribute("aria-pressed",b.dataset.k==="w"?!!st.wt:b.dataset.k==="z"?!!st.zs:b.dataset.k==="t"?!!st.tr:b.dataset.k==="k"?!!st.col:b.dataset.k==="f"?!!st.ff:b.dataset.k==="L"?false:!!st[b.dataset.k])}
 document.addEventListener("focusin",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.fmt){fmtTarget=t;if(fmtBar.nextSibling!==t)t.before(fmtBar);fmtSync()}});
-document.addEventListener("selectionchange",fmtSync);
+document.addEventListener("selectionchange",()=>{fmtSync();const l=$("ftCols");if(l&&!l.hidden&&document.activeElement===fmtTarget){const hd=l.querySelector(".fct");if(hd)hd.textContent=ftSelRange()?"고른 글자에 적용돼요":"글을 길게 눌러 고르면 그 부분만, 안 고르면 이 칸 전체에 적용돼요"}});
 for(const ev of ["keyup","mouseup","touchend","input"])document.addEventListener(ev,e=>{if(e.target===fmtTarget)fmtSync()});
 function applyFmt(k){
   const el=fmtTarget;if(!el||!el.isConnected)return;
@@ -2324,7 +2329,7 @@ function renderCtl(){{const t0=$("ftool");if(t0&&t0.parentElement===$("dctl")){t
     const done=document.createElement("button");done.className="chip";done.textContent="완료";done.onclick=()=>{const el=$("qedit");if(el)el.blur();hideFT();dockTool=null;qField=null;renderDock();paint();layoutSoon()};head.append(nm,done);
     const ta=document.createElement("textarea");ta.id="qedit";ta.className="minput";ta.rows=3;ta.dataset.fmt="1";ta.value=c.f[qField]||"";
     ta.oninput=()=>{c.f[qField]=ta.value;const o=$("f-"+qField);if(o)o.value=ta.value;S.sample=false;drawSoon();requestAnimationFrame(ftSync)};ta.onchange=ta.onblur=()=>paint();
-    box.append(head,ta);ft={field:qField};const t=$("ftool");t.classList.add("docked");t.hidden=false;$("ftFonts").hidden=true;box.append(t);ftSync();return}
+    box.append(head,ta);ft={field:qField};const t=$("ftool");t.classList.add("docked");t.hidden=false;$("ftFonts").hidden=true;$("ftCols").hidden=true;box.append(t);ftSync();return}
 $("dctl").classList.remove("dmemo");const box=$("dctl"),all=[{k:"dedit",type:"decoedit",l:"글 고치기"}].concat(DOCK_TOOLS).concat(TOOLS[dockCat]||[]).concat(dockCat==="deco"?[{k:"preset",l:"글자 스타일",type:"preset"}].concat(TXT_TOOLS,MEMO_TOOLS):[]),t=all.find(x=>x.k===dockTool);box.textContent="";box.hidden=!t;if(!t)return;
   const lab=document.createElement("span");lab.className="dl";lab.textContent=t.label||t.l;
   if(t.type==="slider"){const src=$(t.id);if(!src){box.hidden=true;return}
@@ -2421,7 +2426,7 @@ $("dctl").classList.remove("dmemo");const box=$("dctl"),all=[{k:"dedit",type:"de
 /* ---------- 카드 위 작은 도구 막대 ---------- */
 let ft=null;
 function showFT(field){if(!WIDE.matches){openField(field,false);return}const c=S.cards[cur],h=(c._hits||[]).find(x=>x.f===field);if(!h)return openField(field);ft={field};
-  const t=$("ftool");t.hidden=false;$("ftFonts").hidden=true;ftSync();placeFT();draw();hideHint()}
+  const t=$("ftool");t.hidden=false;$("ftFonts").hidden=true;$("ftCols").hidden=true;ftSync();placeFT();draw();hideHint()}
 function placeFT(){if(!ft||$("ftool").classList.contains("docked"))return;const c=S.cards[cur],h=(c._hits||[]).find(x=>x.f===ft.field),t=$("ftool"),pv=$("preview"),st=$("stage");if(!h){hideFT();return}
   const r=pv.getBoundingClientRect(),sr=st.getBoundingClientRect(),k=r.width/W,top=r.top-sr.top+h.y*k,bot=r.top-sr.top+(h.y+h.h)*k,th=t.offsetHeight||96;
   let y=top-th-8;if(y<4)y=Math.min(st.clientHeight-th-4,bot+8);t.style.top=Math.max(4,y)+"px"}
@@ -2441,10 +2446,24 @@ function toggleWhole(k){const c=S.cards[cur],f=ft.field,t=c.f[f]||"",[o,cl]=wrap
   const el=$("f-"+f);if(el)el.value=c.f[f];S.sample=false;paint();ftSync()}
 $("ftEdit").onclick=()=>{const f=ft&&ft.field;hideFT();if(f)openField(f)};
 $("ftClose").onclick=hideFT;
+/* 글자색: 글 고치기 칸에서 고른 부분이 있으면 그 부분만, 없으면 이 칸 전체 */
+function ftSelRange(){const el=fmtTarget,f=ft&&ft.field;if(!el||!el.isConnected||!(el.id==="qedit"||el.id==="f-"+f))return null;const [a,b]=document.activeElement===el?[el.selectionStart,el.selectionEnd]:fmtSel;return b>a?[a,b]:null}
+function ftColor(v){const c=S.cards[cur],f=ft&&ft.field;if(!c||!f)return;const r=ftSelRange();if(v&&v!=="ac")pushCol(v);
+  if(r){fmtSel=r;applyWrap("k",v==="ac"?(S.ac||"#DDF53F"):v);say("toast",v?"고른 글자만 색을 바꿨어요":"고른 글자 색을 원래대로 돌렸어요")}
+  else{const t=c.f[f]||"",hex=v==="ac"?(S.ac||"#DDF53F"):v;c.f[f]=t.split("\n").map(x=>{const bare=x.replace(WRAP.k.any,"");if(!bare.trim()||!hex)return bare;return "<k"+hex+">"+bare+"</k>"}).join("\n");
+    for(const id of ["f-"+f,"qedit"]){const el=$(id);if(el&&(id!=="qedit"||qField===f))el.value=c.f[f]}S.sample=false;paint();say("toast",v?"이 칸 글 전체 색을 바꿨어요 · 일부만 바꾸려면 글을 길게 눌러 고른 뒤 색을 누르세요":"이 칸 글 색을 원래대로 돌렸어요")}
+  ftSync();ftColsFill()}
+function ftColsFill(){const l=$("ftCols");if(l.hidden)return;l.textContent="";const hd=document.createElement("span");hd.className="fct";hd.textContent=ftSelRange()?"고른 글자에 적용돼요":"글을 길게 눌러 고르면 그 부분만, 안 고르면 이 칸 전체에 적용돼요";l.append(hd);
+  const sw=(h,lab)=>{const b=document.createElement("button");b.className="sw";b.style.background=h;b.setAttribute("aria-label",lab);b.title=lab;b.addEventListener("mousedown",e=>e.preventDefault());b.onclick=()=>ftColor(h);l.append(b)};
+  for(const h of recentCols())sw(h,"최근 "+h);for(const [h,n] of TPAL)if(!recentCols().some(x=>x.toUpperCase()===h))sw(h,n);
+  const tx=(t,fn)=>{const b=document.createElement("button");b.className="tx";b.textContent=t;b.addEventListener("mousedown",e=>e.preventDefault());b.onclick=fn;l.append(b)};
+  tx("강조색",()=>ftColor("ac"));tx("직접 고르기…",()=>{const sv=fmtSel.slice(),had=ftSelRange();pickColor("#ffffff",h=>{if(had)fmtSel=sv;ftColor(h)})});tx("원래대로",()=>ftColor(0))}
+$("ftCol").addEventListener("mousedown",e=>e.preventDefault());
+$("ftCol").onclick=()=>{const l=$("ftCols");l.hidden=!l.hidden;$("ftFonts").hidden=true;ftColsFill();placeFT()};
 for(const b of document.querySelectorAll("#ftool [data-w]"))b.onclick=()=>toggleWhole(b.dataset.w);
 for(const [id,d] of [["ftWm",-100],["ftWp",100]])$(id).onclick=()=>{const c=S.cards[cur],f=ft.field,dw=(DEFW[c.type]||{})[f]||400,w=Math.max(100,Math.min(900,((c.fw&&c.fw[f])||dw)+d));c.fw=c.fw||{};if(w===dw)delete c.fw[f];else c.fw[f]=w;const r=$("w-"+f);if(r){r.value=w;r.oninput&&r.dispatchEvent(new Event("input"))}else paint();ftSync()};
 for(const [id,d] of [["ftSm",-5],["ftSp",5]])$(id).onclick=()=>{const c=S.cards[cur],f=ft.field,z=Math.max(40,Math.min(250,((c.fs&&c.fs[f])||100)+d));c.fs=c.fs||{};if(z===100)delete c.fs[f];else c.fs[f]=z;paint();ftSync();requestAnimationFrame(placeFT)};
-$("ftFont").onclick=()=>{const l=$("ftFonts");l.hidden=!l.hidden;if(l.hidden){placeFT();return}const c=S.cards[cur],role=(FIELD_ROLE[c.type]||{})[ft.field],chk=c.type==="checklist",fld=ft.field,curN=chk?chkFont(c,fld):S[role];l.textContent="";
+$("ftFont").onclick=()=>{const l=$("ftFonts");l.hidden=!l.hidden;$("ftCols").hidden=true;if(l.hidden){placeFT();return}const c=S.cards[cur],role=(FIELD_ROLE[c.type]||{})[ft.field],chk=c.type==="checklist",fld=ft.field,curN=chk?chkFont(c,fld):S[role];l.textContent="";
   for(const sec of fontSections()){const h=document.createElement("span");h.className="fsep";h.textContent=sec.g;l.append(h);
     for(const f of sec.list){linkFont(f.n);const b=document.createElement("button");b.textContent=(isFav(f.n)?"★ ":"")+f.n;b.style.fontFamily='"'+f.n+'"'+FB;b.setAttribute("aria-pressed",curN===f.n);b.dataset.n=f.n;
     b.onclick=()=>{if(chk){if(fld==="head")c.hfH=f.n;else c.hf=f.n}else S[role]=f.n;useFont(f.n);for(const x of l.querySelectorAll("button"))x.setAttribute("aria-pressed",x.dataset.n===f.n);paint();if(!chk)say("toast",(role==="fontT"?"제목":"본문")+" 글꼴을 모든 카드에 적용했어요")};l.append(b)}}

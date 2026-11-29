@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="1795936304">
+<meta name="rr-build" content="1795936570">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151517">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -157,6 +157,7 @@ h2 small{display:block;font-weight:500;margin-top:2px}
 .bar .iconBtn:disabled{opacity:.25}
 .overlay{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}
 .overlay[hidden]{display:none}
+.shrow{display:flex;align-items:center;gap:10px;width:100%}.shrow .dl{min-width:44px}.shrow input{flex:1}.shrow .dv{min-width:48px;text-align:right}
 .fcols{display:flex;flex-wrap:wrap;gap:6px;padding:6px 2px 2px;align-items:center}.fcols .fct{width:100%;font-size:12px;color:var(--muted)}.fcols button.sw{width:34px;height:34px;min-height:0;border-radius:50%;border:2px solid rgba(255,255,255,.25);padding:0}.fcols button.tx{min-height:34px;padding:0 12px;border-radius:999px;font-size:13px}
 .igv{background:#fff;color:#0f0f0f;font-family:-apple-system,"Pretendard",sans-serif}.igTop{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:calc(env(safe-area-inset-top) + 6px) 8px 6px;border-bottom:1px solid #efefef;text-align:center;font-size:16px}
 .igX{background:none;border:0;color:#0f0f0f;font-size:20px;min-height:40px}.igScroll{flex:1;overflow-y:auto;padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
@@ -708,7 +709,7 @@ function fromData(d){
     if(n.type==="checklist"){n.chk=!!c.chk;if(typeof c.hf==="string"&&FONTS.some(x=>x.n===c.hf))n.hf=c.hf;if(typeof c.hfH==="string"&&FONTS.some(x=>x.n===c.hfH))n.hfH=c.hfH;if(+c.ms>=50&&+c.ms<=170)n.ms=+c.ms}
     if(c.note&&n.type==="intro")n.note=true;
     if(/^#[0-9a-f]{6}$/i.test(c.bg||"")&&n.type!=="grid")n.bg=c.bg;
-    if(/^#[0-9a-f]{6}$/i.test(c.tc||""))n.tc=c.tc;if(typeof c.tsh==="boolean")n.tsh=c.tsh;
+    if(/^#[0-9a-f]{6}$/i.test(c.tc||""))n.tc=c.tc;if(c.psh&&typeof c.psh==="object"&&c.psh.on){n.psh={on:1};for(const [k,lo,hi] of [["o",0,100],["b",0,120],["d",0,120],["a",-180,180]])if(isFinite(c.psh[k]))n.psh[k]=Math.max(lo,Math.min(hi,+c.psh[k]))}if(typeof c.tsh==="boolean")n.tsh=c.tsh;
     if(n.type==="split"&&(c.rule===1||c.rule===2))n.rule=c.rule;
     if(n.type==="split"&&c.splitInit)n.splitInit=1;
     if(typeof c.m==="string")n._m=c.m;
@@ -722,7 +723,7 @@ function fromData(d){
 }
 function toData(){const r=toDataRaw();r.pid=S.pid;r.cards.forEach((o,i)=>{const c=S.cards[i];if(c.img)o.m=mid(c.img);if(c.slots)o.slots=c.slots.map(q=>({m:q.img?mid(q.img):null,px:q.px,py:q.py,zoom:q.zoom,fillc:q.fillc||undefined}));if(c.si)o.si=c.si;
   o.idecos=c.decos.map((d,j)=>d.t==="img"&&d.img?{j,m:mid(d.img),rot:d.rot||0,shape:d.shape,iz:d.iz,ix:d.ix,iy:d.iy,bw:d.bw,bc:d.bc,x:d.x,y:d.y,s:d.s}:null).filter(Boolean);if(c.fs)o.fs=c.fs});return r}
-function toDataRaw(){return {brandLock:!!S.brandLock,brandCat:S.brandCat,id:S.id,corner:S.corner,hl:S.hl,hdr:S.hdr,hdrPos:S.hdrPos,subBox:S.subBox,ac:S.ac,fontT:S.fontT,fontB:S.fontB,hwa:S.hwa,hwb:S.hwb,showHeader:S.showHeader,sample:S.sample,check:S.check,caption:S.caption,cards:S.cards.map(c=>({type:c.type,f:c.f,mg:c.mg||undefined,fit:c.mg?c.fit:undefined,gg:c.mg&&c.gg!=null?c.gg:undefined,gx:c.mg&&c.gx!=null?c.gx:undefined,gy:c.mg&&c.gy!=null?c.gy:undefined,gm:c.mg&&c.gm!=null?c.gm:undefined,gh2:c.mg?c.gh2:undefined,gmT:c.mg?c.gmT:undefined,gmB:c.mg?c.gmB:undefined,gmL:c.mg?c.gmL:undefined,gmR:c.mg?c.gmR:undefined,gz:c.mg&&c.gz?c.gz:undefined,splitInit:c.splitInit||undefined,rule:c.rule||undefined,bg:c.bg||undefined,tc:c.tc||undefined,tsh:typeof c.tsh==="boolean"?c.tsh:undefined,note:c.note||undefined,chk:c.chk||undefined,hf:c.hf||undefined,hfH:c.hfH||undefined,ms:c.ms||undefined,ty:c.ty||undefined,off:c.off&&Object.keys(c.off).length?c.off:undefined,px:c.px,py:c.py,ox:c.ox||0,oy:c.oy||0,zoom:c.zoom,dim:c.dim,scale:c.scale,ls:c.ls,lh:c.lh,gh:c.gh,gs:c.gs,gc:c.gc,fill:c.fill,decos:c.decos.filter(o=>o.t!=="img").map(o=>({t:o.t,mst:o.mst||undefined,chk:o.chk||undefined,hf:o.hf||undefined,hfH:o.hfH||undefined,text:o.text,x:o.x,y:o.y,s:o.s,fw:o.fw,rot:o.rot||0,st:o.st||undefined})),fw:c.fw}))}}
+function toDataRaw(){return {brandLock:!!S.brandLock,brandCat:S.brandCat,id:S.id,corner:S.corner,hl:S.hl,hdr:S.hdr,hdrPos:S.hdrPos,subBox:S.subBox,ac:S.ac,fontT:S.fontT,fontB:S.fontB,hwa:S.hwa,hwb:S.hwb,showHeader:S.showHeader,sample:S.sample,check:S.check,caption:S.caption,cards:S.cards.map(c=>({type:c.type,f:c.f,mg:c.mg||undefined,fit:c.mg?c.fit:undefined,gg:c.mg&&c.gg!=null?c.gg:undefined,gx:c.mg&&c.gx!=null?c.gx:undefined,gy:c.mg&&c.gy!=null?c.gy:undefined,gm:c.mg&&c.gm!=null?c.gm:undefined,gh2:c.mg?c.gh2:undefined,gmT:c.mg?c.gmT:undefined,gmB:c.mg?c.gmB:undefined,gmL:c.mg?c.gmL:undefined,gmR:c.mg?c.gmR:undefined,gz:c.mg&&c.gz?c.gz:undefined,splitInit:c.splitInit||undefined,rule:c.rule||undefined,bg:c.bg||undefined,psh:c.psh&&c.psh.on?c.psh:undefined,tc:c.tc||undefined,tsh:typeof c.tsh==="boolean"?c.tsh:undefined,note:c.note||undefined,chk:c.chk||undefined,hf:c.hf||undefined,hfH:c.hfH||undefined,ms:c.ms||undefined,ty:c.ty||undefined,off:c.off&&Object.keys(c.off).length?c.off:undefined,px:c.px,py:c.py,ox:c.ox||0,oy:c.oy||0,zoom:c.zoom,dim:c.dim,scale:c.scale,ls:c.ls,lh:c.lh,gh:c.gh,gs:c.gs,gc:c.gc,fill:c.fill,decos:c.decos.filter(o=>o.t!=="img").map(o=>({t:o.t,mst:o.mst||undefined,chk:o.chk||undefined,hf:o.hf||undefined,hfH:o.hfH||undefined,text:o.text,x:o.x,y:o.y,s:o.s,fw:o.fw,rot:o.rot||0,st:o.st||undefined})),fw:c.fw}))}}
 function persist(){try{localStorage.setItem("rr-kit",JSON.stringify(toData()))}catch(e){}}
 function newPid(){return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function restore(){try{const t=localStorage.getItem("rr-kit");if(t)return fromData(JSON.parse(t))}catch(e){}return fromData(SAMPLE)}
@@ -866,7 +867,7 @@ function drawPhoto(ctx,c,transparent){
         g.globalCompositeOperation="source-in";drawFill(g,Object.assign({},c,{fill:"blur"}),im,iw,ih);ctx.drawImage(tG,0,0);
       }else drawFill(ctx,c,im,iw,ih);
     }
-    ctx.drawImage(im,dx,dy,dw,dh);return}
+    {const p=c.psh;if(p&&p.on){ctx.save();const rad=(p.a??90)*Math.PI/180,d=p.d??24;ctx.shadowColor="rgba(0,0,0,"+((p.o??35)/100)+")";ctx.shadowBlur=p.b??40;ctx.shadowOffsetX=Math.cos(rad)*d;ctx.shadowOffsetY=Math.sin(rad)*d;ctx.drawImage(im,dx,dy,dw,dh);ctx.restore()}else ctx.drawImage(im,dx,dy,dw,dh)}return}
   if(c.bg){ctx.fillStyle=c.bg;ctx.fillRect(0,0,W,H);return}
   ctx.fillStyle="#C4C6CA";ctx.fillRect(0,0,W,H);
   ctx.save();ctx.strokeStyle="rgba(255,255,255,.35)";ctx.lineWidth=2;for(let i=-H;i<W;i+=46){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i+H,H);ctx.stroke()}ctx.restore();
@@ -2214,6 +2215,7 @@ const TOOLS={
   {k:"gs",l:"부드럽게",ic:"soft",...proxySlider("gs","또렷하게")},
   {k:"gc",l:"그라데이션 색",ic:"color",...swatchesOf("gcSw","색")},
   {k:"bgfill",l:"빈 곳 배경",ic:"bg",type:"select",id:"fill"},
+  {k:"psh",l:"사진 그림자",ic:"soft",type:"psh"},
   {k:"solid",l:"단색 배경",ic:"bg",type:"solidbg"},
   {k:"rm",l:"사진 빼기",ic:"trash",act:clickId("rmPhoto")},
   {k:"more",l:"전체 설정",ic:"more",act:()=>openSheet("photo","full")}],
@@ -2353,6 +2355,16 @@ $("dctl").classList.remove("dmemo");const box=$("dctl"),all=[{k:"dedit",type:"de
     const r=document.createElement("input");r.type="range";r.min=0;r.max=240;r.value=cv();r.style.flex="1";r.setAttribute("aria-label","바깥 여백 "+k);const v=document.createElement("span");v.className="dv";v.textContent=cv();
     r.oninput=()=>{if(k==="gm"){c.gm=+r.value;for(const q of ["gmT","gmB","gmL","gmR"])delete c[q]}else c[k]=+r.value;v.textContent=r.value;drawSoon()};r.onchange=()=>paint();
     r.ondblclick=()=>{if(k==="gm"){for(const q of ["gm","gmT","gmB","gmL","gmR"])delete c[q]}else delete c[k];paint();renderCtl()};row.append(r,v);box.append(seg,row);return}
+  if(t.type==="psh"){const c=S.cards[cur];box.classList.add("dmemo");const r1=document.createElement("div");r1.className="chips";
+    const on=!!(c.psh&&c.psh.on),chip=(txt,pr,fn)=>{const b=document.createElement("button");b.className="chip";b.textContent=txt;b.setAttribute("aria-pressed",pr);b.onclick=()=>{fn();S.sample=false;paint();renderCtl()};r1.append(b)};
+    chip("끄기",!on,()=>{if(c.psh)c.psh.on=0});chip("켜기",on,()=>{c.psh=Object.assign({o:35,b:40,d:24,a:90},c.psh||{},{on:1})});
+    const nofit=(()=>{const im=c.img;if(!im)return false;const iw=im.videoWidth||im.width,ih=im.videoHeight||im.height,sc=Math.max(W/iw,H/ih)*(c.zoom/100);return iw*sc<W-1||ih*sc<H-1})();
+    const hd=document.createElement("span");hd.className="dl";hd.textContent=c.img?(nofit?"":"사진이 카드를 꽉 채우면 그림자가 안 보여요 · [확대]로 줄여 보세요"):"사진을 먼저 넣어 주세요";box.append(lab,r1);if(hd.textContent)r1.append(hd);
+    if(on)for(const [k,l2,mn,mx,def,u] of [["o","진하기",0,100,35,"%"],["b","흐림",0,120,40,""],["d","거리",0,120,24,""],["a","방향",-180,180,90,"°"]]){const row=document.createElement("div");row.className="shrow";
+      const nl=document.createElement("span");nl.className="dl";nl.textContent=l2;const r=document.createElement("input");r.type="range";r.min=mn;r.max=mx;r.value=c.psh[k]??def;r.setAttribute("aria-label","그림자 "+l2);
+      const v=document.createElement("span");v.className="dv";const show=()=>v.textContent=(k==="a"?({"90":"아래","-90":"위","0":"오른쪽","180":"왼쪽","-180":"왼쪽"}[r.value]||r.value+u):r.value+u);show();
+      r.oninput=()=>{c.psh[k]=+r.value;show();drawSoon()};r.onchange=()=>{S.sample=false;paint()};r.ondblclick=()=>{c.psh[k]=def;r.value=def;show();paint()};row.append(nl,r,v);box.append(row)}
+    return}
   if(t.type==="cslider"){const c=S.cards[cur],r=document.createElement("input");r.type="range";r.min=t.min;r.max=t.max;r.value=c[t.key]??((t.key==="gx"||t.key==="gy")?c.gg:undefined)??t.def;r.setAttribute("aria-label",t.l);const v=document.createElement("span");v.className="dv";v.textContent=(c[t.key]??((t.key==="gx"||t.key==="gy")?c.gg:undefined)??t.def)+t.unit;
     r.oninput=()=>{c[t.key]=+r.value;v.textContent=r.value+t.unit;drawSoon()};r.onchange=()=>{if(c[t.key]===t.def)delete c[t.key];paint()};r.ondblclick=()=>{delete c[t.key];paint();renderCtl()};box.append(lab,r,v);return}
   if(t.type==="typepick"){typePicker(box,lab,k=>t.add?(S.cards.splice(cur+1,0,newCard(k)),cur++,buildAll(),paint(),fillOutroPhotos()):changeType(cur,k),t.add?null:S.cards[cur].type);return}

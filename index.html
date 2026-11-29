@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="1795953121">
+<meta name="rr-build" content="1795953280">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151517">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1286,9 +1286,9 @@ const TC_SW=[["흰색","#ffffff"],["검정","#141414"],["크림","#F3EEE4"],["�
 function pickColor(v0,fn){const el=document.createElement("input");el.type="color";el.value=/^#[0-9a-f]{6}$/i.test(v0)?v0:"#ffffff";el.style.cssText="position:fixed;left:50%;bottom:120px;opacity:0;width:1px;height:1px";document.body.append(el);
   el.oninput=()=>fn(el.value);el.onchange=()=>{fn(el.value);el.remove()};el.onblur=()=>setTimeout(()=>el.remove(),500);el.click()}
 /* 다른 카드의 형식(유형·글 스타일·사진 효과·격자·꾸미기)을 가져오고, 글 내용과 사진은 지금 카드 것을 둔다 */
-function copyFormat(si,di){const J=o=>o==null?o:JSON.parse(JSON.stringify(o));if(si===di)return;
-  if(S.cards[si].type!==S.cards[di].type)changeType(di,S.cards[si].type);
-  const s0=S.cards[si],d=S.cards[di],keep=["type","f","img","orig","slots","si","decos"];
+function copyFormat(si,di,label){const J=o=>o==null?o:JSON.parse(JSON.stringify(o));if(si===di)return;const src=typeof si==="object"?si:S.cards[si];
+  if(src.type!==S.cards[di].type)changeType(di,src.type);
+  const s0=src,d=S.cards[di],keep=["type","f","img","orig","slots","si","decos"];
   const myImgs=isSlotted(d)?d.slots.filter(q=>q.img).map(q=>q.img):d.img?[d.img]:[];
   for(const k of Object.keys(d))if(k[0]!=="_"&&!keep.includes(k)&&!(k in s0))delete d[k];
   for(const k in s0){if(k[0]==="_"||keep.includes(k))continue;const v=s0[k];d[k]=v&&typeof v==="object"&&!(v instanceof HTMLElement)?J(v):v}
@@ -1297,7 +1297,7 @@ function copyFormat(si,di){const J=o=>o==null?o:JSON.parse(JSON.stringify(o));if
   d.decos=cloneCard({decos:s0.decos}).decos;
   if(d.mg&&d.slots)ensureSlots(d,multiRects(d).length);
   if(d.slots&&s0.slots)d.slots.forEach((q,j)=>{const o=s0.slots[j];if(o)for(const k of ["px","py","zoom"])if(typeof o[k]==="number")q[k]=o[k]});
-  S.sample=false;sel=-1;buildAll();paint();say("toast",(si+1)+"번 카드 형식을 "+(di+1)+"번에 적용했어요 · ↩로 되돌릴 수 있어요")}
+  S.sample=false;sel=-1;buildAll();paint();say("toast",(label||(si+1)+"번 카드 형식")+"을 "+(di+1)+"번에 적용했어요 · ↩로 되돌릴 수 있어요")}
 function dupCard(i){S.cards.splice(i+1,0,cloneCard(S.cards[i]));cur=i+1;sel=-1;S.sample=false;buildAll();paint();say("toast",(i+1)+"번 카드를 복제했어요 → "+(i+2)+"번")}
 function showThumbMenu(b,i){hideThumbMenu();const r=b.getBoundingClientRect(),m=document.createElement("div");m.id="thumbMenu";m.className="thumbMenu";
   const del=document.createElement("button");del.textContent="카드 삭제";del.disabled=S.cards.length<2;
@@ -2501,9 +2501,10 @@ $("dctl").classList.remove("dmemo");const box=$("dctl"),all=[{k:"dedit",type:"de
   if(t.type==="cslider"){const c=S.cards[cur],r=document.createElement("input");r.type="range";r.min=t.min;r.max=t.max;r.value=c[t.key]??((t.key==="gx"||t.key==="gy")?c.gg:undefined)??t.def;r.setAttribute("aria-label",t.l);const v=document.createElement("span");v.className="dv";v.textContent=(c[t.key]??((t.key==="gx"||t.key==="gy")?c.gg:undefined)??t.def)+t.unit;
     r.oninput=()=>{c[t.key]=+r.value;v.textContent=r.value+t.unit;drawSoon()};r.onchange=()=>{if(c[t.key]===t.def)delete c[t.key];paint()};r.ondblclick=()=>{delete c[t.key];paint();renderCtl()};box.append(lab,r,v);return}
   if(t.type==="typepick"){typePicker(box,lab,k=>t.add?(S.cards.splice(cur+1,0,newCard(k)),cur++,buildAll(),paint(),fillOutroPhotos()):changeType(cur,k),t.add?null:S.cards[cur].type);
-    const mine=t.add?myCards():[];if(mine.length){const row=box.querySelector(".tpicks"),first=row.firstChild,sep=document.createElement("i");sep.className="tsep";
+    const mine=myCards();if(mine.length){const row=box.querySelector(".tpicks"),first=row.firstChild,sep=document.createElement("i");sep.className="tsep";
       for(const tp of mine){const b=document.createElement("button");b.className="tpick";if(tp.th){const im=document.createElement("img");im.src=tp.th;im.alt="";im.className="mythumb";b.append(im)}const sp=document.createElement("span");sp.textContent="★ "+tp.name;b.append(sp);
-        b.onclick=()=>{try{S.cards.splice(cur+1,0,cardFromTpl(tp));cur++;S.sample=false;buildAll();paint();say("toast","'"+tp.name+"' 카드를 추가했어요 · 사진과 글만 넣으면 돼요")}catch(e){say("toast","이 내 카드를 불러오지 못했어요")}setTimeout(renderCtl,30)};row.insertBefore(b,first)}
+        b.onclick=()=>{try{if(t.add){S.cards.splice(cur+1,0,cardFromTpl(tp));cur++;S.sample=false;buildAll();paint();say("toast","'"+tp.name+"' 카드를 추가했어요 · 사진과 글만 넣으면 돼요")}
+          else{copyFormat(cardFromTpl(tp),cur,"'"+tp.name+"' 형식");S.sample=false}}catch(e){say("toast","이 내 카드를 불러오지 못했어요")}setTimeout(renderCtl,30)};row.insertBefore(b,first)}
       row.insertBefore(sep,first);row.scrollLeft=0;setTimeout(()=>row.scrollLeft=0,10)}
     return}
   if(t.type==="mycard"){const c=S.cards[cur];box.classList.add("dmemo");box.append(lab);const list=myCards();

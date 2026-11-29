@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="1795954948">
+<meta name="rr-build" content="1795955246">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151517">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -163,6 +163,7 @@ h2 small{display:block;font-weight:500;margin-top:2px}
 .tsep{flex:none;width:1px;align-self:stretch;margin:6px 4px;background:rgba(255,255,255,.18)}
 .tpick img.mythumb{width:56px;height:70px;object-fit:cover;border-radius:5px;display:block}
 .shrow{display:flex;align-items:center;gap:10px;width:100%}.shrow .dl{min-width:44px}.shrow input{flex:1}.shrow .dv{min-width:48px;text-align:right}
+.fcols .fcm{width:100%;display:flex}.fcols .fcm button{flex:1;min-height:34px}
 .fcols{display:flex;flex-wrap:wrap;gap:6px;padding:6px 2px 2px;align-items:center}.fcols .fct{width:100%;font-size:12px;color:var(--muted)}.fcols button.sw{width:34px;height:34px;min-height:0;border-radius:50%;border:2px solid rgba(255,255,255,.25);padding:0}.fcols button.tx{min-height:34px;padding:0 12px;border-radius:999px;font-size:13px}
 .igv{background:#fff;color:#0f0f0f;font-family:-apple-system,"Pretendard",sans-serif}.igTop{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:calc(env(safe-area-inset-top) + 6px) 8px 6px;border-bottom:1px solid #efefef;text-align:center;font-size:16px}
 .igX{background:none;border:0;color:#0f0f0f;font-size:20px;min-height:40px}.igScroll{flex:1;overflow-y:auto;padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
@@ -773,12 +774,12 @@ function wrap(ctx,text,maxW){const lines=[];for(const para of String(text||"").s
 const FMT_KEYS=["hl","b","i","u","s","c"];
 function fmtStep(str,i,st){
   if(str[i]==="="&&str[i+1]==="="){st.hl=!st.hl;return 2}
-  if(str[i]==="<"){const m=/^<(\/?)(w[1-9]?|z\d{0,3}|t-?\d{0,3}|k(?:#[0-9a-fA-F]{6})?|f(?:=[^<>]{1,40})?|L\d{2,3}|[biusc])>/.exec(str.slice(i,i+48));if(m){const g=m[2],off=!!m[1];
+  if(str[i]==="<"){const m=/^<(\/?)(w[1-9]?|z\d{0,3}|t-?\d{0,3}|k(?:#[0-9a-fA-F]{6})?|g(?:#[0-9a-fA-F]{6})?|f(?:=[^<>]{1,40})?|L\d{2,3}|[biusc])>/.exec(str.slice(i,i+48));if(m){const g=m[2],off=!!m[1];
     if(g[0]==="w")st.wt=off?0:(+g[1]||0)*100;else if(g[0]==="z")st.zs=off?0:(+g.slice(1)||0);else if(g[0]==="t")st.tr=off?0:(+g.slice(1)||0);
-    else if(g[0]==="k")st.col=off?"":g.slice(1);else if(g[0]==="f")st.ff=off?"":g.slice(2);else if(g[0]==="L"){}else st[g]=!off;return m[0].length}}
+    else if(g[0]==="k")st.col=off?"":g.slice(1);else if(g[0]==="g")st.bgc=off?"":g.slice(1);else if(g[0]==="f")st.ff=off?"":g.slice(2);else if(g[0]==="L"){}else st[g]=!off;return m[0].length}}
   return 0}
 function fmtState(str,pos){const st={hl:false,b:false,i:false,u:false,s:false,c:false};for(let i=0;i<pos;){const n=fmtStep(str,i,st);i+=n||1}return st}
-const sameSt=(a,b)=>FMT_KEYS.every(k=>!!a[k]===!!b[k])&&(a.wt||0)===(b.wt||0)&&(a.zs||0)===(b.zs||0)&&(a.tr||0)===(b.tr||0)&&(a.col||"")===(b.col||"")&&(a.ff||"")===(b.ff||"");
+const sameSt=(a,b)=>FMT_KEYS.every(k=>!!a[k]===!!b[k])&&(a.wt||0)===(b.wt||0)&&(a.zs||0)===(b.zs||0)&&(a.tr||0)===(b.tr||0)&&(a.col||"")===(b.col||"")&&(a.bgc||"")===(b.bgc||"")&&(a.ff||"")===(b.ff||"");
 const useRun=(ctx,r)=>font(ctx,FB0.w,FB0.s,FB0.role,r);
 const useBase=ctx=>font(ctx,FB0.w,FB0.s,FB0.role);
 const spanH=(ls,lh)=>{let h=0;for(let i=1;i<ls.length;i++)h+=lh*(ls[i].lf||1);return h};
@@ -818,7 +819,7 @@ function rich(ctx,text,maxW){
   useBase(ctx);return lines;
 }
 const widest=ls=>Math.max(0,...ls.map(l=>l.width));
-function decoBg(ctx,st,x,y,w,size,o){if(st&&st.hl){shadow(ctx,false);ctx.fillStyle=o.hl||S.hl;ctx.fillRect(x-3,y-size*0.95,w+6,size*1.25)}}
+function decoBg(ctx,st,x,y,w,size,o){if(st&&st.bgc){shadow(ctx,false);ctx.fillStyle=st.bgc;const pd=size*0.14;ctx.fillRect(x-pd,y-size*0.98,w+pd*2,size*1.3)}if(st&&st.hl){shadow(ctx,false);ctx.fillStyle=o.hl||S.hl;ctx.fillRect(x-3,y-size*0.95,w+6,size*1.25)}}
 function decoLines(ctx,st,x,y,w,size,o){if(!st||!(st.u||st.s))return;shadow(ctx,!!o.shadow&&!st.hl);ctx.fillStyle=o.color;const t=Math.max(2,size*0.065);
   if(st.u)ctx.fillRect(x,y+size*0.12,w,t);if(st.s)ctx.fillRect(x,y-size*0.36,w,t)}
 /* o: {size, align:"left"|"center", color, shadow, hl} */
@@ -828,9 +829,11 @@ function drawRich(ctx,lines,x,y,lh,o){
   const al=o.field&&!o.fixAl&&CC?tyOf(o.field).al:"",col=o.align==="center"?[110,W-110]:[x,W-x];
   const lx=w=>of.x+(al==="left"?col[0]:al==="center"?(col[0]+col[1])/2-w/2:al==="right"?col[1]-w:(o.align==="center"?x-w/2:x));
   let accY=0;lines.forEach((ln,i)=>{if(i)accY+=lh*(ln.lf||1);let cx=lx(ln.width);const by=y+accY;
+    /* 배경(형광·배경색)을 줄 전체에 먼저 깔고, 글자는 그 위에 — 옆 칸 배경이 앞 글자를 덮지 않게 */
+    {let bx=cx;ln.words.forEach((wd,j)=>{if(j>0&&!wd.join){if(wd.sp)decoBg(ctx,wd.sp,bx,by,sw,size,o);bx+=sw}for(const r of wd.runs){decoBg(ctx,r,bx,by,r.w,size,o);useRun(ctx,r);bx+=r.w}})}
     ln.words.forEach((wd,j)=>{
-      if(j>0&&!wd.join){if(wd.sp){decoBg(ctx,wd.sp,cx,by,sw,size,o);decoLines(ctx,wd.sp,cx,by,sw,size,o)}cx+=sw}
-      for(const r of wd.runs){decoBg(ctx,r,cx,by,r.w,size,o);useRun(ctx,r);shadow(ctx,!!o.shadow&&!r.hl);ctx.fillStyle=r.col||(r.c?(S.ac||"#DDF53F"):o.color);T(ctx,r.t,cx,by);decoLines(ctx,r,cx,by,r.w,size,o);cx+=r.w}
+      if(j>0&&!wd.join){if(wd.sp){decoLines(ctx,wd.sp,cx,by,sw,size,o)}cx+=sw}
+      for(const r of wd.runs){useRun(ctx,r);shadow(ctx,!!o.shadow&&!r.hl&&!r.bgc);ctx.fillStyle=r.col||(r.c?(S.ac||"#DDF53F"):o.color);T(ctx,r.t,cx,by);decoLines(ctx,r,cx,by,r.w,size,o);cx+=r.w}
     })});
   useBase(ctx);
   if(o.field&&CC&&lines.length){const w=widest(lines),x0=lx(w);(CC._hits||(CC._hits=[])).push({f:o.field,x:x0-12,y:y-size*0.95-10,w:w+24,h:spanH(lines,lh)+size*1.3+20})}
@@ -1383,7 +1386,7 @@ for(const [k,txt,lab] of [["b","B","굵게"],["i","I","기울임"],["u","U","밑
   for(const [v,lab] of [[3,"얇게"],[5,"보통"],[7,"굵게"],[9,"아주 굵게"],[0,"원래대로"]]){const b=document.createElement("button");b.type="button";b.textContent=lab;if(v)b.style.fontWeight=v*100;b.addEventListener("mousedown",e=>e.preventDefault());b.onclick=()=>{applyWeight(v);sub.hidden=true};sub.append(b)}
   wb.onclick=()=>{sub.hidden=!sub.hidden};fmtBar.append(wb,sub)}
 const WRAP={w:{n:"굵기를",pre:"",any:/<\/?w[1-9]?>/g,o:/<w[1-9]>$/},z:{n:"크기를",pre:"",any:/<\/?z\d{0,3}>/g,o:/<z\d{2,3}>$/},
-  t:{n:"자간을",pre:"",any:/<\/?t-?\d{0,3}>/g,o:/<t-?\d{1,3}>$/},k:{n:"색을",pre:"",any:/<\/?k(?:#[0-9a-fA-F]{6})?>/g,o:/<k#[0-9a-fA-F]{6}>$/},f:{n:"글꼴을",pre:"=",any:/<\/?f(?:=[^<>]*)?>/g,o:/<f=[^<>]*>$/}};
+  t:{n:"자간을",pre:"",any:/<\/?t-?\d{0,3}>/g,o:/<t-?\d{1,3}>$/},k:{n:"색을",pre:"",any:/<\/?k(?:#[0-9a-fA-F]{6})?>/g,o:/<k#[0-9a-fA-F]{6}>$/},g:{n:"배경색을",pre:"",any:/<\/?g(?:#[0-9a-fA-F]{6})?>/g,o:/<g#[0-9a-fA-F]{6}>$/},f:{n:"글꼴을",pre:"=",any:/<\/?f(?:=[^<>]*)?>/g,o:/<f=[^<>]*>$/}};
 function applyWeight(v){applyWrap("w",v)}
 /* 행간: 고른 줄(문단) 맨 앞에 <L120> 같은 표시 → 그 줄 위 간격 */
 function applyLine(v){const el=fmtTarget;if(!el||!el.isConnected)return;let [s,e]=document.activeElement===el?[el.selectionStart,el.selectionEnd]:fmtSel;
@@ -1401,6 +1404,7 @@ const TPAL=[["#FFFFFF","흰색"],["#141414","검정"],["#F3EEE4","크림"],["#8E
 function recentCols(){try{return (JSON.parse(localStorage.getItem("rr-cols")||"[]")||[]).filter(x=>/^#[0-9a-f]{6}$/i.test(x)).slice(0,8)}catch(e){return []}}
 function pushCol(v){if(!/^#[0-9a-f]{6}$/i.test(v))return;const r=[v.toUpperCase()].concat(recentCols().filter(x=>x.toUpperCase()!==v.toUpperCase())).slice(0,8);try{localStorage.setItem("rr-cols",JSON.stringify(r))}catch(e){}}
 fmtSub("색상","f-k",()=>recentCols().map(h=>[h,"● 최근",(h.toUpperCase()==="#FFFFFF"?"":"color:"+h)]).concat(TPAL.map(([h,n])=>[h,n,h==="#141414"?"color:#141414;background:#ddd":h==="#FFFFFF"?"":"color:"+h])).concat([["pick","직접 고르기…"],[0,"원래대로"]]),v=>{if(v==="pick"){const sv=fmtSel.slice();pickColor("#ffffff",h=>{fmtSel=sv;pushCol(h);applyWrap("k",h)});return}if(v)pushCol(v);applyWrap("k",v)},true);
+fmtSub("배경색","f-g",()=>recentCols().map(h=>[h,"● 최근",(h.toUpperCase()==="#FFFFFF"?"":"background:"+h+";color:"+(["#FFFFFF","#F3EEE4","#FFD43B","#DDF53F","#7FB2FF","#FF8FB8"].includes(h)?"#141414":"#fff"))]).concat(TPAL.map(([h,n])=>[h,n,h==="#141414"?"background:#141414;color:#fff":h==="#FFFFFF"?"":"background:"+h+";color:"+(["#FFFFFF","#F3EEE4","#FFD43B","#DDF53F","#7FB2FF","#FF8FB8"].includes(h)?"#141414":"#fff")])).concat([["pick","직접 고르기…"],[0,"원래대로"]]),v=>{if(v==="pick"){const sv=fmtSel.slice();pickColor("#ffffff",h=>{fmtSel=sv;pushCol(h);applyWrap("g",h)});return}if(v)pushCol(v);applyWrap("g",v)},true);
 {const zb=document.createElement("button");zb.type="button";zb.className="f-z";zb.textContent="크기";zb.title="고른 부분 크기";zb.dataset.k="z";zb.addEventListener("mousedown",e=>e.preventDefault());
   const sub=document.createElement("div");sub.className="fmtW";sub.hidden=true;
   for(const [v,lab] of [[70,"70%"],[85,"85%"],[115,"115%"],[130,"130%"],[150,"150%"],[0,"원래대로"]]){const b=document.createElement("button");b.type="button";b.textContent=lab;b.addEventListener("mousedown",e=>e.preventDefault());b.onclick=()=>{applyWrap("z",v);sub.hidden=true};sub.append(b)}
@@ -2645,16 +2649,17 @@ $("ftEdit").onclick=()=>{const f=ft&&ft.field;hideFT();if(f)openField(f)};
 $("ftClose").onclick=hideFT;
 /* 글자색: 글 고치기 칸에서 고른 부분이 있으면 그 부분만, 없으면 이 칸 전체 */
 function ftSelRange(){const el=fmtTarget,f=ft&&ft.field;if(!el||!el.isConnected||!(el.id==="qedit"||el.id==="f-"+f))return null;const [a,b]=document.activeElement===el?[el.selectionStart,el.selectionEnd]:fmtSel;return b>a?[a,b]:null}
-function ftColor(v){const c=S.cards[cur],f=ft&&ft.field;if(!c||!f)return;const r=ftSelRange();if(v&&v!=="ac")pushCol(v);
-  if(r){fmtSel=r;applyWrap("k",v==="ac"?(S.ac||"#DDF53F"):v);say("toast",v?"고른 글자만 색을 바꿨어요":"고른 글자 색을 원래대로 돌렸어요")}
-  else{const t=c.f[f]||"",hex=v==="ac"?(S.ac||"#DDF53F"):v;c.f[f]=t.split("\n").map(x=>{const bare=x.replace(WRAP.k.any,"");if(!bare.trim()||!hex)return bare;return "<k"+hex+">"+bare+"</k>"}).join("\n");
-    for(const id of ["f-"+f,"qedit"]){const el=$(id);if(el&&(id!=="qedit"||qField===f))el.value=c.f[f]}S.sample=false;paint();say("toast",v?"이 칸 글 전체 색을 바꿨어요 · 일부만 바꾸려면 글을 길게 눌러 고른 뒤 색을 누르세요":"이 칸 글 색을 원래대로 돌렸어요")}
+let ftColMode="k";function ftColor(v){const c=S.cards[cur],f=ft&&ft.field;if(!c||!f)return;const r=ftSelRange(),K=ftColMode,nm=K==="g"?"배경색":"색";if(v&&v!=="ac")pushCol(v);
+  if(r){fmtSel=r;applyWrap(K,v==="ac"?(S.ac||"#DDF53F"):v);say("toast",v?"고른 글자만 "+nm+"을 바꿨어요":"고른 글자 "+nm+"을 원래대로 돌렸어요")}
+  else{const t=c.f[f]||"",hex=v==="ac"?(S.ac||"#DDF53F"):v;c.f[f]=t.split("\n").map(x=>{const bare=x.replace(WRAP[K].any,"");if(!bare.trim()||!hex)return bare;return "<"+K+hex+">"+bare+"</"+K+">"}).join("\n");
+    for(const id of ["f-"+f,"qedit"]){const el=$(id);if(el&&(id!=="qedit"||qField===f))el.value=c.f[f]}S.sample=false;paint();say("toast",v?"이 칸 글 전체 "+nm+"을 바꿨어요 · 일부만 바꾸려면 글을 길게 눌러 고른 뒤 색을 누르세요":"이 칸 글 "+nm+"을 원래대로 돌렸어요")}
   ftSync();ftColsFill()}
-function ftColsFill(){const l=$("ftCols");if(l.hidden)return;l.textContent="";const hd=document.createElement("span");hd.className="fct";hd.textContent=ftSelRange()?"고른 글자에 적용돼요":"글을 길게 눌러 고르면 그 부분만, 안 고르면 이 칸 전체에 적용돼요";l.append(hd);
+function ftColsFill(){const l=$("ftCols");if(l.hidden)return;l.textContent="";const hd=document.createElement("span");hd.className="fct";hd.textContent=ftSelRange()?"고른 글자에 적용돼요":"글을 길게 눌러 고르면 그 부분만, 안 고르면 이 칸 전체에 적용돼요";
+  const md=document.createElement("div");md.className="seg fcm";for(const [k,t] of [["k","글자색"],["g","배경색"]]){const b=document.createElement("button");b.textContent=t;b.setAttribute("aria-pressed",ftColMode===k);b.addEventListener("mousedown",e=>e.preventDefault());b.onclick=()=>{ftColMode=k;ftColsFill()};md.append(b)}l.append(md,hd);
   const sw=(h,lab)=>{const b=document.createElement("button");b.className="sw";b.style.background=h;b.setAttribute("aria-label",lab);b.title=lab;b.addEventListener("mousedown",e=>e.preventDefault());b.onclick=()=>ftColor(h);l.append(b)};
   for(const h of recentCols())sw(h,"최근 "+h);for(const [h,n] of TPAL)if(!recentCols().some(x=>x.toUpperCase()===h))sw(h,n);
   const tx=(t,fn)=>{const b=document.createElement("button");b.className="tx";b.textContent=t;b.addEventListener("mousedown",e=>e.preventDefault());b.onclick=fn;l.append(b)};
-  tx("강조색",()=>ftColor("ac"));tx("직접 고르기…",()=>{const sv=fmtSel.slice(),had=ftSelRange();pickColor("#ffffff",h=>{if(had)fmtSel=sv;ftColor(h)})});tx("원래대로",()=>ftColor(0))}
+  if(ftColMode==="k")tx("강조색",()=>ftColor("ac"));tx("직접 고르기…",()=>{const sv=fmtSel.slice(),had=ftSelRange();pickColor("#ffffff",h=>{if(had)fmtSel=sv;ftColor(h)})});tx("원래대로",()=>ftColor(0))}
 $("ftCol").addEventListener("mousedown",e=>e.preventDefault());
 $("ftCol").onclick=()=>{const l=$("ftCols");l.hidden=!l.hidden;$("ftFonts").hidden=true;ftColsFill();placeFT()};
 for(const b of document.querySelectorAll("#ftool [data-w]"))b.onclick=()=>toggleWhole(b.dataset.w);

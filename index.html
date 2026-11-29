@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="1795953280">
+<meta name="rr-build" content="1795953566">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151517">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -716,7 +716,7 @@ function fromData(d){
     if(n.type==="checklist"){n.chk=!!c.chk;if(typeof c.hf==="string"&&FONTS.some(x=>x.n===c.hf))n.hf=c.hf;if(typeof c.hfH==="string"&&FONTS.some(x=>x.n===c.hfH))n.hfH=c.hfH;if(+c.ms>=50&&+c.ms<=170)n.ms=+c.ms}
     if(c.note&&n.type==="intro")n.note=true;
     if(/^#[0-9a-f]{6}$/i.test(c.bg||"")&&n.type!=="grid")n.bg=c.bg;
-    if(/^#[0-9a-f]{6}$/i.test(c.tc||""))n.tc=c.tc;if(c.psh&&typeof c.psh==="object"&&c.psh.on){n.psh={on:1};for(const [k,lo,hi] of [["o",0,100],["b",0,120],["d",0,120],["a",-180,180]])if(isFinite(c.psh[k]))n.psh[k]=Math.max(lo,Math.min(hi,+c.psh[k]))}if(typeof c.tsh==="boolean")n.tsh=c.tsh;
+    if(/^#[0-9a-f]{6}$/i.test(c.tc||""))n.tc=c.tc;if(c.pf&&typeof c.pf==="object"&&[c.pf.x,c.pf.y,c.pf.w,c.pf.h].every(isFinite)&&+c.pf.w>=40&&+c.pf.h>=40)n.pf={x:Math.round(+c.pf.x),y:Math.round(+c.pf.y),w:Math.round(Math.min(W*2,+c.pf.w)),h:Math.round(Math.min(H*2,+c.pf.h))};if(c.psh&&typeof c.psh==="object"&&c.psh.on){n.psh={on:1};for(const [k,lo,hi] of [["o",0,100],["b",0,120],["d",0,120],["a",-180,180]])if(isFinite(c.psh[k]))n.psh[k]=Math.max(lo,Math.min(hi,+c.psh[k]))}if(typeof c.tsh==="boolean")n.tsh=c.tsh;
     if(n.type==="split"&&(c.rule===1||c.rule===2))n.rule=c.rule;
     if(n.type==="split"&&c.splitInit)n.splitInit=1;
     if(typeof c.m==="string")n._m=c.m;
@@ -730,7 +730,7 @@ function fromData(d){
 }
 function toData(){const r=toDataRaw();r.pid=S.pid;r.cards.forEach((o,i)=>{const c=S.cards[i];if(c.img)o.m=mid(c.img);if(c.slots)o.slots=c.slots.map(q=>({m:q.img?mid(q.img):null,px:q.px,py:q.py,zoom:q.zoom,fillc:q.fillc||undefined}));if(c.si)o.si=c.si;
   o.idecos=c.decos.map((d,j)=>d.t==="img"&&d.img?{j,m:mid(d.img),rot:d.rot||0,shape:d.shape,iz:d.iz,ix:d.ix,iy:d.iy,bw:d.bw,bc:d.bc,x:d.x,y:d.y,s:d.s}:null).filter(Boolean);if(c.fs)o.fs=c.fs});return r}
-function toDataRaw(){return {brandLock:!!S.brandLock,brandCat:S.brandCat,id:S.id,corner:S.corner,hl:S.hl,hdr:S.hdr,hdrPos:S.hdrPos,subBox:S.subBox,ac:S.ac,fontT:S.fontT,fontB:S.fontB,hwa:S.hwa,hwb:S.hwb,showHeader:S.showHeader,sample:S.sample,check:S.check,caption:S.caption,cards:S.cards.map(c=>({type:c.type,f:c.f,mg:c.mg||undefined,gox:c.mg&&c.gox?c.gox:undefined,gsc:c.mg&&c.gsc!=null&&c.gsc!==100?c.gsc:undefined,gsx:c.mg&&c.gsx!=null&&c.gsx!==100?c.gsx:undefined,gsy:c.mg&&c.gsy!=null&&c.gsy!==100?c.gsy:undefined,goy:c.mg&&c.goy?c.goy:undefined,lay:c.mg==="free"?(c.lay||null):undefined,boxes:c.mg==="col"?c.boxes:undefined,fit:c.mg?c.fit:undefined,gg:c.mg&&c.gg!=null?c.gg:undefined,gx:c.mg&&c.gx!=null?c.gx:undefined,gy:c.mg&&c.gy!=null?c.gy:undefined,gm:c.mg&&c.gm!=null?c.gm:undefined,gh2:c.mg?c.gh2:undefined,gmT:c.mg?c.gmT:undefined,gmB:c.mg?c.gmB:undefined,gmL:c.mg?c.gmL:undefined,gmR:c.mg?c.gmR:undefined,gz:c.mg&&c.gz?c.gz:undefined,splitInit:c.splitInit||undefined,rule:c.rule||undefined,bg:c.bg||undefined,psh:c.psh&&c.psh.on?c.psh:undefined,tc:c.tc||undefined,tsh:typeof c.tsh==="boolean"?c.tsh:undefined,note:c.note||undefined,chk:c.chk||undefined,hf:c.hf||undefined,hfH:c.hfH||undefined,ms:c.ms||undefined,ty:c.ty||undefined,off:c.off&&Object.keys(c.off).length?c.off:undefined,px:c.px,py:c.py,ox:c.ox||0,oy:c.oy||0,zoom:c.zoom,dim:c.dim,scale:c.scale,ls:c.ls,lh:c.lh,gh:c.gh,gs:c.gs,gc:c.gc,fill:c.fill,decos:c.decos.filter(o=>o.t!=="img").map(o=>({t:o.t,mst:o.mst||undefined,chk:o.chk||undefined,hf:o.hf||undefined,hfH:o.hfH||undefined,text:o.text,x:o.x,y:o.y,s:o.s,fw:o.fw,rot:o.rot||0,st:o.st||undefined})),fw:c.fw}))}}
+function toDataRaw(){return {brandLock:!!S.brandLock,brandCat:S.brandCat,id:S.id,corner:S.corner,hl:S.hl,hdr:S.hdr,hdrPos:S.hdrPos,subBox:S.subBox,ac:S.ac,fontT:S.fontT,fontB:S.fontB,hwa:S.hwa,hwb:S.hwb,showHeader:S.showHeader,sample:S.sample,check:S.check,caption:S.caption,cards:S.cards.map(c=>({type:c.type,f:c.f,mg:c.mg||undefined,gox:c.mg&&c.gox?c.gox:undefined,gsc:c.mg&&c.gsc!=null&&c.gsc!==100?c.gsc:undefined,gsx:c.mg&&c.gsx!=null&&c.gsx!==100?c.gsx:undefined,gsy:c.mg&&c.gsy!=null&&c.gsy!==100?c.gsy:undefined,goy:c.mg&&c.goy?c.goy:undefined,lay:c.mg==="free"?(c.lay||null):undefined,boxes:c.mg==="col"?c.boxes:undefined,fit:c.mg?c.fit:undefined,gg:c.mg&&c.gg!=null?c.gg:undefined,gx:c.mg&&c.gx!=null?c.gx:undefined,gy:c.mg&&c.gy!=null?c.gy:undefined,gm:c.mg&&c.gm!=null?c.gm:undefined,gh2:c.mg?c.gh2:undefined,gmT:c.mg?c.gmT:undefined,gmB:c.mg?c.gmB:undefined,gmL:c.mg?c.gmL:undefined,gmR:c.mg?c.gmR:undefined,gz:c.mg&&c.gz?c.gz:undefined,splitInit:c.splitInit||undefined,rule:c.rule||undefined,bg:c.bg||undefined,psh:c.psh&&c.psh.on?c.psh:undefined,pf:c.pf&&!c.mg?c.pf:undefined,tc:c.tc||undefined,tsh:typeof c.tsh==="boolean"?c.tsh:undefined,note:c.note||undefined,chk:c.chk||undefined,hf:c.hf||undefined,hfH:c.hfH||undefined,ms:c.ms||undefined,ty:c.ty||undefined,off:c.off&&Object.keys(c.off).length?c.off:undefined,px:c.px,py:c.py,ox:c.ox||0,oy:c.oy||0,zoom:c.zoom,dim:c.dim,scale:c.scale,ls:c.ls,lh:c.lh,gh:c.gh,gs:c.gs,gc:c.gc,fill:c.fill,decos:c.decos.filter(o=>o.t!=="img").map(o=>({t:o.t,mst:o.mst||undefined,chk:o.chk||undefined,hf:o.hf||undefined,hfH:o.hfH||undefined,text:o.text,x:o.x,y:o.y,s:o.s,fw:o.fw,rot:o.rot||0,st:o.st||undefined})),fw:c.fw}))}}
 function persist(){try{localStorage.setItem("rr-kit",JSON.stringify(toData()))}catch(e){}}
 function newPid(){return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function restore(){try{const t=localStorage.getItem("rr-kit");if(t)return fromData(JSON.parse(t))}catch(e){}return fromData(SAMPLE)}
@@ -877,9 +877,16 @@ function myCards(){try{const a=JSON.parse(localStorage.getItem("rr-cards")||"[]"
 function saveMyCards(a){try{localStorage.setItem("rr-cards",JSON.stringify(a));return true}catch(e){say("toast","저장 공간이 부족해서 저장하지 못했어요 · 안 쓰는 내 카드를 지워 주세요");return false}}
 function cardSnap(i){const c=S.cards[i],d=JSON.parse(JSON.stringify(toDataRaw().cards[i]));d.f={};delete d.m;
   if(c.slots)d.slots=c.slots.map(q=>({px:q.px,py:q.py,zoom:q.zoom,fillc:q.fillc}));
+  {const r=shownFrame(c);if(r){d.pf=r.pf;d.zoom=100;d.px=50;d.py=50;d.ox=0;d.oy=0}}
   const cv=document.createElement("canvas");cv.width=W;cv.height=H;render(c,cv,false,false);const t=document.createElement("canvas");t.width=108;t.height=135;t.getContext("2d").drawImage(cv,0,0,108,135);
   let th="";try{th=t.toDataURL("image/jpeg",0.7)}catch(e){}return {d,th}}
 function cardFromTpl(tp){const st=fromData({cards:[JSON.parse(JSON.stringify(tp.d))]}),c=st.cards[0];c.f=newCard(c.type).f;c.img=null;if(c.slots)for(const q of c.slots){q.img=null;delete q._m}if(c.mg)ensureSlots(c,multiRects(c).length);c.si=0;return c}
+/* 지금 보이는 사진 자리(카드를 꽉 채우지 않을 때만)를 틀로 계산 */
+function shownFrame(c){const im=c&&c.img;if(!im||isSlotted(c)||c.pf)return c&&c.pf?{pf:c.pf}:null;const iw=im.videoWidth||im.width,ih=im.videoHeight||im.height;if(!iw||!ih)return null;
+  const s=Math.max(W/iw,H/ih)*(c.zoom/100),dw=iw*s,dh=ih*s,dx=(W-dw)*(c.px/100)+(c.ox||0),dy=(H-dh)*(c.py/100)+(c.oy||0),x0=Math.max(0,dx),y0=Math.max(0,dy),x1=Math.min(W,dx+dw),y1=Math.min(H,dy+dh);
+  if(x1-x0<60||y1-y0<60||(x0<=0.5&&y0<=0.5&&x1>=W-0.5&&y1>=H-0.5))return null;
+  const vw=x1-x0,vh=y1-y0;return {pf:{x:Math.round(x0),y:Math.round(y0),w:Math.round(vw),h:Math.round(vh)},px:dw-vw>1?(x0-dx)/(dw-vw)*100:50,py:dh-vh>1?(y0-dy)/(dh-vh)*100:50}}
+function setFrame(c){const r=shownFrame(c);if(!r||c.pf)return false;c.pf=r.pf;c.zoom=100;c.px=Math.round(r.px);c.py=Math.round(r.py);c.ox=0;c.oy=0;return true}
 function laySplit(c,dir){const refs=leafRefs(c.lay||null),j=c.si||0,r=refs[j];if(!r)return;if(refs.length>=24){say("toast","칸은 24개까지 만들 수 있어요");return}
   if(r.p&&r.p.d===dir){const h=r.p.s[r.i]/2;r.p.s.splice(r.i,1,h,h);r.p.k.splice(r.i,1,null,null)}
   else{const nn={d:dir,s:[1,1],k:[null,null]};if(r.p)r.p.k[r.i]=nn;else c.lay=nn}
@@ -914,7 +921,7 @@ function multiRects(c){if(c.mg==="free")return freeRects(c);if(c.mg==="col")retu
 const slotRects=c=>c.type==="grid"?SLOTS:multiRects(c);
 /* 사진+글: 위 65%는 사진, 아래 35%는 흰 바탕 글 */
 const SPLIT_H=Math.round(H*0.65);
-const photoR=c0=>isSlotted(c0)?slotRects(c0)[c0.si||0]:c0.type==="split"?{x:0,y:0,w:W,h:SPLIT_H}:{x:0,y:0,w:W,h:H};
+const photoR=c0=>isSlotted(c0)?slotRects(c0)[c0.si||0]:c0.pf&&!isSlotted(c0)?c0.pf:c0.type==="split"?{x:0,y:0,w:W,h:SPLIT_H}:{x:0,y:0,w:W,h:H};
 function slotAt(p){const c=S.cards[cur],rs=slotRects(c),f=r=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;if(c.mg==="col"){for(let k=rs.length-1;k>=0;k--)if(f(rs[k]))return k;return -1}return rs.findIndex(f)}
 const tA=document.createElement("canvas");tA.width=24;tA.height=30;const tB=document.createElement("canvas");tB.width=96;tB.height=120;const t1=document.createElement("canvas");t1.width=1;t1.height=1;const tG=document.createElement("canvas");tG.width=W;tG.height=H;
 function drawFill(ctx,c,im,iw,ih){
@@ -928,6 +935,13 @@ function drawPhoto(ctx,c,transparent){
   ctx.clearRect(0,0,W,H);
   if(transparent)return;
   const im=c.img,iw=im?(im.videoWidth||im.width):0,ih=im?(im.videoHeight||im.height):0;
+  /* 사진 틀(pf): 정해 둔 자리·비율 안에 어떤 사진이든 꽉 채워 넣는다 */
+  if(c.pf){const f=c.pf,p=c.psh;if(iw&&ih)drawFill(ctx,c,im,iw,ih);else{ctx.fillStyle=c.bg||(c.fill==="black"?"#000":"#fff");ctx.fillRect(0,0,W,H)}
+    if(p&&p.on){ctx.save();const rad=(p.a??90)*Math.PI/180,d=p.d??24;ctx.shadowColor="rgba(0,0,0,"+((p.o??35)/100)+")";ctx.shadowBlur=p.b??40;ctx.shadowOffsetX=Math.cos(rad)*d;ctx.shadowOffsetY=Math.sin(rad)*d;ctx.fillStyle="#fff";ctx.fillRect(f.x,f.y,f.w,f.h);ctx.restore()}
+    ctx.save();ctx.beginPath();ctx.rect(f.x,f.y,f.w,f.h);ctx.clip();
+    if(iw&&ih){const s=Math.max(f.w/iw,f.h/ih)*(c.zoom/100),dw=iw*s,dh=ih*s;if(dw<f.w-0.5||dh<f.h-0.5){ctx.fillStyle=c.fill==="black"?"#000":"#fff";ctx.fillRect(f.x,f.y,f.w,f.h)}ctx.drawImage(im,f.x+(f.w-dw)*(c.px/100),f.y+(f.h-dh)*(c.py/100),dw,dh)}
+    else{ctx.fillStyle="#C4C6CA";ctx.fillRect(f.x,f.y,f.w,f.h);ctx.strokeStyle="rgba(255,255,255,.35)";ctx.lineWidth=2;for(let i=f.x-f.h;i<f.x+f.w;i+=46){ctx.beginPath();ctx.moveTo(i,f.y);ctx.lineTo(i+f.h,f.y+f.h);ctx.stroke()}font(ctx,600,30,"x");ctx.fillStyle="rgba(30,30,34,.55)";TC(ctx,"사진 자리",f.x+f.w/2,f.y+f.h/2+10)}
+    ctx.restore();return}
   if(iw&&ih){const s=Math.max(W/iw,H/ih)*(c.zoom/100),dw=iw*s,dh=ih*s;
     const dx=(W-dw)*(c.px/100)+(c.ox||0),dy=(H-dh)*(c.py/100)+(c.oy||0);
     if(dx>0.5||dy>0.5||dx+dw<W-0.5||dy+dh<H-0.5){
@@ -1296,6 +1310,7 @@ function copyFormat(si,di,label){const J=o=>o==null?o:JSON.parse(JSON.stringify(
   else if(d.slots&&d.type!=="grid"){d.img=d.img||myImgs[0]||null;delete d.slots;d.si=0}
   d.decos=cloneCard({decos:s0.decos}).decos;
   if(d.mg&&d.slots)ensureSlots(d,multiRects(d).length);
+  {const r=shownFrame(s0);if(r&&!d.mg){d.pf=JSON.parse(JSON.stringify(r.pf));d.zoom=100;d.px=50;d.py=50;d.ox=0;d.oy=0}}
   if(d.slots&&s0.slots)d.slots.forEach((q,j)=>{const o=s0.slots[j];if(o)for(const k of ["px","py","zoom"])if(typeof o[k]==="number")q[k]=o[k]});
   S.sample=false;sel=-1;buildAll();paint();say("toast",(label||(si+1)+"번 카드 형식")+"을 "+(di+1)+"번에 적용했어요 · ↩로 되돌릴 수 있어요")}
 function dupCard(i){S.cards.splice(i+1,0,cloneCard(S.cards[i]));cur=i+1;sel=-1;S.sample=false;buildAll();paint();say("toast",(i+1)+"번 카드를 복제했어요 → "+(i+2)+"번")}
@@ -1542,7 +1557,7 @@ function snapBox(b){const T=16;let dx=0,dy=0,bx=T+1,by=T+1;snapX=snapY=null;
       if(Math.hypot(p.x-(drag.x0||0),p.y-(drag.y0||0))>12)drag.moved=true;
       if(drag.mode==="pzoom"&&pts.size>=2){const [a,b]=[...pts.values()];c.zoom=Math.round(Math.min(250,Math.max(25,drag.z0*Math.hypot(a.x-b.x,a.y-b.y)/drag.d0)));$("zoom").value=c.zoom;$("zoomV").textContent=c.zoom+"%";drawSoon()}
       else if(drag.mode==="photo"&&c.img){const iw=c.img.videoWidth||c.img.width,ih=c.img.videoHeight||c.img.height,sc=(c0.mg?(c0.gz||100)/100:1)*(c0.mg&&c0.fit!=="cover"?Math.min:Math.max)(R.w/iw,R.h/ih)*(c.zoom/100),spx=R.w-iw*sc,spy=R.h-ih*sc;
-        if(isSlotted(c0)){if(Math.abs(spx)>1)c.px=Math.min(100,Math.max(0,drag.px0+(p.x-drag.x0)/spx*100));
+        if(isSlotted(c0)||c0.pf){if(Math.abs(spx)>1)c.px=Math.min(100,Math.max(0,drag.px0+(p.x-drag.x0)/spx*100));
           if(Math.abs(spy)>1)c.py=Math.min(100,Math.max(0,drag.py0+(p.y-drag.y0)/spy*100))}
         else{/* 자유 이동: 사진이 카드를 덮는 범위 안에서는 px/py, 그 밖으로 끌면 ox/oy(빈 곳은 '빈 곳 배경'으로 채움). 가장자리 근처에선 자석처럼 붙음 */
           const ax=(sp,p0,o0,d,dim)=>{const lo=Math.min(0,sp),hi=Math.max(0,sp),want=sp*p0/100+o0+d,edge=Math.min(hi,Math.max(lo,want));let o=want-edge;if(Math.abs(o)<22)o=0;o=Math.max(-dim*0.9,Math.min(dim*0.9,o));return [Math.abs(sp)>1?edge/sp*100:p0,o]};
@@ -1609,7 +1624,7 @@ $("resetStyle").onclick=()=>{try{localStorage.removeItem("rr-style")}catch(e){}s
 for(const sel of [$("typeSel"),$("addType")])for(const k in TYPES){const o=document.createElement("option");o.value=k;o.textContent=TYPES[k].label;sel.append(o)}
 /* 유형 바꾸기: 글·사진·꾸미기를 그대로 옮김. 같은 이름 칸은 그대로, 제목·본문은 비슷한 칸끼리, 남는 글은 본문 끝에 붙임 */
 function changeType(i,type){const o=S.cards[i];if(!o||o.type===type)return;const n=newCard(type);
-  if(o.mg&&n.type!=="grid"){n.mg=o.mg;if(o.lay!==undefined)n.lay=o.lay;if(o.boxes)n.boxes=o.boxes;n.slots=o.slots;n.si=o.si||0;n.fit=o.fit}else if(isSlotted(n)&&o.slots&&isSlotted(o)){o.slots.forEach((q,j)=>{if(n.slots[j]&&q.img)n.slots[j].img=q.img})}else if(isSlotted(n)&&o.img&&!isVid(o))n.slots[0].img=o.img;n.decos=o.decos;n.img=isSlotted(o)?(o.slots.find(x=>x.img&&true)||{}).img||null:o.img;n.px=o.px;n.py=o.py;n.ox=o.ox||0;n.oy=o.oy||0;n.zoom=o.zoom;
+  if(o.mg&&n.type!=="grid"){n.mg=o.mg;if(o.lay!==undefined)n.lay=o.lay;if(o.boxes)n.boxes=o.boxes;n.slots=o.slots;n.si=o.si||0;n.fit=o.fit}else if(isSlotted(n)&&o.slots&&isSlotted(o)){o.slots.forEach((q,j)=>{if(n.slots[j]&&q.img)n.slots[j].img=q.img})}else if(isSlotted(n)&&o.img&&!isVid(o))n.slots[0].img=o.img;n.decos=o.decos;n.img=isSlotted(o)?(o.slots.find(x=>x.img&&true)||{}).img||null:o.img;n.px=o.px;n.py=o.py;n.ox=o.ox||0;n.oy=o.oy||0;n.zoom=o.zoom;if(o.pf)n.pf=JSON.parse(JSON.stringify(o.pf));
   if(o.bg&&n.type!=="grid")n.bg=o.bg;if(o.ty)n.ty=JSON.parse(JSON.stringify(o.ty));n.scale=o.scale;
   const odef=TYPES[o.type].def||{},has=k=>typeof o.f[k]==="string"&&plain(o.f[k]).trim()&&odef[k]!==o.f[k],used=new Set(),keys=TYPES[type].fields.map(x=>x[0]);let lost=false;
   if(n.type==="outro"){const t0=["title","q","brand"].map(k=>o.f[k]).find(v=>v&&plain(v).trim()),l0=["text","sub","name","note"].map(k=>o.f[k]).filter(v=>v&&plain(v).trim()&&v!==t0).join("\n");if(t0)n.f.title=t0;if(l0)n.f.lead=l0;S.cards[i]=n;buildAll();paint();if(!n.img)fillOutroPhotos();return}
@@ -2372,7 +2387,7 @@ function renderDock(){const dt=$("dtools");if(!dt)return;let tools=TOOLS[dockCat
       (c.mg[0]==="h"?{k:"gh2",l:"큰 칸 높이",ic:"height",type:"cslider",key:"gh2",min:30,max:85,def:62,unit:"%"}:null),{k:"gz",l:"사진 크기",ic:"zoom",type:"cslider",key:"gz",min:30,max:200,def:100,unit:"%"},...(c.mg==="col"?[]:[{k:"gx",l:"좌우 간격",ic:"ls",type:"cslider",key:"gx",min:0,max:160,def:24,unit:""},{k:"gy",l:"상하 간격",ic:"lh",type:"cslider",key:"gy",min:0,max:160,def:24,unit:""}]),{k:"gm",l:"바깥 여백",ic:"fit",type:"margin"},tools.find(t=>t.k==="zoom"),{k:"cfill",l:"칸 배경 채우기",ic:"magic",...chipsFrom([["이 칸",()=>{const q=ph(c);if(q.img){q.fillc=edgeColor(q.src&&!q.fillc?q.img:q.img);paint()}},()=>!!ph(c).fillc],["모든 칸",()=>{for(const q of c.slots.slice(0,multiRects(c).length))if(q.img&&!isVid(q))q.fillc=edgeColor(q.img);paint()}],["채우기 빼기",()=>{for(const q of c.slots)delete q.fillc;paint()}]])},
       {k:"ccut",l:"누끼 따기",ic:"cut",...chipsFrom([["이 칸 AI 누끼",()=>cellCut("ai",false)],["모든 칸 AI 누끼",()=>cellCut("ai",true)],["단색 배경 빼기",()=>cellCut("flat",false)],["원래대로",()=>{for(const q of [ph(c)])if(q.src){q.img=q.src;delete q.src}paint()}],["모두 원래대로",()=>{for(const q of c.slots)if(q.src){q.img=q.src;delete q.src}paint()}]])},
       {k:"rmslot",l:"이 칸 비우기",ic:"trash",act:()=>{const q=ph(c);q.img=null;delete q.src;delete q.fillc;q.px=50;q.py=50;q.zoom=100;paint()}},tools.find(t=>t.k==="solid"),tools.find(t=>t.k==="dim")].filter(Boolean);
-    else tools=tools.slice(0,2).concat([mgTool],myGrids().length?[{k:"mygrid",l:"내 격자",ic:"save",type:"mygrid"}]:[],tools.slice(2))}
+    else tools=tools.slice(0,2).concat([mgTool,{k:"pframe",l:c.pf?"사진 틀":"사진 틀 고정",ic:"fit",type:"pframe"}],myGrids().length?[{k:"mygrid",l:"내 격자",ic:"save",type:"mygrid"}]:[],tools.slice(2))}
   DOCK_TOOLS=tools;
   for(const t of tools){const b=document.createElement("button");b.className="tool"+(t.act?" act":"");b.innerHTML=svg(t.ic)+"<span></span>";b.lastChild.textContent=t.l;
     const on=t.act?(t.on?t.on():false):dockTool===t.k;b.setAttribute("aria-pressed",on);
@@ -2439,6 +2454,19 @@ $("dctl").classList.remove("dmemo");const box=$("dctl"),all=[{k:"dedit",type:"de
     const r=document.createElement("input");r.type="range";r.min=0;r.max=240;r.value=cv();r.style.flex="1";r.setAttribute("aria-label","바깥 여백 "+k);const v=document.createElement("span");v.className="dv";v.textContent=cv();
     r.oninput=()=>{if(k==="gm"){c.gm=+r.value;for(const q of ["gmT","gmB","gmL","gmR"])delete c[q]}else c[k]=+r.value;v.textContent=r.value;drawSoon()};r.onchange=()=>paint();
     r.ondblclick=()=>{if(k==="gm"){for(const q of ["gm","gmT","gmB","gmL","gmR"])delete c[q]}else delete c[k];paint();renderCtl()};row.append(r,v);box.append(seg,row);return}
+  if(t.type==="pframe"){const c=S.cards[cur];box.classList.add("dmemo");box.append(lab);
+    const tip=txt=>{const h=document.createElement("span");h.className="dl tipw";h.textContent=txt;box.append(h)},row=document.createElement("div");row.className="chips";
+    const ch=(txt,fn)=>{const b=document.createElement("button");b.className="chip";b.textContent=txt;b.onclick=()=>{fn();S.sample=false;paint();renderDock();renderCtl()};row.append(b)};
+    if(!c.pf){if(shownFrame(c)){tip("지금 보이는 사진 자리 크기·비율을 틀로 고정해요 · 이후 사진을 바꾸거나 형식을 다른 카드에 적용해도 같은 틀에 꽉 채워 들어가요");ch("이 자리로 틀 고정",()=>{setFrame(c);say("toast","사진 틀을 고정했어요")})}
+      else{tip("사진을 [사진 크기]로 줄여서 카드 안에 작게 놓으면 그 자리를 틀로 고정할 수 있어요");const W0=Math.round(W*0.62),H0=Math.round(W0*1.33);ch("기본 틀 만들기 (가운데 3:4)",()=>{c.pf={x:Math.round((W-W0)/2),y:110,w:W0,h:H0};c.zoom=100;c.px=50;c.py=50;c.ox=0;c.oy=0;if(!c.fill||c.fill==="blur")c.fill="white"})}
+      box.append(row);return}
+    tip("틀 안에서 사진을 끌면 보이는 부분이 바뀌어요 · 슬라이더를 두 번 누르면 처음 값");
+    const f=c.pf,sl=(l2,get,set,mn,mx)=>{const r=document.createElement("div");r.className="shrow";const nl=document.createElement("span");nl.className="dl";nl.textContent=l2;const rg=document.createElement("input");rg.type="range";rg.min=mn;rg.max=mx;rg.value=get();rg.setAttribute("aria-label","사진 틀 "+l2);
+      const v=document.createElement("span");v.className="dv";v.textContent=get();const g0=get();rg.oninput=()=>{set(+rg.value);v.textContent=rg.value;drawSoon()};rg.onchange=()=>{S.sample=false;paint()};rg.ondblclick=()=>{set(g0);rg.value=g0;v.textContent=g0;paint()};r.append(nl,rg,v);box.append(r)};
+    sl("너비",()=>f.w,v=>{const cx=f.x+f.w/2;f.w=v;f.x=Math.round(cx-v/2)},120,W);sl("높이",()=>f.h,v=>{const cy=f.y+f.h/2;f.h=v;f.y=Math.round(cy-v/2)},120,H);
+    sl("좌우",()=>f.x,v=>{f.x=v},-200,W-120);sl("상하",()=>f.y,v=>{f.y=v},-200,H-120);
+    ch("가로 가운데",()=>{f.x=Math.round((W-f.w)/2)});ch("3:4",()=>{const cy=f.y+f.h/2;f.h=Math.round(f.w*4/3);f.y=Math.round(cy-f.h/2)});ch("4:5",()=>{const cy=f.y+f.h/2;f.h=Math.round(f.w*5/4);f.y=Math.round(cy-f.h/2)});ch("1:1",()=>{const cy=f.y+f.h/2;f.h=f.w;f.y=Math.round(cy-f.h/2)});
+    ch("틀 풀기",()=>{delete c.pf;c.zoom=100;c.px=50;c.py=50;say("toast","사진 틀을 풀었어요")});box.append(row);return}
   if(t.type==="mygrid"){const c=S.cards[cur];box.classList.add("dmemo");box.append(lab);const list=myGrids();
     if(c.mg){const r=document.createElement("div");r.className="shrow";const inp=document.createElement("input");inp.type="text";inp.placeholder="이름 (예: 왼쪽 큰 사진 + 오른쪽 2칸)";inp.maxLength=24;inp.className="gname";
       const sv=document.createElement("button");sv.className="chip";sv.textContent="지금 격자 저장";

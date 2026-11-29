@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="1795879270">
+<meta name="rr-build" content="1795927924">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151517">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -688,6 +688,7 @@ function fromData(d){
     if(n.type==="checklist"){n.chk=!!c.chk;if(typeof c.hf==="string"&&FONTS.some(x=>x.n===c.hf))n.hf=c.hf;if(typeof c.hfH==="string"&&FONTS.some(x=>x.n===c.hfH))n.hfH=c.hfH;if(+c.ms>=50&&+c.ms<=170)n.ms=+c.ms}
     if(c.note&&n.type==="intro")n.note=true;
     if(/^#[0-9a-f]{6}$/i.test(c.bg||"")&&n.type!=="grid")n.bg=c.bg;
+    if(/^#[0-9a-f]{6}$/i.test(c.tc||""))n.tc=c.tc;if(typeof c.tsh==="boolean")n.tsh=c.tsh;
     if(n.type==="split"&&(c.rule===1||c.rule===2))n.rule=c.rule;
     if(n.type==="split"&&c.splitInit)n.splitInit=1;
     if(typeof c.m==="string")n._m=c.m;
@@ -701,7 +702,7 @@ function fromData(d){
 }
 function toData(){const r=toDataRaw();r.pid=S.pid;r.cards.forEach((o,i)=>{const c=S.cards[i];if(c.img)o.m=mid(c.img);if(c.slots)o.slots=c.slots.map(q=>({m:q.img?mid(q.img):null,px:q.px,py:q.py,zoom:q.zoom,fillc:q.fillc||undefined}));if(c.si)o.si=c.si;
   o.idecos=c.decos.map((d,j)=>d.t==="img"&&d.img?{j,m:mid(d.img),rot:d.rot||0,shape:d.shape,iz:d.iz,ix:d.ix,iy:d.iy,bw:d.bw,bc:d.bc,x:d.x,y:d.y,s:d.s}:null).filter(Boolean);if(c.fs)o.fs=c.fs});return r}
-function toDataRaw(){return {brandLock:!!S.brandLock,brandCat:S.brandCat,id:S.id,corner:S.corner,hl:S.hl,hdr:S.hdr,hdrPos:S.hdrPos,subBox:S.subBox,ac:S.ac,fontT:S.fontT,fontB:S.fontB,hwa:S.hwa,hwb:S.hwb,showHeader:S.showHeader,sample:S.sample,check:S.check,caption:S.caption,cards:S.cards.map(c=>({type:c.type,f:c.f,mg:c.mg||undefined,fit:c.mg?c.fit:undefined,gg:c.mg&&c.gg!=null?c.gg:undefined,gx:c.mg&&c.gx!=null?c.gx:undefined,gy:c.mg&&c.gy!=null?c.gy:undefined,gm:c.mg&&c.gm!=null?c.gm:undefined,gh2:c.mg?c.gh2:undefined,gmT:c.mg?c.gmT:undefined,gmB:c.mg?c.gmB:undefined,gmL:c.mg?c.gmL:undefined,gmR:c.mg?c.gmR:undefined,gz:c.mg&&c.gz?c.gz:undefined,splitInit:c.splitInit||undefined,rule:c.rule||undefined,bg:c.bg||undefined,note:c.note||undefined,chk:c.chk||undefined,hf:c.hf||undefined,hfH:c.hfH||undefined,ms:c.ms||undefined,ty:c.ty||undefined,off:c.off&&Object.keys(c.off).length?c.off:undefined,px:c.px,py:c.py,ox:c.ox||0,oy:c.oy||0,zoom:c.zoom,dim:c.dim,scale:c.scale,ls:c.ls,lh:c.lh,gh:c.gh,gs:c.gs,gc:c.gc,fill:c.fill,decos:c.decos.filter(o=>o.t!=="img").map(o=>({t:o.t,mst:o.mst||undefined,chk:o.chk||undefined,hf:o.hf||undefined,hfH:o.hfH||undefined,text:o.text,x:o.x,y:o.y,s:o.s,fw:o.fw,rot:o.rot||0,st:o.st||undefined})),fw:c.fw}))}}
+function toDataRaw(){return {brandLock:!!S.brandLock,brandCat:S.brandCat,id:S.id,corner:S.corner,hl:S.hl,hdr:S.hdr,hdrPos:S.hdrPos,subBox:S.subBox,ac:S.ac,fontT:S.fontT,fontB:S.fontB,hwa:S.hwa,hwb:S.hwb,showHeader:S.showHeader,sample:S.sample,check:S.check,caption:S.caption,cards:S.cards.map(c=>({type:c.type,f:c.f,mg:c.mg||undefined,fit:c.mg?c.fit:undefined,gg:c.mg&&c.gg!=null?c.gg:undefined,gx:c.mg&&c.gx!=null?c.gx:undefined,gy:c.mg&&c.gy!=null?c.gy:undefined,gm:c.mg&&c.gm!=null?c.gm:undefined,gh2:c.mg?c.gh2:undefined,gmT:c.mg?c.gmT:undefined,gmB:c.mg?c.gmB:undefined,gmL:c.mg?c.gmL:undefined,gmR:c.mg?c.gmR:undefined,gz:c.mg&&c.gz?c.gz:undefined,splitInit:c.splitInit||undefined,rule:c.rule||undefined,bg:c.bg||undefined,tc:c.tc||undefined,tsh:typeof c.tsh==="boolean"?c.tsh:undefined,note:c.note||undefined,chk:c.chk||undefined,hf:c.hf||undefined,hfH:c.hfH||undefined,ms:c.ms||undefined,ty:c.ty||undefined,off:c.off&&Object.keys(c.off).length?c.off:undefined,px:c.px,py:c.py,ox:c.ox||0,oy:c.oy||0,zoom:c.zoom,dim:c.dim,scale:c.scale,ls:c.ls,lh:c.lh,gh:c.gh,gs:c.gs,gc:c.gc,fill:c.fill,decos:c.decos.filter(o=>o.t!=="img").map(o=>({t:o.t,mst:o.mst||undefined,chk:o.chk||undefined,hf:o.hf||undefined,hfH:o.hfH||undefined,text:o.text,x:o.x,y:o.y,s:o.s,fw:o.fw,rot:o.rot||0,st:o.st||undefined})),fw:c.fw}))}}
 function persist(){try{localStorage.setItem("rr-kit",JSON.stringify(toData()))}catch(e){}}
 function newPid(){return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function restore(){try{const t=localStorage.getItem("rr-kit");if(t)return fromData(JSON.parse(t))}catch(e){}return fromData(SAMPLE)}
@@ -790,7 +791,7 @@ function decoLines(ctx,st,x,y,w,size,o){if(!st||!(st.u||st.s))return;shadow(ctx,
   if(st.u)ctx.fillRect(x,y+size*0.12,w,t);if(st.s)ctx.fillRect(x,y-size*0.36,w,t)}
 /* o: {size, align:"left"|"center", color, shadow, hl} */
 function drawRich(ctx,lines,x,y,lh,o){
-  o=Object.assign({align:"left",color:"#fff",shadow:true},o);useBase(ctx);const sw=M(ctx," "),size=o.size;
+  o=Object.assign({align:"left",color:"#fff",shadow:true},o);if(o.field&&CC&&!BLX){if(CC.tc)o.color=CC.tc;if(typeof CC.tsh==="boolean")o.shadow=CC.tsh}useBase(ctx);const sw=M(ctx," "),size=o.size;
   const of=o.field&&!o.noOff?OFF(o.field):{x:0,y:0};y+=of.y;
   const al=o.field&&!o.fixAl&&CC?tyOf(o.field).al:"",col=o.align==="center"?[110,W-110]:[x,W-x];
   const lx=w=>of.x+(al==="left"?col[0]:al==="center"?(col[0]+col[1])/2-w/2:al==="right"?col[1]-w:(o.align==="center"?x-w/2:x));
@@ -1181,6 +1182,20 @@ function cloneCard(c){const J=o=>o==null?o:JSON.parse(JSON.stringify(o)),n={};
     else if(k==="decos")n.decos=v.map(d=>{const o={};for(const kk in d)if(kk[0]!=="_"||kk==="_m"||kk==="_mask")o[kk]=(kk==="img"||kk==="_mask")?d[kk]:J(d[kk]);return o});
     else n[k]=v&&typeof v==="object"&&!(v instanceof HTMLElement)?J(v):v}
   return n}
+const TC_SW=[["흰색","#ffffff"],["검정","#141414"],["크림","#F3EEE4"],["회색","#9A9A9A"],["레드","#C8102E"]];
+function pickColor(v0,fn){const el=document.createElement("input");el.type="color";el.value=/^#[0-9a-f]{6}$/i.test(v0)?v0:"#ffffff";el.style.cssText="position:fixed;left:50%;bottom:120px;opacity:0;width:1px;height:1px";document.body.append(el);
+  el.oninput=()=>fn(el.value);el.onchange=()=>{fn(el.value);el.remove()};el.onblur=()=>setTimeout(()=>el.remove(),500);el.click()}
+/* 다른 카드의 형식(유형·글 스타일·사진 효과·격자·꾸미기)을 가져오고, 글 내용과 사진은 지금 카드 것을 둔다 */
+function copyFormat(si,di){const J=o=>o==null?o:JSON.parse(JSON.stringify(o));if(si===di)return;
+  if(S.cards[si].type!==S.cards[di].type)changeType(di,S.cards[si].type);
+  const s0=S.cards[si],d=S.cards[di],keep=["type","f","img","orig","px","py","ox","oy","zoom","slots","si","decos"];
+  const myImgs=isSlotted(d)?d.slots.filter(q=>q.img).map(q=>q.img):d.img?[d.img]:[];
+  for(const k of Object.keys(d))if(k[0]!=="_"&&!keep.includes(k)&&!(k in s0))delete d[k];
+  for(const k in s0){if(k[0]==="_"||keep.includes(k))continue;const v=s0[k];d[k]=v&&typeof v==="object"&&!(v instanceof HTMLElement)?J(v):v}
+  if(s0.mg||d.type==="grid"){const n=(s0.slots||[]).length||9;if(!d.slots||!isSlotted({...d,mg:s0.mg})){d.slots=d.type==="grid"?[0,1,2].map(()=>({img:null,px:50,py:50,zoom:100})):newSlots();myImgs.forEach((im,j)=>{if(d.slots[j])d.slots[j].img=im})}d.si=0}
+  else if(d.slots&&d.type!=="grid"){d.img=d.img||myImgs[0]||null;delete d.slots;d.si=0}
+  d.decos=cloneCard({decos:s0.decos}).decos;
+  S.sample=false;sel=-1;buildAll();paint();say("toast",(si+1)+"번 카드 형식을 "+(di+1)+"번에 적용했어요 · ↩로 되돌릴 수 있어요")}
 function dupCard(i){S.cards.splice(i+1,0,cloneCard(S.cards[i]));cur=i+1;sel=-1;S.sample=false;buildAll();paint();say("toast",(i+1)+"번 카드를 복제했어요 → "+(i+2)+"번")}
 function showThumbMenu(b,i){hideThumbMenu();const r=b.getBoundingClientRect(),m=document.createElement("div");m.id="thumbMenu";m.className="thumbMenu";
   const del=document.createElement("button");del.textContent="카드 삭제";del.disabled=S.cards.length<2;
@@ -2168,6 +2183,9 @@ const TOOLS={
   {k:"more",l:"전체 설정",ic:"more",act:()=>openSheet("photo","full")}],
  text:[
   {k:"edit",l:"글 고치기",ic:"edit",act:()=>{const c=S.cards[cur],fs=TYPES[c.type].fields;if(WIDE.matches||!fs.length){openSheet("text","text");return}openField(fs.find(x=>plain(c.f[x[0]]||"").trim())?.[0]||fs[0][0])}},
+  {k:"tcol",l:"글자색",ic:"color",type:"chipsDyn",get:()=>{const c=S.cards[cur],set=v=>{if(v)c.tc=v;else delete c.tc;S.sample=false;paint()};
+    return [["기본",()=>set(null),()=>!c.tc]].concat(TC_SW.map(([n,v])=>[n,()=>set(v),()=>c.tc===v]),[[S.hl&&!TC_SW.some(x=>x[1]===S.hl)?"포인트색":"",()=>set(S.hl),()=>c.tc===S.hl]].filter(x=>x[0]),[[c.tc&&!TC_SW.some(x=>x[1]===c.tc)&&c.tc!==S.hl?"직접 고른 색 ✓":"직접 고르기…",()=>pickColor(c.tc||"#ffffff",v=>{set(v);renderCtl()}),()=>!!c.tc&&!TC_SW.some(x=>x[1]===c.tc)&&c.tc!==S.hl]])}},
+  {k:"tsh",l:"글 그림자",ic:"soft",type:"chipsDyn",get:()=>{const c=S.cards[cur],set=v=>{if(v==null)delete c.tsh;else c.tsh=v;S.sample=false;paint()};return [["기본",()=>set(null),()=>typeof c.tsh!=="boolean"],["켜기",()=>set(true),()=>c.tsh===true],["끄기",()=>set(false),()=>c.tsh===false]]}},
   {k:"tysz",l:"크기",ic:"size",type:"ty",key:"sz"},
   {k:"tyls",l:"자간",ic:"ls",type:"ty",key:"ls"},
   {k:"tylh",l:"행간",ic:"lh",type:"ty",key:"lh"},
@@ -2188,6 +2206,7 @@ const TOOLS={
   {k:"brand",l:"브랜드 잠금",ic:"lock",type:"chipsDyn",get:()=>[[S.brandLock?"잠금 켜짐 · 끄기":"공식 프리셋 잠그기",()=>setBrand(!S.brandLock)],...BL_CATS.map(cat=>[cat,()=>{S.brandCat=cat;brandPref();S.sample=false;paint();say("toast","코너: "+cat)},()=>S.brandLock&&S.brandCat===cat])]},
   {k:"type",l:"유형",ic:"type",type:"typepick"},
   {k:"dup",l:"카드 복제",ic:"stack",act:()=>dupCard(cur)},
+  {k:"fmt",l:"형식 가져오기",ic:"magic",type:"chipsDyn",get:()=>S.cards.map((c,i)=>i===cur?null:[(i+1)+"번 "+TYPES[c.type].label,()=>{const src=i;copyFormat(src,cur)}]).filter(Boolean)},
   {k:"add",l:"카드 추가",ic:"add",type:"typepick",add:1},
   {k:"order",l:"순서",ic:"move",...chipsFrom([["← 앞으로",clickId("moveL")],["뒤로 →",clickId("moveR")],["이 카드 삭제",()=>{if(confirm("이 카드를 지울까요? 되돌리기로 살릴 수 있어요."))$("delBtn").click()}]])},
   {k:"corner",l:"코너 이름",ic:"corner",type:"chipsDyn",get:()=>[...$("corners").options].map(o=>[o.value,()=>{$("corner").value=o.value;$("corner").dispatchEvent(new Event("input"))},()=>S.corner===o.value]).concat([["직접 쓰기…",()=>{const v=prompt("코너 이름",S.corner);if(v!=null){$("corner").value=v;$("corner").dispatchEvent(new Event("input"))}}]])},

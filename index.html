@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="1795951340">
+<meta name="rr-build" content="1795953121">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151517">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -160,6 +160,8 @@ h2 small{display:block;font-weight:500;margin-top:2px}
 .dl.tipw{white-space:normal;line-height:1.4;width:100%}
 .stp{display:flex;align-items:center;gap:10px;width:100%}.stp .dl{min-width:60px}.stp button{width:40px;height:36px;min-height:0;border-radius:10px;font-size:18px}.stp b{min-width:22px;text-align:center}
 .gname{flex:1;min-width:0;height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:inherit;padding:0 10px;font-size:15px}.chip.gx{min-width:0;padding:0 10px;margin-left:-4px;opacity:.7}
+.tsep{flex:none;width:1px;align-self:stretch;margin:6px 4px;background:rgba(255,255,255,.18)}
+.tpick img.mythumb{width:56px;height:70px;object-fit:cover;border-radius:5px;display:block}
 .shrow{display:flex;align-items:center;gap:10px;width:100%}.shrow .dl{min-width:44px}.shrow input{flex:1}.shrow .dv{min-width:48px;text-align:right}
 .fcols{display:flex;flex-wrap:wrap;gap:6px;padding:6px 2px 2px;align-items:center}.fcols .fct{width:100%;font-size:12px;color:var(--muted)}.fcols button.sw{width:34px;height:34px;min-height:0;border-radius:50%;border:2px solid rgba(255,255,255,.25);padding:0}.fcols button.tx{min-height:34px;padding:0 12px;border-radius:999px;font-size:13px}
 .igv{background:#fff;color:#0f0f0f;font-family:-apple-system,"Pretendard",sans-serif}.igTop{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:calc(env(safe-area-inset-top) + 6px) 8px 6px;border-bottom:1px solid #efefef;text-align:center;font-size:16px}
@@ -870,6 +872,14 @@ function saveGrids(a){try{localStorage.setItem("rr-grids",JSON.stringify(a));ret
 function gridSnap(c){const d={};for(const k of GRID_KEYS)if(c[k]!==undefined)d[k]=JSON.parse(JSON.stringify(c[k]));return d}
 function applyGrid(c,d){if(!c.mg){c.slots=c.slots&&c.slots.length>=9?c.slots:newSlots();if(c.img&&!isVid(c)&&!c.slots.some(q=>q.img))c.slots[0].img=c.img;c.si=0}
   for(const k of GRID_KEYS)delete c[k];Object.assign(c,JSON.parse(JSON.stringify(d)));if(c.mg==="free"&&c.lay===undefined)c.lay=null;ensureSlots(c,multiRects(c).length);if((c.si||0)>=multiRects(c).length)c.si=0;S.sample=false}
+/* 내 카드: 카드 형식(유형·글 스타일·사진 크기·위치·그림자·배경·격자·꾸미기)만 이 기기에 저장, 글·사진은 빼고 */
+function myCards(){try{const a=JSON.parse(localStorage.getItem("rr-cards")||"[]");return Array.isArray(a)?a.filter(t=>t&&typeof t.name==="string"&&t.d&&TYPES[t.d.type]):[]}catch(e){return []}}
+function saveMyCards(a){try{localStorage.setItem("rr-cards",JSON.stringify(a));return true}catch(e){say("toast","저장 공간이 부족해서 저장하지 못했어요 · 안 쓰는 내 카드를 지워 주세요");return false}}
+function cardSnap(i){const c=S.cards[i],d=JSON.parse(JSON.stringify(toDataRaw().cards[i]));d.f={};delete d.m;
+  if(c.slots)d.slots=c.slots.map(q=>({px:q.px,py:q.py,zoom:q.zoom,fillc:q.fillc}));
+  const cv=document.createElement("canvas");cv.width=W;cv.height=H;render(c,cv,false,false);const t=document.createElement("canvas");t.width=108;t.height=135;t.getContext("2d").drawImage(cv,0,0,108,135);
+  let th="";try{th=t.toDataURL("image/jpeg",0.7)}catch(e){}return {d,th}}
+function cardFromTpl(tp){const st=fromData({cards:[JSON.parse(JSON.stringify(tp.d))]}),c=st.cards[0];c.f=newCard(c.type).f;c.img=null;if(c.slots)for(const q of c.slots){q.img=null;delete q._m}if(c.mg)ensureSlots(c,multiRects(c).length);c.si=0;return c}
 function laySplit(c,dir){const refs=leafRefs(c.lay||null),j=c.si||0,r=refs[j];if(!r)return;if(refs.length>=24){say("toast","칸은 24개까지 만들 수 있어요");return}
   if(r.p&&r.p.d===dir){const h=r.p.s[r.i]/2;r.p.s.splice(r.i,1,h,h);r.p.k.splice(r.i,1,null,null)}
   else{const nn={d:dir,s:[1,1],k:[null,null]};if(r.p)r.p.k[r.i]=nn;else c.lay=nn}
@@ -2317,6 +2327,7 @@ const TOOLS={
   {k:"brand",l:"브랜드 잠금",ic:"lock",type:"chipsDyn",get:()=>[[S.brandLock?"잠금 켜짐 · 끄기":"공식 프리셋 잠그기",()=>setBrand(!S.brandLock)],...BL_CATS.map(cat=>[cat,()=>{S.brandCat=cat;brandPref();S.sample=false;paint();say("toast","코너: "+cat)},()=>S.brandLock&&S.brandCat===cat])]},
   {k:"type",l:"유형",ic:"type",type:"typepick"},
   {k:"dup",l:"카드 복제",ic:"stack",act:()=>dupCard(cur)},
+  {k:"mycard",l:"내 카드로 저장",ic:"save",type:"mycard"},
   {k:"fmt",l:"형식 가져오기",ic:"magic",type:"chipsDyn",get:()=>S.cards.map((c,i)=>i===cur?null:[(i+1)+"번 "+TYPES[c.type].label,()=>{const src=i;copyFormat(src,cur)}]).filter(Boolean)},
   {k:"add",l:"카드 추가",ic:"add",type:"typepick",add:1},
   {k:"order",l:"순서",ic:"move",...chipsFrom([["← 앞으로",clickId("moveL")],["뒤로 →",clickId("moveR")],["이 카드 삭제",()=>{if(confirm("이 카드를 지울까요? 되돌리기로 살릴 수 있어요."))$("delBtn").click()}]])},
@@ -2489,7 +2500,22 @@ $("dctl").classList.remove("dmemo");const box=$("dctl"),all=[{k:"dedit",type:"de
     return}
   if(t.type==="cslider"){const c=S.cards[cur],r=document.createElement("input");r.type="range";r.min=t.min;r.max=t.max;r.value=c[t.key]??((t.key==="gx"||t.key==="gy")?c.gg:undefined)??t.def;r.setAttribute("aria-label",t.l);const v=document.createElement("span");v.className="dv";v.textContent=(c[t.key]??((t.key==="gx"||t.key==="gy")?c.gg:undefined)??t.def)+t.unit;
     r.oninput=()=>{c[t.key]=+r.value;v.textContent=r.value+t.unit;drawSoon()};r.onchange=()=>{if(c[t.key]===t.def)delete c[t.key];paint()};r.ondblclick=()=>{delete c[t.key];paint();renderCtl()};box.append(lab,r,v);return}
-  if(t.type==="typepick"){typePicker(box,lab,k=>t.add?(S.cards.splice(cur+1,0,newCard(k)),cur++,buildAll(),paint(),fillOutroPhotos()):changeType(cur,k),t.add?null:S.cards[cur].type);return}
+  if(t.type==="typepick"){typePicker(box,lab,k=>t.add?(S.cards.splice(cur+1,0,newCard(k)),cur++,buildAll(),paint(),fillOutroPhotos()):changeType(cur,k),t.add?null:S.cards[cur].type);
+    const mine=t.add?myCards():[];if(mine.length){const row=box.querySelector(".tpicks"),first=row.firstChild,sep=document.createElement("i");sep.className="tsep";
+      for(const tp of mine){const b=document.createElement("button");b.className="tpick";if(tp.th){const im=document.createElement("img");im.src=tp.th;im.alt="";im.className="mythumb";b.append(im)}const sp=document.createElement("span");sp.textContent="★ "+tp.name;b.append(sp);
+        b.onclick=()=>{try{S.cards.splice(cur+1,0,cardFromTpl(tp));cur++;S.sample=false;buildAll();paint();say("toast","'"+tp.name+"' 카드를 추가했어요 · 사진과 글만 넣으면 돼요")}catch(e){say("toast","이 내 카드를 불러오지 못했어요")}setTimeout(renderCtl,30)};row.insertBefore(b,first)}
+      row.insertBefore(sep,first);row.scrollLeft=0;setTimeout(()=>row.scrollLeft=0,10)}
+    return}
+  if(t.type==="mycard"){const c=S.cards[cur];box.classList.add("dmemo");box.append(lab);const list=myCards();
+    const r=document.createElement("div");r.className="shrow";const inp=document.createElement("input");inp.type="text";inp.placeholder="이름 (예: 흰 배경 + 그림자 사진)";inp.maxLength=24;inp.className="gname";
+    const sv=document.createElement("button");sv.className="chip";sv.textContent="이 카드 저장";
+    sv.onclick=()=>{const a=myCards(),nm=inp.value.trim()||("내 카드 "+(a.length+1)),i=a.findIndex(x=>x.name===nm),{d,th}=cardSnap(cur),it={name:nm,d,th};if(i>=0)a[i]=it;else a.push(it);
+      if(saveMyCards(a)){say("toast",(i>=0?"'"+nm+"'을(를) 덮어 저장했어요":"'"+nm+"'으로 저장했어요")+" · [카드 추가]에서 ★로 고를 수 있어요");renderCtl()}};
+    inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();sv.click()}};r.append(inp,sv);box.append(r);
+    const h=document.createElement("span");h.className="dl tipw";h.textContent="글·사진은 빼고 유형, 글 스타일, 사진 크기·위치·그림자, 배경, 격자, 꾸미기가 저장돼요"+(list.length?" · ✕로 지우기":"");box.append(h);
+    if(list.length){const rw=document.createElement("div");rw.className="chips";for(const tp of list){const b=document.createElement("span");b.className="chip";b.style.pointerEvents="none";b.textContent="★ "+tp.name;
+        const x=document.createElement("button");x.className="chip gx";x.textContent="✕";x.setAttribute("aria-label",tp.name+" 지우기");x.onclick=()=>{if(!confirm("'"+tp.name+"' 내 카드를 지울까요?"))return;saveMyCards(myCards().filter(q=>q.name!==tp.name));renderCtl()};rw.append(b,x)}box.append(rw)}
+    return}
   if(t.type==="solidbg"){const c=S.cards[cur];if(c.type==="grid"){const h=document.createElement("span");h.className="dl";h.textContent="제품 3컷 카드는 흰 배경 고정이에요";box.append(lab,h);return}
     box.classList.add("dmemo");const r1=document.createElement("div");r1.className="chips";
     const BGS=["#000000","#1C1C1E","#3A3A3C","#8E8E93","#F2F0EB","#E9E3D8","#FFFFFF","#8B0A7E","#2F3E2E","#1F2A44"];

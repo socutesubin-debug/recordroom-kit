@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="1795936142">
+<meta name="rr-build" content="1795936304">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151517">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1208,13 +1208,14 @@ function pickColor(v0,fn){const el=document.createElement("input");el.type="colo
 /* 다른 카드의 형식(유형·글 스타일·사진 효과·격자·꾸미기)을 가져오고, 글 내용과 사진은 지금 카드 것을 둔다 */
 function copyFormat(si,di){const J=o=>o==null?o:JSON.parse(JSON.stringify(o));if(si===di)return;
   if(S.cards[si].type!==S.cards[di].type)changeType(di,S.cards[si].type);
-  const s0=S.cards[si],d=S.cards[di],keep=["type","f","img","orig","px","py","ox","oy","zoom","slots","si","decos"];
+  const s0=S.cards[si],d=S.cards[di],keep=["type","f","img","orig","slots","si","decos"];
   const myImgs=isSlotted(d)?d.slots.filter(q=>q.img).map(q=>q.img):d.img?[d.img]:[];
   for(const k of Object.keys(d))if(k[0]!=="_"&&!keep.includes(k)&&!(k in s0))delete d[k];
   for(const k in s0){if(k[0]==="_"||keep.includes(k))continue;const v=s0[k];d[k]=v&&typeof v==="object"&&!(v instanceof HTMLElement)?J(v):v}
   if(s0.mg||d.type==="grid"){const n=(s0.slots||[]).length||9;if(!d.slots||!isSlotted({...d,mg:s0.mg})){d.slots=d.type==="grid"?[0,1,2].map(()=>({img:null,px:50,py:50,zoom:100})):newSlots();myImgs.forEach((im,j)=>{if(d.slots[j])d.slots[j].img=im})}d.si=0}
   else if(d.slots&&d.type!=="grid"){d.img=d.img||myImgs[0]||null;delete d.slots;d.si=0}
   d.decos=cloneCard({decos:s0.decos}).decos;
+  if(d.slots&&s0.slots)d.slots.forEach((q,j)=>{const o=s0.slots[j];if(o)for(const k of ["px","py","zoom"])if(typeof o[k]==="number")q[k]=o[k]});
   S.sample=false;sel=-1;buildAll();paint();say("toast",(si+1)+"번 카드 형식을 "+(di+1)+"번에 적용했어요 · ↩로 되돌릴 수 있어요")}
 function dupCard(i){S.cards.splice(i+1,0,cloneCard(S.cards[i]));cur=i+1;sel=-1;S.sample=false;buildAll();paint();say("toast",(i+1)+"번 카드를 복제했어요 → "+(i+2)+"번")}
 function showThumbMenu(b,i){hideThumbMenu();const r=b.getBoundingClientRect(),m=document.createElement("div");m.id="thumbMenu";m.className="thumbMenu";

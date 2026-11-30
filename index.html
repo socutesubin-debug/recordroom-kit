@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="1795955246">
+<meta name="rr-build" content="1796030224">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151517">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -586,6 +586,9 @@ ul.check{margin:0;padding-left:18px;color:var(--warn);font-size:13.5px}
       <p class="status" id="homeCodeStatus"></p>
       <button class="ghost promptBtn" id="homePrompt">원고 생성 프롬프트 복사<small>AI에게 붙여넣고 주제만 적으면 이 코드가 나와요</small></button>
     </div>
+    <div class="bigrow"><button class="big" id="homeExport">다른 기기로 보내기<small>지금 작업을 사진까지 파일 하나로</small></button><button class="big" id="homeImport">파일로 이어서 하기<small>보낸 파일을 여기서 열기</small></button></div>
+    <input type="file" id="importFile" accept=".json,.rrkit,application/json" hidden>
+    <p class="status" id="xferStatus"></p>
     <div class="group"><h2>최근 작업 <small class="hint">사진까지 이 폰에 20개 보관</small></h2><div class="projList" id="projList"></div></div>
   </div>
 </div>
@@ -2096,6 +2099,36 @@ async function showHome(){const h=$("home");h.hidden=false;{const ios=/iPad|iPho
     b.onclick=async()=>{if(S&&r.pid===S.pid){hideHome();return}await saveProject();if(await openProject(r.pid))hideHome()};
     b.append(im,t,d,x);box.append(b)}}
 function hideHome(){$("home").hidden=true;layout();draw()}
+/* 기기 사이 옮기기: 원고 + 사진 + 내 카드·내 격자·기본값을 JSON 파일 하나로 */
+const XFER_LS=["rr-cards","rr-grids","rr-brand","rr-style","rr-cols"];
+const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]||"");r.onerror=()=>rej(r.error);r.readAsDataURL(blob)});
+async function exportProject(){if(!S||S.sample||!S.cards.length){say("xferStatus","보낼 작업이 없어요. 먼저 작업을 열어 주세요.",true);return}
+  say("xferStatus","파일을 만드는 중…");try{await saveProject();const data=toData(),keys=new Set(),media={};
+    for(const c of data.cards){if(c.m)keys.add(c.m);for(const q of c.slots||[])if(q&&q.m)keys.add(q.m);for(const d of c.idecos||[])if(d.m)keys.add(d.m)}
+    let n=0,bytes=0;for(const k of keys){let blob=null,video=false;const m=MEDIA.get(k);if(m){video=m.tagName==="VIDEO";blob=await mediaBlob(m)}if(!blob){try{const o=await kv.get("m:"+k);if(o){blob=o.blob;video=!!o.video}}catch(e){}}
+      if(!blob)continue;media[k]={t:blob.type||"image/jpeg",v:video?1:0,d:await b64(blob)};bytes+=blob.size;say("xferStatus","사진 담는 중… "+(++n)+"/"+keys.size)}
+    const extra={};for(const k of XFER_LS){const v=localStorage.getItem(k);if(v)extra[k]=v}
+    const out=JSON.stringify({rrkit:1,at:new Date().toISOString(),title:projTitle(),data,media,extra}),nm=("recordroom-"+(S.id||projTitle())).replace(/[\\/:*?"<>|\s]+/g,"-").slice(0,48)+".json",file=new File([out],nm,{type:"application/json"});
+    const mb=(file.size/1048576).toFixed(1);
+    try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"RR KIT 작업"});say("xferStatus","보냈어요 ("+mb+"MB) · 받은 기기에서 [파일로 이어서 하기]를 눌러 열어 주세요");return}}catch(e){if(e&&e.name==="AbortError"){say("xferStatus","");return}}
+    const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=nm;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+    say("xferStatus","'"+nm+"' 파일을 받았어요 ("+mb+"MB) · 다른 기기로 옮긴 뒤 [파일로 이어서 하기]로 열어 주세요")}
+  catch(e){say("xferStatus","파일을 만들지 못했어요. 다시 눌러 주세요.",true)}}
+function mergeNamed(key,incoming){let mine=[],inc=[];try{mine=JSON.parse(localStorage.getItem(key)||"[]")||[]}catch(e){}try{inc=JSON.parse(incoming)||[]}catch(e){}
+  if(!Array.isArray(mine))mine=[];if(!Array.isArray(inc))return 0;let add=0;for(const it of inc)if(it&&typeof it.name==="string"&&!mine.some(x=>x&&x.name===it.name)){mine.push(it);add++}
+  try{localStorage.setItem(key,JSON.stringify(mine))}catch(e){}return add}
+async function importProject(file){say("xferStatus","파일을 여는 중…");try{const txt=await file.text();let o;try{o=JSON.parse(txt)}catch(e){throw new Error("RR KIT에서 보낸 파일이 아니에요.")}
+    if(!o||o.rrkit!==1||!o.data||!Array.isArray(o.data.cards))throw new Error("RR KIT에서 보낸 파일이 아니에요.");
+    if(S&&!S.sample)await saveProject();
+    let n=0;for(const [k,m] of Object.entries(o.media||{})){if(!/^m[0-9a-z]+$/i.test(k)||!m||typeof m.d!=="string")continue;const bin=atob(m.d),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+      try{await kv.set("m:"+k,{blob:new Blob([u],{type:m.t||"image/jpeg"}),video:!!m.v});n++}catch(e){}say("xferStatus","사진 넣는 중… "+n)}
+    let addC=0,addG=0;const ex=o.extra||{};if(ex["rr-cards"])addC=mergeNamed("rr-cards",ex["rr-cards"]);if(ex["rr-grids"])addG=mergeNamed("rr-grids",ex["rr-grids"]);
+    for(const k of ["rr-brand","rr-style","rr-cols"])if(typeof ex[k]==="string"&&!localStorage.getItem(k))try{localStorage.setItem(k,ex[k])}catch(e){}
+    S=fromData(o.data);S.pid=newPid();S.sample=false;cur=0;sel=-1;buildAll();resetHistory();await hydrate();await saveProject();hideHome();
+    say("toast","'"+(o.title||"작업")+"'을 이어서 열었어요 · 사진 "+n+"장"+(addC?" · 내 카드 "+addC+"개":"")+(addG?" · 내 격자 "+addG+"개":""));say("xferStatus","")}
+  catch(e){say("xferStatus",e.message||"파일을 열지 못했어요.",true)}}
+$("homeExport").onclick=exportProject;$("homeImport").onclick=()=>$("importFile").click();
+$("importFile").onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(f)importProject(f)};
 async function startNew(){await saveProject();S=fromData({cards:[{type:"cover"},{type:"body"},{type:"body"},{type:"body"},{type:"outro"}],corner:S.corner,hl:S.hl,fontT:S.fontT,fontB:S.fontB});S.sample=false;S.pid=newPid();cur=0;sel=-1;buildAll();resetHistory();fillOutroPhotos();hideHome()}
 $("homeBtn").onclick=showHome;$("homeClose").onclick=hideHome;$("homeContinue").onclick=hideHome;
 $("homeNew").onclick=startNew;

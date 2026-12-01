@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="1796127165">
+<meta name="rr-build" content="1796127866">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151517">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -493,8 +493,8 @@ ul.check{margin:0;padding-left:18px;color:var(--warn);font-size:13.5px}
       </div>
       <div class="group">
         <h2>도형에 사진 넣기</h2>
-        <div class="shapes" id="shapeAdd"><button class="shapeBtn" data-shape="circle" aria-label="원 모양으로 사진 넣기" title="원"><svg viewBox="0 0 24 24"><circle cx='12' cy='12' r='8'/></svg><small>원</small></button><button class="shapeBtn" data-shape="rect" aria-label="네모 모양으로 사진 넣기" title="네모"><svg viewBox="0 0 24 24"><rect x='4' y='4' width='16' height='16'/></svg><small>네모</small></button><button class="shapeBtn" data-shape="round" aria-label="둥근 네모 모양으로 사진 넣기" title="둥근 네모"><svg viewBox="0 0 24 24"><rect x='4' y='4' width='16' height='16' rx='4.5'/></svg><small>둥근 네모</small></button><button class="shapeBtn" data-shape="star" aria-label="별 모양으로 사진 넣기" title="별"><svg viewBox="0 0 24 24"><path d='M12 3.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.8l6.1-.7z'/></svg><small>별</small></button><button class="shapeBtn" data-shape="heart" aria-label="하트 모양으로 사진 넣기" title="하트"><svg viewBox="0 0 24 24"><path d='M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z'/></svg><small>하트</small></button><button class="shapeBtn" data-shape="arch" aria-label="아치 모양으로 사진 넣기" title="아치"><svg viewBox="0 0 24 24"><path d='M5 20V11a7 7 0 0 1 14 0v9z'/></svg><small>아치</small></button></div>
-        <p class="hint">모양을 누르고 사진을 고르면 그 모양으로 잘려서 올라가요. 안쪽 사진 위치·테두리는 아래 목록에서 바꿔요.</p>
+        <div class="shapes" id="shapeAdd"><button class="shapeBtn" data-shape="" aria-label="원본 그대로 사진 넣기" title="원본"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="1"/><circle cx="8.5" cy="10.5" r="1.6"/><path d="M21 16l-5-5-9 7"/></svg><small>원본</small></button><button class="shapeBtn" data-shape="circle" aria-label="원 모양으로 사진 넣기" title="원"><svg viewBox="0 0 24 24"><circle cx='12' cy='12' r='8'/></svg><small>원</small></button><button class="shapeBtn" data-shape="rect" aria-label="네모 모양으로 사진 넣기" title="네모"><svg viewBox="0 0 24 24"><rect x='4' y='4' width='16' height='16'/></svg><small>네모</small></button><button class="shapeBtn" data-shape="round" aria-label="둥근 네모 모양으로 사진 넣기" title="둥근 네모"><svg viewBox="0 0 24 24"><rect x='4' y='4' width='16' height='16' rx='4.5'/></svg><small>둥근 네모</small></button><button class="shapeBtn" data-shape="star" aria-label="별 모양으로 사진 넣기" title="별"><svg viewBox="0 0 24 24"><path d='M12 3.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.8l6.1-.7z'/></svg><small>별</small></button><button class="shapeBtn" data-shape="heart" aria-label="하트 모양으로 사진 넣기" title="하트"><svg viewBox="0 0 24 24"><path d='M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z'/></svg><small>하트</small></button><button class="shapeBtn" data-shape="arch" aria-label="아치 모양으로 사진 넣기" title="아치"><svg viewBox="0 0 24 24"><path d='M5 20V11a7 7 0 0 1 14 0v9z'/></svg><small>아치</small></button></div>
+        <p class="hint">원본은 사진 비율 그대로, 모양을 누르면 그 모양으로 잘려서 올라가요. 올린 뒤에도 [꾸미기] → [모양 바꾸기]로 바꿀 수 있어요. 안쪽 사진 위치·테두리는 아래 목록에서 바꿔요.</p>
         <input type="file" id="shapeFile" accept="image/*" hidden>
       </div>
       <div class="group">
@@ -1580,7 +1580,7 @@ async function addSticker(blob){
 try{const v=localStorage.getItem("rr-autocut");if(v!==null)$("autoCut").checked=v==="1"}catch(e){}
 $("autoCut").onchange=e=>{try{localStorage.setItem("rr-autocut",e.target.checked?"1":"0")}catch(x){}};
 let pendingShape="circle";
-for(const b of document.querySelectorAll("#shapeAdd .shapeBtn"))b.onclick=()=>{pendingShape=b.dataset.shape;$("shapeFile").click()};
+for(const b of document.querySelectorAll("#shapeAdd .shapeBtn"))b.onclick=()=>{pendingShape=b.dataset.shape||null;$("shapeFile").click()};
 $("shapeFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
   try{const src=await decodeImg(f),sw=src.width||src.naturalWidth,shh=src.height||src.naturalHeight,k=Math.min(1,1600/Math.max(sw,shh));
     const cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(sw*k));cv.height=Math.max(1,Math.round(shh*k));cv.getContext("2d").drawImage(src,0,0,cv.width,cv.height);
@@ -2437,9 +2437,12 @@ const TOOLS={
  deco:[
   {k:"memo",l:"체크리스트",ic:"edit",act:()=>{const c=S.cards[cur];c.decos.push({t:"memo",text:DECO.memo.text,x:null,y:null,s:1});sel=c.decos.length-1;buildDecos();paint();renderDock();say("toast","끌어서 옮기고, 모서리 손잡이로 크기 조절 · 네모를 누르면 체크")}},
   {k:"sticker",l:"누끼 이미지",ic:"cut",act:clickId("stickerPick")},
-  {k:"shape",l:"도형 사진",ic:"shape",type:"chipsDyn",get:()=>[...document.querySelectorAll("#shapeAdd .shapeBtn")].map(b=>[b.title,()=>b.click()])},
+  {k:"shape",l:"사진 추가",ic:"shape",type:"chipsDyn",get:()=>[...document.querySelectorAll("#shapeAdd .shapeBtn")].map(b=>[b.title,()=>b.click()])},
   {k:"textdeco",l:"글 요소",ic:"bubble",type:"chipsDyn",get:()=>[...document.querySelectorAll("#decoAdd button")].map(b=>[b.textContent.replace("+ ",""),()=>b.click()])},
   {k:"layer",l:"앞뒤 순서",ic:"stack",type:"layer"},
+  {k:"reshape",l:"모양 바꾸기",ic:"shape",type:"chipsDyn",get:()=>{const c=S.cards[cur],d=c&&c.decos[sel];if(!d||d.t!=="img")return [["사진 요소를 먼저 눌러 골라 주세요",()=>say("toast","카드 위의 사진을 눌러 고른 뒤 다시 눌러 주세요")]];
+    const set=k=>{if(k){if(d.iz==null)d.iz=100;if(d.ix==null)d.ix=50;if(d.iy==null)d.iy=50;if(d.bw==null)d.bw=0;if(!d.bc)d.bc="#ffffff"}d.shape=k||null;S.sample=false;buildDecos();paint();renderCtl()};
+    return [["원본",()=>set(null),()=>!d.shape]].concat([...document.querySelectorAll("#shapeAdd .shapeBtn")].filter(b=>b.dataset.shape).map(b=>[b.title,()=>set(b.dataset.shape),()=>d.shape===b.dataset.shape]))}},
   {k:"cutd",l:"누끼 따기",ic:"cut",type:"chipsDyn",get:()=>{const c=S.cards[cur],d=c&&c.decos[sel];if(!d||d.t!=="img")return [["사진 요소를 먼저 눌러 골라 주세요",()=>say("toast","카드 위의 사진(도형 사진·누끼 이미지)을 눌러 고른 뒤 다시 눌러 주세요")]];
     const out=[[d.cut==="ai"?"AI 누끼 다시 따기":"AI 누끼 따기",async()=>{say("toast","누끼를 따는 중이에요… 처음엔 10~20초 걸려요");const ok=await cutDeco(d);if(ok){S.sample=false;say("toast",d.shape?"누끼를 땄어요 · 도형 밖으로 잘린 부분은 '도형 빼기'로 살릴 수 있어요":"누끼를 땄어요");renderCtl()}else say("toast",$("stickerStatus").textContent||"누끼 따기에 실패했어요")}]];
     if(d.src)out.push(["원래대로",()=>{d.img=d.src;d.src=null;d.cut=null;d._mask=null;buildDecos();paint();renderCtl()}]);

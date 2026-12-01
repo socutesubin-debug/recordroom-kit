@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="1796108625">
+<meta name="rr-build" content="1796108876">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151517">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -713,7 +713,7 @@ function newCard(type,f){const d=(getStyle().types||{})[type]||{};const c={type,
   if(type==="frame"){c.pf={...FRAME_PF};c.fill="white";c.psh={...FRAME_SH}}
   if(type==="edit"){c.pf={...EDIT_PF};c.famT=c.famB="Noto Serif KR";c.ls=0;c.ty={T:{...TY0,ls:-5}};c.fill="white"}return c}
 /* 액자 사진: 흰 바탕 가운데 3:4 사진 틀 + 은은한 그림자, 아래 가운데 정렬 본문 */
-const EDIT_BG="#F7F6F2",EDIT_PF={x:72,y:288,w:936,h:516},FRAME_PF={x:212,y:126,w:648,h:865},FRAME_SH={on:1,o:14,b:60,d:4,a:90};
+const EDIT_BG="#F7F6F2",EDIT_PF={x:72,y:432,w:516,h:774},FRAME_PF={x:212,y:126,w:648,h:865},FRAME_SH={on:1,o:14,b:60,d:4,a:90};
 function fromData(d){
   const cards=(Array.isArray(d.cards)?d.cards:[]).map(c=>{if(c&&c.type==="note"){c=Object.assign({},c,{type:"intro",note:true})}if(c&&c.type==="multi"){c=Object.assign({},c,{type:"body",mg:c.layout||"2x3",dim:0})}const t=TYPES[c.type]?c.type:"body";const raw=c.f||c,n=newCard(t,raw);
     if(t!=="grid"&&c.mg==="free"){const L=layClean(c.lay,0);if(L!==undefined){n.mg="free";n.lay=L}}
@@ -728,7 +728,7 @@ function fromData(d){
     if(n.type==="checklist"){n.chk=!!c.chk;if(typeof c.hf==="string"&&FONTS.some(x=>x.n===c.hf))n.hf=c.hf;if(typeof c.hfH==="string"&&FONTS.some(x=>x.n===c.hfH))n.hfH=c.hfH;if(+c.ms>=50&&+c.ms<=170)n.ms=+c.ms}
     if(c.note&&n.type==="intro")n.note=true;
     if(/^#[0-9a-f]{6}$/i.test(c.bg||"")&&n.type!=="grid")n.bg=c.bg;
-    if(/^#[0-9a-f]{6}$/i.test(c.tc||""))n.tc=c.tc;for(const k of ["famT","famB"])if(typeof c[k]==="string"&&FONTS.some(x=>x.n===c[k]))n[k]=c[k];if(c.pf&&typeof c.pf==="object"&&[c.pf.x,c.pf.y,c.pf.w,c.pf.h].every(isFinite)&&+c.pf.w>=40&&+c.pf.h>=40)n.pf={x:Math.round(+c.pf.x),y:Math.round(+c.pf.y),w:Math.round(Math.min(W*2,+c.pf.w)),h:Math.round(Math.min(H*2,+c.pf.h))};if(t==="frame"&&n.pf&&n.pf.x===216&&n.pf.y===128&&n.pf.w===648&&n.pf.h===864)n.pf={...FRAME_PF};if(c.psh&&typeof c.psh==="object"){n.psh={on:c.psh.on?1:0};if(t==="frame"&&c.psh.a===90&&((c.psh.o===35&&c.psh.b===40&&c.psh.d===24)||(c.psh.o===16&&c.psh.b===46&&c.psh.d===14)))c=Object.assign({},c,{psh:{...FRAME_SH}});for(const [k,lo,hi] of [["o",0,100],["b",0,120],["d",0,120],["a",-180,180]])if(isFinite(c.psh[k]))n.psh[k]=Math.max(lo,Math.min(hi,+c.psh[k]))}if(typeof c.tsh==="boolean")n.tsh=c.tsh;
+    if(/^#[0-9a-f]{6}$/i.test(c.tc||""))n.tc=c.tc;for(const k of ["famT","famB"])if(typeof c[k]==="string"&&FONTS.some(x=>x.n===c[k]))n[k]=c[k];if(c.pf&&typeof c.pf==="object"&&[c.pf.x,c.pf.y,c.pf.w,c.pf.h].every(isFinite)&&+c.pf.w>=40&&+c.pf.h>=40)n.pf={x:Math.round(+c.pf.x),y:Math.round(+c.pf.y),w:Math.round(Math.min(W*2,+c.pf.w)),h:Math.round(Math.min(H*2,+c.pf.h))};if(t==="frame"&&n.pf&&n.pf.x===216&&n.pf.y===128&&n.pf.w===648&&n.pf.h===864)n.pf={...FRAME_PF};if(t==="edit"&&n.pf&&n.pf.x===72&&n.pf.y===288&&n.pf.w===936&&n.pf.h===516)n.pf={...EDIT_PF};if(c.psh&&typeof c.psh==="object"){n.psh={on:c.psh.on?1:0};if(t==="frame"&&c.psh.a===90&&((c.psh.o===35&&c.psh.b===40&&c.psh.d===24)||(c.psh.o===16&&c.psh.b===46&&c.psh.d===14)))c=Object.assign({},c,{psh:{...FRAME_SH}});for(const [k,lo,hi] of [["o",0,100],["b",0,120],["d",0,120],["a",-180,180]])if(isFinite(c.psh[k]))n.psh[k]=Math.max(lo,Math.min(hi,+c.psh[k]))}if(typeof c.tsh==="boolean")n.tsh=c.tsh;
     if(n.type==="split"&&(c.rule===1||c.rule===2))n.rule=c.rule;
     if(n.type==="split"&&c.splitInit)n.splitInit=1;
     if(typeof c.m==="string")n._m=c.m;
@@ -791,7 +791,7 @@ const useRun=(ctx,r)=>font(ctx,FB0.w,FB0.s,FB0.role,r);
 const useBase=ctx=>font(ctx,FB0.w,FB0.s,FB0.role);
 const spanH=(ls,lh)=>{let h=0;for(let i=1;i<ls.length;i++)h+=lh*(ls[i].lf||1);return h};
 const plain=t=>{let o="",st={};for(let i=0;i<t.length;){const n=fmtStep(t,i,st);if(n){i+=n;continue}o+=t[i++]}return o};
-function rich(ctx,text,maxW){
+function rich(ctx,text,maxW,cb){
   const lines=[],st={hl:false,b:false,i:false,u:false,s:false,c:false};useBase(ctx);const sw=M(ctx," ");
   for(const para of String(text??"").split("\n")){
     const lm=/^<L(\d{2,3})>/.exec(para),lf=lm?Math.max(0.3,Math.min(3,+lm[1]/100)):0,l0=lines.length;
@@ -808,6 +808,8 @@ function rich(ctx,text,maxW){
     const out=[];
     for(const wd of words){
       wd.width=0;for(const r of wd.runs){useRun(ctx,r);r.w=M(ctx,r.t);wd.width+=r.w}
+      if(cb){/* 글자 단위 줄바꿈(양쪽 정렬 단): 단어를 글자 조각으로 나눠 아무 글자에서나 줄을 바꿀 수 있게 */
+        let first=true;for(const r of wd.runs)for(const ch of (r.t.match(/[\uAC00-\uD7A3\u3131-\u318E]|[^\uAC00-\uD7A3\u3131-\u318E]+/g)||[])){useRun(ctx,r);const cw=M(ctx,ch);out.push({runs:[{...r,t:ch,w:cw}],sp:first?wd.sp:null,join:!first,width:cw});first=false}continue}
       if(wd.width<=maxW){out.push(wd);continue}
       /* 한 단어가 너무 길면 글자 단위로 나눈다 */
       let cur={runs:[],sp:wd.sp,join:false,width:0};
@@ -820,7 +822,7 @@ function rich(ctx,text,maxW){
     for(const wd of out){const gap=line.length&&!wd.join?sw:0;
       if(line.length&&lw+gap+wd.width>maxW){lines.push({words:line,width:lw});line=[];lw=0;wd.join=false}
       lw+=(line.length&&!wd.join?sw:0)+wd.width;line.push(wd)}
-    lines.push({words:line,width:lw});
+    lines.push({words:line,width:lw,pe:1});
     if(lf)for(let q=l0;q<lines.length;q++)lines[q].lf=lf;
   }
   useBase(ctx);return lines;
@@ -837,10 +839,14 @@ function drawRich(ctx,lines,x,y,lh,o){
   const lx=w=>of.x+(al==="left"?col[0]:al==="center"?(col[0]+col[1])/2-w/2:al==="right"?col[1]-w:(o.align==="center"?x-w/2:x));
   let accY=0;lines.forEach((ln,i)=>{if(i)accY+=lh*(ln.lf||1);let cx=lx(ln.width);const by=y+accY;
     /* 배경(형광·배경색)을 줄 전체에 먼저 깔고, 글자는 그 위에 — 옆 칸 배경이 앞 글자를 덮지 않게 */
-    {let bx=cx;ln.words.forEach((wd,j)=>{if(j>0&&!wd.join){if(wd.sp)decoBg(ctx,wd.sp,bx,by,sw,size,o);bx+=sw}for(const r of wd.runs){decoBg(ctx,r,bx,by,r.w,size,o);useRun(ctx,r);bx+=r.w}})}
+    /* 양쪽 정렬(o.jw): 문단 마지막 줄이 아니면 단어 사이를 넓혀 오른쪽 끝을 맞춘다 */
+    /* 한글은 띄어쓰기만 넓히면 구멍이 커서, 남는 폭을 글자 사이에 고르게 나눈다 */
+    const nch=ln.words.reduce((a,wd)=>a+wd.runs.reduce((b,r)=>b+[...r.t].length,0),0),ex=0,
+      lse=o.jw&&!ln.pe&&nch>1&&o.jw>ln.width&&(o.jw-ln.width)/(nch-1)<size*0.14?(o.jw-ln.width)/(nch-1):0,rw=r=>r.w+lse*[...r.t].length;
+    {let bx=cx;ln.words.forEach((wd,j)=>{if(j>0&&!wd.join){if(wd.sp)decoBg(ctx,wd.sp,bx,by,sw+ex,size,o);bx+=sw+ex}for(const r of wd.runs){decoBg(ctx,r,bx,by,rw(r),size,o);useRun(ctx,r);bx+=rw(r)}})}
     ln.words.forEach((wd,j)=>{
-      if(j>0&&!wd.join){if(wd.sp){decoLines(ctx,wd.sp,cx,by,sw,size,o)}cx+=sw}
-      for(const r of wd.runs){useRun(ctx,r);shadow(ctx,!!o.shadow&&!r.hl&&!r.bgc);ctx.fillStyle=r.col||(r.c?(S.ac||"#DDF53F"):o.color);T(ctx,r.t,cx,by);decoLines(ctx,r,cx,by,r.w,size,o);cx+=r.w}
+      if(j>0&&!wd.join){if(wd.sp){decoLines(ctx,wd.sp,cx,by,sw+ex,size,o)}cx+=sw+ex}
+      for(const r of wd.runs){useRun(ctx,r);shadow(ctx,!!o.shadow&&!r.hl&&!r.bgc);ctx.fillStyle=r.col||(r.c?(S.ac||"#DDF53F"):o.color);if(lse){LS+=lse;if(NATIVE_LS)ctx.letterSpacing=LS.toFixed(2)+"px"}T(ctx,r.t,cx,by);decoLines(ctx,r,cx,by,rw(r),size,o);cx+=rw(r)}
     })});
   useBase(ctx);
   if(o.field&&CC&&lines.length){const w=widest(lines),x0=lx(w);(CC._hits||(CC._hits=[])).push({f:o.field,x:x0-12,y:y-size*0.95-10,w:w+24,h:spanH(lines,lh)+size*1.3+20})}
@@ -1219,12 +1225,13 @@ function drawGrid(ctx,c,showSel,transparent){
 }
 function drawFrame(ctx,c){const pf=c.pf||FRAME_PF,size=40*c.scale/100*fz("text"),lh=63.5*c.lh/100*LH("text");font(ctx,fw("text",500),size,"b");
   const lines=rich(ctx,c.f.text,W-240);drawRich(ctx,lines,W/2,Math.min(H-60,pf.y+pf.h+103),lh,{size,align:"center",field:"text",color:"#141414",shadow:false})}
-/* 에디토리얼: 1080 기준 외곽 72 · 키커 Helvetica Medium 24 · 리드 명조 57(-2%) · 사진 516 · 간격 48 · 본문 명조 30/145% · 폴리오 Helvetica Bold 24 · 배경 #F7F6F2 */
-function drawEdit(ctx,c){const M0=72,ink="#141414",o=(size,field)=>({size,align:"left",field,color:ink,shadow:false}),pf=c.pf||EDIT_PF,k=c.scale/100;
+/* 에디토리얼(레퍼런스: 잡지 펼침면) — 1080 기준 외곽 72 · 위: 키커 Helvetica Medium 24 + 리드 명조 57(-2%) 전체 폭
+   아래: 왼쪽 사진 516 · 간격 48 · 오른쪽 본문 372(명조 30/145%, 양쪽 정렬) · 맨 아래 폴리오 Helvetica Bold 24(가운데) + 쪽번호(오른쪽) · 배경 #F7F6F2 */
+function drawEdit(ctx,c){const M0=72,ink="#141414",o=(size,field,x)=>Object.assign({size,align:"left",field,color:ink,shadow:false},x||{}),pf=c.pf||EDIT_PF,k=c.scale/100,colX=pf.x+pf.w+48,colW=Math.max(160,W-M0-colX);
   {const sz=24*fz("kicker");font(ctx,fw("kicker",500),sz,"hv");drawRich(ctx,rich(ctx,c.f.kicker,W-M0*2),M0,M0+18,sz*1.3,o(sz,"kicker"))}
-  {const sz=57*k*fz("title");font(ctx,fw("title",500),sz,"t");drawRich(ctx,rich(ctx,c.f.title,W-M0*2),M0,120+sz*0.82,sz*1.22*c.lh/100*LH("title"),o(sz,"title"))}
-  {const sz=30*k*fz("text");font(ctx,fw("text",400),sz,"b");drawRich(ctx,rich(ctx,c.f.text,W-M0*2),M0,pf.y+pf.h+48+sz*0.86,sz*1.45*c.lh/100*LH("text"),o(sz,"text"))}
-  {const sz=24*fz("folio"),by=H-M0;font(ctx,fw("folio",700),sz,"hv");drawRich(ctx,rich(ctx,c.f.folio,W-M0*2-120),M0,by,sz*1.3,o(sz,"folio"));
+  {const sz=57*k*fz("title");font(ctx,fw("title",500),sz,"t");drawRich(ctx,rich(ctx,c.f.title,W-M0*2),M0,(c.f.kicker&&c.f.kicker.trim()?126:M0)+sz*0.82,sz*1.22*c.lh/100*LH("title"),o(sz,"title"))}
+  {const sz=30*k*fz("text");font(ctx,fw("text",400),sz,"b");const jw=tyOf("text").al?0:colW;drawRich(ctx,rich(ctx,c.f.text,colW,!tyOf("text").al),colX,pf.y+sz*0.82,sz*1.45*c.lh/100*LH("text"),o(sz,"text",{jw}))}
+  {const sz=24*fz("folio"),by=H-M0+6;font(ctx,fw("folio",700),sz,"hv");drawRich(ctx,rich(ctx,c.f.folio,W-M0*2-200),W/2,by,sz*1.3,o(sz,"folio",{align:"center"}));
     const n=String(S.cards.indexOf(c)+1).padStart(2,"0");font(ctx,700,sz,"hv");ctx.fillStyle=ink;shadow(ctx,false);T(ctx,n,W-M0-M(ctx,n)+LS,by)}}
 const DRAW={edit:drawEdit,frame:drawFrame,split:drawSplit,grid:drawGrid,cover:drawCover,body:drawBody,qa:drawQA,product:drawProduct,intro:drawIntro,outro:drawOutro};
 /* ---------- 가이드 선·자석·여러 개 정렬 ---------- */
@@ -1749,7 +1756,7 @@ function kitPrompt(){const d=new Date(),ymd=d.getFullYear()+"-"+String(d.getMont
 - product: brand, name, price, comment(한 줄 코멘트)
 - intro: title, text (가운데 정렬 글)
 - frame: text (흰 바탕 가운데 액자 사진 + 아래 가운데 글 2~3줄)
-- edit: kicker(영문 작은 줄), title(명조 리드 1~2줄), text(본문 3~6줄), folio(맨 아래 작은 영문)
+- edit: kicker(영문 작은 줄), title(명조 리드 2~4줄, 잡지 도입문처럼), text(오른쪽 좁은 단 본문 150~220자), folio(맨 아래 가운데 작은 영문)
 - split: title(비워도 됨), text (위 사진 + 아래 흰 글 영역)
 - outro: title(저장 유도 제목), lead(한두 줄)
 

@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="1796126189">
+<meta name="rr-build" content="1796126505">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151517">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -676,7 +676,7 @@ function fontChips(chips,curName,pick){
     for(const f of sec.list){linkFont(f.n);const c=document.createElement("button");c.className="chip";c.textContent=(isFav(f.n)?"★ ":"")+f.n;c.style.fontFamily='"'+f.n+'"'+FB;c.setAttribute("aria-pressed",curName===f.n);c.onclick=()=>{useFont(f.n);pick(f.n)};chips.append(c)}}
   setTimeout(()=>{chips.scrollLeft=0},0)}
 /* 제목·본문 따로: 모든 카드 공통 크기·자간·행간·정렬 */
-const FIELD_ROLE={cover:{title:"fontT",sub:"fontB"},body:{text:"fontB"},qa:{q:"fontT",text:"fontB",note:"fontB"},product:{brand:"fontT",name:"fontB",price:"fontB"},intro:{title:"fontT",text:"fontB"},outro:{text:"fontB",title:"fontT",lead:"fontB"},split:{title:"fontT",text:"fontB"},frame:{text:"fontB"},edit:{title:"fontT",text:"fontB"},receipt:{name:"fontT",text:"fontB"}};
+const FIELD_ROLE={cover:{title:"fontT",sub:"fontB"},body:{text:"fontB"},qa:{q:"fontT",text:"fontB",note:"fontB"},product:{brand:"fontT",name:"fontB",price:"fontB"},intro:{title:"fontT",text:"fontB"},outro:{text:"fontB",title:"fontT",lead:"fontB"},split:{title:"fontT",text:"fontB"},frame:{text:"fontB"},edit:{title:"fontT",text:"fontB"},receipt:{name:"fontT",text:"fontB"},rtext:{text:"fontB"}};
 const TY0={ls:0,lh:100,sz:100,al:""};
 function normTy(t){const o={};for(const r of ["T","B"]){const q=(t&&t[r])||{};o[r]={ls:Math.max(-60,Math.min(150,+q.ls||0)),lh:Math.max(60,Math.min(200,+q.lh||100)),sz:Math.max(50,Math.min(200,+q.sz||100)),al:["left","center","right"].includes(q.al)?q.al:""}}return o}
 function tyR(f){if(CC&&CC.type==="outro")return null;const r=CC&&(FIELD_ROLE[CC.type]||{})[f];return r==="fontT"?"T":r==="fontB"?"B":null}
@@ -695,6 +695,7 @@ const TYPES={
   split:{label:"사진+글",dim:0,fields:[["title","제목 (비우면 제목 없이)",0],["text","본문",1]],def:{title:"제목을 적어 주세요",text:"본문을 적어 주세요.\n두 번째 줄도 여기에."}},
   intro:{label:"가운데 글",dim:72,fields:[["title","제목",0],["text","본문",1]]},
   frame:{label:"액자 사진",dim:0,fields:[["text","본문",1]]},
+  rtext:{label:"영수증 글",dim:0,fields:[["date","날짜 (왼쪽 위)",0],["label","라벨 (날짜 아래)",0],["code","코드 (오른쪽 위)",0],["text","본문",1]],def:{label:"Editorial Pick"}},
   receipt:{label:"영수증",dim:0,fields:[["date","날짜 (왼쪽 위)",0],["label","라벨 (날짜 아래)",0],["code","코드 (오른쪽 위)",0],["name","제품 이름",0],["price","가격",0],["text","본문",1]],def:{label:"Editorial Pick",name:"제품 이름",price:"가격"}},
   edit:{label:"에디토리얼",dim:0,fields:[["kicker","키커 (맨 위 작은 줄)",0],["title","리드 (명조 큰 글 · 비우면 사진이 더 커져요)",1],["text","본문",1],["folio","폴리오 (맨 아래)",0]],def:{kicker:"FASHION NOTE",folio:"RECORDROOM.MAG"}},
   grid:{label:"제품 3컷",dim:0,fields:[["brand","브랜드",0],["name","제품명",0],["price","가격 (예: KRW 48,000)",0],["foot","맨 아래 글자",0]],def:{brand:"BRAND",name:"PRODUCT NAME",price:"KRW 00,000",foot:"recordroom.mag"}},
@@ -713,7 +714,7 @@ const off=document.createElement("canvas");off.width=W;off.height=H;
 
 function newCard(type,f){const d=(getStyle().types||{})[type]||{};const c={type,f:{},decos:[],img:null,fill:"blur",px:50,py:50,zoom:100,dim:d.dim??TYPES[type].dim,gh:d.gh??(type==="product"?38:58),gs:d.gs??40,gc:d.gc||"#000000",scale:d.scale??100,ls:d.ls??(type==="outro"?0:-20),lh:d.lh??100};if(d.fw)c.fw={...d.fw};if(type==="grid"){c.slots=[0,1,2].map(()=>({img:null,px:50,py:50,zoom:100}));c.si=0}const df=Object.assign({},TYPES[type].def,(getStyle().defF||{})[type]);for(const [k] of TYPES[type].fields)c.f[k]=(f&&typeof f[k]==="string")?f[k]:(df[k]||"");
   if(type==="frame"){c.pf={...FRAME_PF};c.fill="white";c.psh={...FRAME_SH}}
-  if(type==="receipt"){c.pf={...RC_PF};c.pfit="contain";c.famT=c.famB="Pretendard";c.ls=-10;c.fill="white";const d=new Date(),M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],n=d.getDate(),sf=n%10===1&&n!==11?"st":n%10===2&&n!==12?"nd":n%10===3&&n!==13?"rd":"th";
+  if(type==="receipt"||type==="rtext"){if(type==="receipt"){c.pf={...RC_PF};c.pfit="contain"}c.famT=c.famB="Pretendard";c.ls=-10;c.fill="white";const d=new Date(),M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],n=d.getDate(),sf=n%10===1&&n!==11?"st":n%10===2&&n!==12?"nd":n%10===3&&n!==13?"rd":"th";
     if(!c.f.date)c.f.date=M[d.getMonth()]+" "+n+sf+", "+d.getFullYear();if(!c.f.code)c.f.code="#RRM"+String(d.getMonth()+1).padStart(2,"0")+String(n).padStart(2,"0")}
   if(type==="edit"){c.pf={...EDIT_PF};c.pfAuto=1;c.famT=c.famB="Noto Serif KR";c.ls=0;c.ty={T:{...TY0,ls:-5}};c.fill="white"}return c}
 /* 액자 사진: 흰 바탕 가운데 3:4 사진 틀 + 은은한 그림자, 아래 가운데 정렬 본문 */
@@ -763,9 +764,9 @@ let FB0={w:400,s:30,role:"b"};
 const DEFW={split:{title:600,text:400},checklist:{head:400,item:400},cover:{title:700,sub:600},body:{text:500},qa:{q:700,text:500,note:400},product:{brand:800,name:400,price:500},intro:{title:700,text:500},outro:{text:400,mark:800,title:700,lead:500},grid:{brand:800,name:500,foot:400}};
 /* 브랜드 잠금: 렌더할 때만 덮어써서, 끄면 카드마다 원래 값이 그대로 돌아온다 */
 const BL_CATS=["Fashion","Goods","Issue","옷장 기록"];let BLX=false;
-const blOn=c=>!!(S&&S.brandLock&&c&&c.type!=="outro"&&c.type!=="edit"&&c.type!=="receipt"&&!BLX);
+const blOn=c=>!!(S&&S.brandLock&&c&&c.type!=="outro"&&c.type!=="edit"&&c.type!=="receipt"&&c.type!=="rtext"&&!BLX);
 const blGrad=c=>!!(S&&S.brandLock&&c&&["cover","body","qa","product"].includes(c.type)&&!c.bg&&!isSlotted(c));
-const blHdr=c=>!!(S&&S.brandLock&&c&&c.type!=="outro"&&c.type!=="grid"&&c.type!=="edit"&&c.type!=="receipt");
+const blHdr=c=>!!(S&&S.brandLock&&c&&c.type!=="outro"&&c.type!=="grid"&&c.type!=="edit"&&c.type!=="receipt"&&c.type!=="rtext");
 function fw(f,w){if(blOn(CC)){if(f==="sub")return 600;if(f==="title"||f==="q")return 700}return (CC&&CC.fw&&CC.fw[f])||w}
 function fz(f){return ((CC&&CC.fs&&CC.fs[f])||100)/100*tyOf(f).sz/100}
 const HAND0="Pretendard";
@@ -1250,6 +1251,14 @@ function drawEdit(ctx,c){const M0=ED_M,ink="#141414",o=(size,field,x)=>Object.as
     const n=String(S.cards.indexOf(c)+1).padStart(2,"0");font(ctx,700,sz,"hv");ctx.fillStyle=ink;shadow(ctx,false);T(ctx,n,W-M0-M(ctx,n)+LS,by)}}
 /* 영수증(Editorial Pick) — 1080×1350 · 위: 날짜/라벨(왼쪽)·코드(오른쪽) Helvetica Medium 31 · 점선 3px(6/7) ·
    제품 사진(흰 배경, 잘리지 않게 전체 보이기) · 제품 이름 Bold 50 + 가격 32 가운데 · 점선 · 본문 30/행간 48 왼쪽 · 맨 아래 점선 · 배경 #FDFDFD */
+function rcHead(ctx,c){const ink="#141414",o=(size,field,x)=>Object.assign({size,align:"left",field,color:ink,shadow:false},x||{});
+  const dash=y=>{ctx.save();shadow(ctx,false);ctx.setLineDash([6,7]);ctx.lineWidth=3.5;ctx.strokeStyle=ink;ctx.beginPath();ctx.moveTo(61,y);ctx.lineTo(1020,y);ctx.stroke();ctx.restore()};
+  {const sz=31*fz("date");font(ctx,fw("date",500),sz,"hv");drawRich(ctx,rich(ctx,c.f.date,600),70,68,sz*1.06,o(sz,"date"))}
+  {const sz=31*fz("label");font(ctx,fw("label",500),sz,"hv");drawRich(ctx,rich(ctx,c.f.label,600),70,101,sz*1.06,o(sz,"label"))}
+  {const sz=31*fz("code");font(ctx,fw("code",500),sz,"hv");const ls=rich(ctx,c.f.code,400),w=Math.max(0,...ls.map(l=>l.width));drawRich(ctx,ls,1008-w,101,sz*1.06,o(sz,"code"))}
+  dash(125);return {o,dash}}
+/* 영수증 글: 영수증에서 사진·이름·가격·가운데 점선을 빼고, 위 점선 바로 아래부터 본문 */
+function drawRText(ctx,c){const {o,dash}=rcHead(ctx,c),k=c.scale/100,sz=30*k*fz("text");font(ctx,fw("text",400),sz,"b");drawRich(ctx,rich(ctx,c.f.text,W-148),74,208,48*c.lh/100*LH("text"),o(sz,"text"));dash(1286)}
 function drawReceipt(ctx,c){const ink="#141414",L=61,R=1020,o=(size,field,x)=>Object.assign({size,align:"left",field,color:ink,shadow:false},x||{}),k=c.scale/100;
   const dash=y=>{ctx.save();shadow(ctx,false);ctx.setLineDash([6,7]);ctx.lineWidth=3.5;ctx.strokeStyle=ink;ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(R,y);ctx.stroke();ctx.restore()};
   {const sz=31*fz("date");font(ctx,fw("date",500),sz,"hv");drawRich(ctx,rich(ctx,c.f.date,600),70,68,sz*1.06,o(sz,"date"))}
@@ -1261,7 +1270,7 @@ function drawReceipt(ctx,c){const ink="#141414",L=61,R=1020,o=(size,field,x)=>Ob
   dash(952);
   {const sz=30*k*fz("text");font(ctx,fw("text",400),sz,"b");drawRich(ctx,rich(ctx,c.f.text,W-148),74,1035,48*c.lh/100*LH("text"),o(sz,"text"))}
   dash(1286)}
-const DRAW={receipt:drawReceipt,edit:drawEdit,frame:drawFrame,split:drawSplit,grid:drawGrid,cover:drawCover,body:drawBody,qa:drawQA,product:drawProduct,intro:drawIntro,outro:drawOutro};
+const DRAW={rtext:drawRText,receipt:drawReceipt,edit:drawEdit,frame:drawFrame,split:drawSplit,grid:drawGrid,cover:drawCover,body:drawBody,qa:drawQA,product:drawProduct,intro:drawIntro,outro:drawOutro};
 /* ---------- 가이드 선·자석·여러 개 정렬 ---------- */
 let guides=false,multi=false,msel=new Set(),mselCard=-1,snapX=null,snapY=null;
 try{guides=localStorage.getItem("rr-guide")==="1"}catch(e){}
@@ -1296,6 +1305,7 @@ function render(c,canvas,transparent,showSel){
   {const ms1=showSel&&multi&&mselCard===cur?msel:null;UNDER=c.decos.some(d=>d.under===2)?()=>{BLX=true;try{c.decos.forEach((d,i)=>{if(d.under===2)drawDeco(ctx,d,!!showSel&&(ms1?ms1.has(i):i===sel))})}finally{BLX=false}}:null}
   if(c.type==="grid"){ctx.clearRect(0,0,W,H);if(!transparent){ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H)}runUnder()}
   else if(isSlotted(c)){ctx.clearRect(0,0,W,H);if(!transparent){ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);if(c.bg){ctx.fillStyle=c.bg;c.type==="split"?ctx.fillRect(0,0,W,SPLIT_H):ctx.fillRect(0,0,W,H)}}runUnder();drawMulti(ctx,c,!!showSel&&!transparent,transparent);if(c.type!=="split"&&!transparent)drawDim(ctx,c)}
+  else if(c.type==="rtext"){ctx.clearRect(0,0,W,H);if(!transparent){ctx.fillStyle=c.bg||RC_BG;ctx.fillRect(0,0,W,H)}runUnder()}
   else if(c.type==="split"){ctx.clearRect(0,0,W,H);if(!transparent){ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);runUnder();drawSplitPhoto(ctx,c)}}else{if(c.type==="edit"&&c.pfAuto)editAutoPF(ctx,c);drawPhoto(ctx,c,transparent);drawDim(ctx,c)}runUnder();
   const ms0=showSel&&multi&&mselCard===cur?msel:null;if(c.decos.some(d=>d.under===1)){BLX=true;try{c.decos.forEach((d,i)=>{if(d.under===1)drawDeco(ctx,d,!!showSel&&(ms0?ms0.has(i):i===sel))})}finally{BLX=false}}
   DRAW[c.type](ctx,c,!!showSel&&!transparent,transparent);if(blHdr(c)){const lt=h=>h&&(parseInt(h.slice(1,3),16)*299+parseInt(h.slice(3,5),16)*587+parseInt(h.slice(5,7),16)*114)/255000>0.6;ctx.save();drawHeader(ctx,isSlotted(c)||lt(c.bg)||(c.type==="frame"&&!c.bg&&c.fill!=="black"&&c.fill!=="blur"));ctx.restore()}
@@ -1786,6 +1796,7 @@ function kitPrompt(){const d=new Date(),ymd=d.getFullYear()+"-"+String(d.getMont
 - product: brand, name, price, comment(한 줄 코멘트)
 - intro: title, text (가운데 정렬 글)
 - frame: text (흰 바탕 가운데 액자 사진 + 아래 가운데 글 2~3줄)
+- rtext: text(사진 없는 영수증 글 카드, 8~20줄 · 한 줄 30자 안팎) — date·label·code는 자동
 - receipt: name(제품 이름), price(가격, 예: 39,000원), text(제품 이야기 4~5줄, 한 줄 30자 안팎) — date·label·code는 자동
 - edit: kicker(영문 작은 줄), title(명조 리드 — 선택, 비우면 사진이 위까지 꽉 참), text(오른쪽 좁은 단 본문 200~320자), folio(맨 아래 가운데 작은 영문)
 - split: title(비워도 됨), text (위 사진 + 아래 흰 글 영역)
@@ -1804,7 +1815,7 @@ function kitPrompt(){const d=new Date(),ymd=d.getFullYear()+"-"+String(d.getMont
 ],"caption":"인스타 캡션 — 고른 이유 → 카드에 못 넣은 이야기 하나 → 출처, 해시태그 3~5개"}`}
 async function copyPrompt(statusId){await copyText(kitPrompt(),statusId,"프롬프트를 복사했어요 · AI 대화창에 붙여넣고 [주제]만 채우세요")}
 $("homePrompt").onclick=()=>copyPrompt("homeCodeStatus");$("promptBtn").onclick=()=>copyPrompt("codeStatus");
-const KIT_LABEL={receipt:"영수증",edit:"에디토리얼",frame:"액자 사진",cover:"표지",body:"본문",qa:"질문·정보",product:"제품",split:"사진+글",intro:"가운데 글",grid:"제품 3컷",outro:"마무리",note:"가운데 글",multi:"본문",checklist:"본문"};
+const KIT_LABEL={rtext:"영수증 글",receipt:"영수증",edit:"에디토리얼",frame:"액자 사진",cover:"표지",body:"본문",qa:"질문·정보",product:"제품",split:"사진+글",intro:"가운데 글",grid:"제품 3컷",outro:"마무리",note:"가운데 글",multi:"본문",checklist:"본문"};
 function parseKit(t){t=(t||"").trim();if(!t)throw new Error("먼저 코드를 붙여넣어 주세요.");
   t=t.replace(/^```[a-z]*\s*/i,"").replace(/```\s*$/,"");
   const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<a)throw new Error("코드가 { 로 시작해 } 로 끝나야 해요. 앞뒤가 잘리지 않았는지 확인해 주세요.");
@@ -2210,7 +2221,7 @@ function runCheck(){const now=new Date(),mo=now.getMonth()+1,yr=now.getFullYear(
   const okSeasons=new Set([curSeason,Object.keys(SEASON).find(k=>SEASON[k].includes(((mo+1)%12)+1))]);
   S.cards.forEach((c,i)=>{const tx=cardTexts(c),hasPhoto=!!(c.img||(c.slots&&c.slots.some(q=>q&&q.img)));
     if(c.type!=="outro"&&c.type!=="grid"&&!TYPES[c.type].fields.some(([k])=>String(c.f[k]||"").trim())&&!(c.decos||[]).some(d=>d.text&&d.text.trim()))add(i,"warn","글이 하나도 없어요");
-    if(!hasPhoto&&!c.bg&&c.type!=="grid")add(i,"warn","사진이 비어 있어요 (회색 '사진 자리'로 나가요)");
+    if(!hasPhoto&&!c.bg&&c.type!=="grid"&&c.type!=="rtext")add(i,"warn","사진이 비어 있어요 (회색 '사진 자리'로 나가요)");
     if(c.type==="grid"&&!hasPhoto&&!c.img)add(i,"warn","제품 사진이 비어 있어요");
     const lim=c.type==="split"?{y0:SPLIT_H-6}:{y0:-1};
     for(const h of c._chk||[]){const lab=(TYPES[c.type].fields.find(x=>x[0]===h.f)||[,h.f])[1].replace(/\s*[(—].*$/,"");
@@ -2513,7 +2524,7 @@ function renderTy(box,t){const seg=document.createElement("div");seg.className="
   const v=document.createElement("span");v.className="dv";v.textContent=R.show(q[t.key]);
   r.oninput=()=>{cardTy(S.cards[cur],tyRole)[t.key]=+r.value;v.textContent=R.show(+r.value);S.sample=false;drawSoon()};r.onchange=()=>{tyClean(S.cards[cur]);paint();if(typeof ftSync==="function")ftSync()};
   r.ondblclick=()=>{setTy(tyRole,t.key,TY0[t.key]);renderCtl()};box.append(r,v)}
-const PREVIEW_F={receipt:{date:"Dec 1st, 2026",label:"Editorial Pick",code:"#RRM1201",name:"제품 이름",price:"가격",text:"제품 이야기가 영수증처럼\n들어가요."},edit:{kicker:"FASHION NOTE",title:"명조 리드가\n두 줄로",text:"본문은 명조 30px, 행간 145%로 들어가요.",folio:"RECORDROOM.MAG"},frame:{text:"사진 아래 글이\n들어가요"},cover:{sub:"작은 줄",title:"제목이\n들어가요"},body:{text:"본문이 이렇게\n들어가요"},qa:{q:"질문 제목",text:"설명이 들어가요",note:"*주석"},product:{brand:"BRAND",name:"제품명",price:"00,000원"},intro:{title:"제목",text:"가운데 글이\n들어가요"},split:{title:"제목",text:"본문이 들어가요"}};
+const PREVIEW_F={rtext:{date:"Dec 1st, 2026",label:"Editorial Pick",code:"#RRM1201",text:"점선 아래부터\n글이 바로 들어가요.\n사진 없이 이야기만\n길게 쓸 때 좋아요."},receipt:{date:"Dec 1st, 2026",label:"Editorial Pick",code:"#RRM1201",name:"제품 이름",price:"가격",text:"제품 이야기가 영수증처럼\n들어가요."},edit:{kicker:"FASHION NOTE",title:"명조 리드가\n두 줄로",text:"본문은 명조 30px, 행간 145%로 들어가요.",folio:"RECORDROOM.MAG"},frame:{text:"사진 아래 글이\n들어가요"},cover:{sub:"작은 줄",title:"제목이\n들어가요"},body:{text:"본문이 이렇게\n들어가요"},qa:{q:"질문 제목",text:"설명이 들어가요",note:"*주석"},product:{brand:"BRAND",name:"제품명",price:"00,000원"},intro:{title:"제목",text:"가운데 글이\n들어가요"},split:{title:"제목",text:"본문이 들어가요"}};
 const prevCv=document.createElement("canvas");prevCv.width=W;prevCv.height=H;
 function typeThumb(type){const c=newCard(type,PREVIEW_F[type]);const src=ph(S.cards[cur]);if(src&&src.img&&!isVid(src)){if(c.slots)c.slots.forEach(q=>q.img=src.img);else c.img=src.img}
   const keepCC=CC;render(c,prevCv,false,false);CC=keepCC;const t=document.createElement("canvas");t.width=96;t.height=120;t.getContext("2d").drawImage(prevCv,0,0,96,120);return t}

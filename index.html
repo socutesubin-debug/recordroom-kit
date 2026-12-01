@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="1796109580">
+<meta name="rr-build" content="1796122472">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151517">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -675,7 +675,7 @@ function fontChips(chips,curName,pick){
     for(const f of sec.list){linkFont(f.n);const c=document.createElement("button");c.className="chip";c.textContent=(isFav(f.n)?"★ ":"")+f.n;c.style.fontFamily='"'+f.n+'"'+FB;c.setAttribute("aria-pressed",curName===f.n);c.onclick=()=>{useFont(f.n);pick(f.n)};chips.append(c)}}
   setTimeout(()=>{chips.scrollLeft=0},0)}
 /* 제목·본문 따로: 모든 카드 공통 크기·자간·행간·정렬 */
-const FIELD_ROLE={cover:{title:"fontT",sub:"fontB"},body:{text:"fontB"},qa:{q:"fontT",text:"fontB",note:"fontB"},product:{brand:"fontT",name:"fontB",price:"fontB"},intro:{title:"fontT",text:"fontB"},outro:{text:"fontB",title:"fontT",lead:"fontB"},split:{title:"fontT",text:"fontB"},frame:{text:"fontB"},edit:{title:"fontT",text:"fontB"}};
+const FIELD_ROLE={cover:{title:"fontT",sub:"fontB"},body:{text:"fontB"},qa:{q:"fontT",text:"fontB",note:"fontB"},product:{brand:"fontT",name:"fontB",price:"fontB"},intro:{title:"fontT",text:"fontB"},outro:{text:"fontB",title:"fontT",lead:"fontB"},split:{title:"fontT",text:"fontB"},frame:{text:"fontB"},edit:{title:"fontT",text:"fontB"},receipt:{name:"fontT",text:"fontB"}};
 const TY0={ls:0,lh:100,sz:100,al:""};
 function normTy(t){const o={};for(const r of ["T","B"]){const q=(t&&t[r])||{};o[r]={ls:Math.max(-60,Math.min(150,+q.ls||0)),lh:Math.max(60,Math.min(200,+q.lh||100)),sz:Math.max(50,Math.min(200,+q.sz||100)),al:["left","center","right"].includes(q.al)?q.al:""}}return o}
 function tyR(f){if(CC&&CC.type==="outro")return null;const r=CC&&(FIELD_ROLE[CC.type]||{})[f];return r==="fontT"?"T":r==="fontB"?"B":null}
@@ -694,6 +694,7 @@ const TYPES={
   split:{label:"사진+글",dim:0,fields:[["title","제목 (비우면 제목 없이)",0],["text","본문",1]],def:{title:"제목을 적어 주세요",text:"본문을 적어 주세요.\n두 번째 줄도 여기에."}},
   intro:{label:"가운데 글",dim:72,fields:[["title","제목",0],["text","본문",1]]},
   frame:{label:"액자 사진",dim:0,fields:[["text","본문",1]]},
+  receipt:{label:"영수증",dim:0,fields:[["date","날짜 (왼쪽 위)",0],["label","라벨 (날짜 아래)",0],["code","코드 (오른쪽 위)",0],["name","제품 이름",0],["price","가격",0],["text","본문",1]],def:{label:"Editorial Pick",name:"제품 이름",price:"가격"}},
   edit:{label:"에디토리얼",dim:0,fields:[["kicker","키커 (맨 위 작은 줄)",0],["title","리드 (명조 큰 글 · 비우면 사진이 더 커져요)",1],["text","본문",1],["folio","폴리오 (맨 아래)",0]],def:{kicker:"FASHION NOTE",folio:"RECORDROOM.MAG"}},
   grid:{label:"제품 3컷",dim:0,fields:[["brand","브랜드",0],["name","제품명",0],["price","가격 (예: KRW 48,000)",0],["foot","맨 아래 글자",0]],def:{brand:"BRAND",name:"PRODUCT NAME",price:"KRW 00,000",foot:"recordroom.mag"}},
   outro:{label:"마무리",dim:42,fields:[["title","위 제목 (선택)",0],["lead","위 본문 (선택)",1],["text","고정 멘트",1],["mark","로고 글자",0]],def:{text:"오늘 놓치면 아까운 것들,\n취향과 쓸모 사이의 큐레이션",mark:"RecordRoom.mag"}}
@@ -711,9 +712,11 @@ const off=document.createElement("canvas");off.width=W;off.height=H;
 
 function newCard(type,f){const d=(getStyle().types||{})[type]||{};const c={type,f:{},decos:[],img:null,fill:"blur",px:50,py:50,zoom:100,dim:d.dim??TYPES[type].dim,gh:d.gh??(type==="product"?38:58),gs:d.gs??40,gc:d.gc||"#000000",scale:d.scale??100,ls:d.ls??(type==="outro"?0:-20),lh:d.lh??100};if(d.fw)c.fw={...d.fw};if(type==="grid"){c.slots=[0,1,2].map(()=>({img:null,px:50,py:50,zoom:100}));c.si=0}const df=Object.assign({},TYPES[type].def,(getStyle().defF||{})[type]);for(const [k] of TYPES[type].fields)c.f[k]=(f&&typeof f[k]==="string")?f[k]:(df[k]||"");
   if(type==="frame"){c.pf={...FRAME_PF};c.fill="white";c.psh={...FRAME_SH}}
+  if(type==="receipt"){c.pf={...RC_PF};c.pfit="contain";c.famT=c.famB="Pretendard";c.ls=-10;c.fill="white";const d=new Date(),M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],n=d.getDate(),sf=n%10===1&&n!==11?"st":n%10===2&&n!==12?"nd":n%10===3&&n!==13?"rd":"th";
+    if(!c.f.date)c.f.date=M[d.getMonth()]+" "+n+sf+", "+d.getFullYear();if(!c.f.code)c.f.code="#RRM"+String(d.getMonth()+1).padStart(2,"0")+String(n).padStart(2,"0")}
   if(type==="edit"){c.pf={...EDIT_PF};c.pfAuto=1;c.famT=c.famB="Noto Serif KR";c.ls=0;c.ty={T:{...TY0,ls:-5}};c.fill="white"}return c}
 /* 액자 사진: 흰 바탕 가운데 3:4 사진 틀 + 은은한 그림자, 아래 가운데 정렬 본문 */
-const EDIT_BG="#F7F6F2",EDIT_PF={x:65,y:405,w:524,h:786},FRAME_PF={x:212,y:126,w:648,h:865},FRAME_SH={on:1,o:14,b:60,d:4,a:90};
+const RC_BG="#FDFDFD",RC_PF={x:61,y:140,w:959,h:612},EDIT_BG="#F7F6F2",EDIT_PF={x:65,y:405,w:524,h:786},FRAME_PF={x:212,y:126,w:648,h:865},FRAME_SH={on:1,o:14,b:60,d:4,a:90};
 function fromData(d){
   const cards=(Array.isArray(d.cards)?d.cards:[]).map(c=>{if(c&&c.type==="note"){c=Object.assign({},c,{type:"intro",note:true})}if(c&&c.type==="multi"){c=Object.assign({},c,{type:"body",mg:c.layout||"2x3",dim:0})}const t=TYPES[c.type]?c.type:"body";const raw=c.f||c,n=newCard(t,raw);
     if(t!=="grid"&&c.mg==="free"){const L=layClean(c.lay,0);if(L!==undefined){n.mg="free";n.lay=L}}
@@ -728,7 +731,7 @@ function fromData(d){
     if(n.type==="checklist"){n.chk=!!c.chk;if(typeof c.hf==="string"&&FONTS.some(x=>x.n===c.hf))n.hf=c.hf;if(typeof c.hfH==="string"&&FONTS.some(x=>x.n===c.hfH))n.hfH=c.hfH;if(+c.ms>=50&&+c.ms<=170)n.ms=+c.ms}
     if(c.note&&n.type==="intro")n.note=true;
     if(/^#[0-9a-f]{6}$/i.test(c.bg||"")&&n.type!=="grid")n.bg=c.bg;
-    if(/^#[0-9a-f]{6}$/i.test(c.tc||""))n.tc=c.tc;for(const k of ["famT","famB"])if(typeof c[k]==="string"&&FONTS.some(x=>x.n===c[k]))n[k]=c[k];if(c.pf&&typeof c.pf==="object"&&[c.pf.x,c.pf.y,c.pf.w,c.pf.h].every(isFinite)&&+c.pf.w>=40&&+c.pf.h>=40)n.pf={x:Math.round(+c.pf.x),y:Math.round(+c.pf.y),w:Math.round(Math.min(W*2,+c.pf.w)),h:Math.round(Math.min(H*2,+c.pf.h))};if(t==="frame"&&n.pf&&n.pf.x===216&&n.pf.y===128&&n.pf.w===648&&n.pf.h===864)n.pf={...FRAME_PF};if(t==="edit"&&n.pf&&n.pf.x===72&&((n.pf.y===288&&n.pf.w===936&&n.pf.h===516)||(n.pf.y===432&&n.pf.w===516&&n.pf.h===774)))c=Object.assign({},c,{pfAuto:1});if(t==="edit"){if(c.pfAuto)n.pfAuto=1;else if(!c.pf)n.pfAuto=1;else delete n.pfAuto}if(c.psh&&typeof c.psh==="object"){n.psh={on:c.psh.on?1:0};if(t==="frame"&&c.psh.a===90&&((c.psh.o===35&&c.psh.b===40&&c.psh.d===24)||(c.psh.o===16&&c.psh.b===46&&c.psh.d===14)))c=Object.assign({},c,{psh:{...FRAME_SH}});for(const [k,lo,hi] of [["o",0,100],["b",0,120],["d",0,120],["a",-180,180]])if(isFinite(c.psh[k]))n.psh[k]=Math.max(lo,Math.min(hi,+c.psh[k]))}if(typeof c.tsh==="boolean")n.tsh=c.tsh;
+    if(/^#[0-9a-f]{6}$/i.test(c.tc||""))n.tc=c.tc;for(const k of ["famT","famB"])if(typeof c[k]==="string"&&FONTS.some(x=>x.n===c[k]))n[k]=c[k];if(c.pfit==="contain")n.pfit="contain";else if(c.pfit==="cover")delete n.pfit;if(c.pf&&typeof c.pf==="object"&&[c.pf.x,c.pf.y,c.pf.w,c.pf.h].every(isFinite)&&+c.pf.w>=40&&+c.pf.h>=40)n.pf={x:Math.round(+c.pf.x),y:Math.round(+c.pf.y),w:Math.round(Math.min(W*2,+c.pf.w)),h:Math.round(Math.min(H*2,+c.pf.h))};if(t==="frame"&&n.pf&&n.pf.x===216&&n.pf.y===128&&n.pf.w===648&&n.pf.h===864)n.pf={...FRAME_PF};if(t==="edit"&&n.pf&&n.pf.x===72&&((n.pf.y===288&&n.pf.w===936&&n.pf.h===516)||(n.pf.y===432&&n.pf.w===516&&n.pf.h===774)))c=Object.assign({},c,{pfAuto:1});if(t==="edit"){if(c.pfAuto)n.pfAuto=1;else if(!c.pf)n.pfAuto=1;else delete n.pfAuto}if(c.psh&&typeof c.psh==="object"){n.psh={on:c.psh.on?1:0};if(t==="frame"&&c.psh.a===90&&((c.psh.o===35&&c.psh.b===40&&c.psh.d===24)||(c.psh.o===16&&c.psh.b===46&&c.psh.d===14)))c=Object.assign({},c,{psh:{...FRAME_SH}});for(const [k,lo,hi] of [["o",0,100],["b",0,120],["d",0,120],["a",-180,180]])if(isFinite(c.psh[k]))n.psh[k]=Math.max(lo,Math.min(hi,+c.psh[k]))}if(typeof c.tsh==="boolean")n.tsh=c.tsh;
     if(n.type==="split"&&(c.rule===1||c.rule===2))n.rule=c.rule;
     if(n.type==="split"&&c.splitInit)n.splitInit=1;
     if(typeof c.m==="string")n._m=c.m;
@@ -742,7 +745,7 @@ function fromData(d){
 }
 function toData(){const r=toDataRaw();r.pid=S.pid;r.cards.forEach((o,i)=>{const c=S.cards[i];if(c.img)o.m=mid(c.img);if(c.slots)o.slots=c.slots.map(q=>({m:q.img?mid(q.img):null,px:q.px,py:q.py,zoom:q.zoom,fillc:q.fillc||undefined}));if(c.si)o.si=c.si;
   o.idecos=c.decos.map((d,j)=>d.t==="img"&&d.img?{j,m:mid(d.img),rot:d.rot||0,shape:d.shape,iz:d.iz,ix:d.ix,iy:d.iy,bw:d.bw,bc:d.bc,x:d.x,y:d.y,s:d.s}:null).filter(Boolean);if(c.fs)o.fs=c.fs});return r}
-function toDataRaw(){return {brandLock:!!S.brandLock,brandCat:S.brandCat,id:S.id,corner:S.corner,hl:S.hl,hdr:S.hdr,hdrPos:S.hdrPos,subBox:S.subBox,ac:S.ac,fontT:S.fontT,fontB:S.fontB,hwa:S.hwa,hwb:S.hwb,showHeader:S.showHeader,sample:S.sample,check:S.check,caption:S.caption,cards:S.cards.map(c=>({type:c.type,f:c.f,mg:c.mg||undefined,gox:c.mg&&c.gox?c.gox:undefined,gsc:c.mg&&c.gsc!=null&&c.gsc!==100?c.gsc:undefined,gsx:c.mg&&c.gsx!=null&&c.gsx!==100?c.gsx:undefined,gsy:c.mg&&c.gsy!=null&&c.gsy!==100?c.gsy:undefined,goy:c.mg&&c.goy?c.goy:undefined,lay:c.mg==="free"?(c.lay||null):undefined,boxes:c.mg==="col"?c.boxes:undefined,fit:c.mg?c.fit:undefined,gg:c.mg&&c.gg!=null?c.gg:undefined,gx:c.mg&&c.gx!=null?c.gx:undefined,gy:c.mg&&c.gy!=null?c.gy:undefined,gm:c.mg&&c.gm!=null?c.gm:undefined,gh2:c.mg?c.gh2:undefined,gmT:c.mg?c.gmT:undefined,gmB:c.mg?c.gmB:undefined,gmL:c.mg?c.gmL:undefined,gmR:c.mg?c.gmR:undefined,gz:c.mg&&c.gz?c.gz:undefined,splitInit:c.splitInit||undefined,rule:c.rule||undefined,bg:c.bg||undefined,psh:c.psh&&typeof c.psh==="object"?c.psh:undefined,pf:c.pf&&!c.mg?c.pf:undefined,tc:c.tc||undefined,famT:c.famT||undefined,pfAuto:c.pfAuto?1:undefined,famB:c.famB||undefined,tsh:typeof c.tsh==="boolean"?c.tsh:undefined,note:c.note||undefined,chk:c.chk||undefined,hf:c.hf||undefined,hfH:c.hfH||undefined,ms:c.ms||undefined,ty:c.ty||undefined,off:c.off&&Object.keys(c.off).length?c.off:undefined,px:c.px,py:c.py,ox:c.ox||0,oy:c.oy||0,zoom:c.zoom,dim:c.dim,scale:c.scale,ls:c.ls,lh:c.lh,gh:c.gh,gs:c.gs,gc:c.gc,fill:c.fill,decos:c.decos.filter(o=>o.t!=="img").map(o=>({t:o.t,mst:o.mst||undefined,chk:o.chk||undefined,hf:o.hf||undefined,hfH:o.hfH||undefined,text:o.text,x:o.x,y:o.y,s:o.s,fw:o.fw,rot:o.rot||0,st:o.st||undefined})),fw:c.fw}))}}
+function toDataRaw(){return {brandLock:!!S.brandLock,brandCat:S.brandCat,id:S.id,corner:S.corner,hl:S.hl,hdr:S.hdr,hdrPos:S.hdrPos,subBox:S.subBox,ac:S.ac,fontT:S.fontT,fontB:S.fontB,hwa:S.hwa,hwb:S.hwb,showHeader:S.showHeader,sample:S.sample,check:S.check,caption:S.caption,cards:S.cards.map(c=>({type:c.type,f:c.f,mg:c.mg||undefined,gox:c.mg&&c.gox?c.gox:undefined,gsc:c.mg&&c.gsc!=null&&c.gsc!==100?c.gsc:undefined,gsx:c.mg&&c.gsx!=null&&c.gsx!==100?c.gsx:undefined,gsy:c.mg&&c.gsy!=null&&c.gsy!==100?c.gsy:undefined,goy:c.mg&&c.goy?c.goy:undefined,lay:c.mg==="free"?(c.lay||null):undefined,boxes:c.mg==="col"?c.boxes:undefined,fit:c.mg?c.fit:undefined,gg:c.mg&&c.gg!=null?c.gg:undefined,gx:c.mg&&c.gx!=null?c.gx:undefined,gy:c.mg&&c.gy!=null?c.gy:undefined,gm:c.mg&&c.gm!=null?c.gm:undefined,gh2:c.mg?c.gh2:undefined,gmT:c.mg?c.gmT:undefined,gmB:c.mg?c.gmB:undefined,gmL:c.mg?c.gmL:undefined,gmR:c.mg?c.gmR:undefined,gz:c.mg&&c.gz?c.gz:undefined,splitInit:c.splitInit||undefined,rule:c.rule||undefined,bg:c.bg||undefined,psh:c.psh&&typeof c.psh==="object"?c.psh:undefined,pf:c.pf&&!c.mg?c.pf:undefined,tc:c.tc||undefined,pfit:c.pfit||undefined,famT:c.famT||undefined,pfAuto:c.pfAuto?1:undefined,famB:c.famB||undefined,tsh:typeof c.tsh==="boolean"?c.tsh:undefined,note:c.note||undefined,chk:c.chk||undefined,hf:c.hf||undefined,hfH:c.hfH||undefined,ms:c.ms||undefined,ty:c.ty||undefined,off:c.off&&Object.keys(c.off).length?c.off:undefined,px:c.px,py:c.py,ox:c.ox||0,oy:c.oy||0,zoom:c.zoom,dim:c.dim,scale:c.scale,ls:c.ls,lh:c.lh,gh:c.gh,gs:c.gs,gc:c.gc,fill:c.fill,decos:c.decos.filter(o=>o.t!=="img").map(o=>({t:o.t,mst:o.mst||undefined,chk:o.chk||undefined,hf:o.hf||undefined,hfH:o.hfH||undefined,text:o.text,x:o.x,y:o.y,s:o.s,fw:o.fw,rot:o.rot||0,st:o.st||undefined})),fw:c.fw}))}}
 function persist(){try{localStorage.setItem("rr-kit",JSON.stringify(toData()))}catch(e){}}
 function newPid(){return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function restore(){try{const t=localStorage.getItem("rr-kit");if(t)return fromData(JSON.parse(t))}catch(e){}return fromData(SAMPLE)}
@@ -759,9 +762,9 @@ let FB0={w:400,s:30,role:"b"};
 const DEFW={split:{title:600,text:400},checklist:{head:400,item:400},cover:{title:700,sub:600},body:{text:500},qa:{q:700,text:500,note:400},product:{brand:800,name:400,price:500},intro:{title:700,text:500},outro:{text:400,mark:800,title:700,lead:500},grid:{brand:800,name:500,foot:400}};
 /* 브랜드 잠금: 렌더할 때만 덮어써서, 끄면 카드마다 원래 값이 그대로 돌아온다 */
 const BL_CATS=["Fashion","Goods","Issue","옷장 기록"];let BLX=false;
-const blOn=c=>!!(S&&S.brandLock&&c&&c.type!=="outro"&&c.type!=="edit"&&!BLX);
+const blOn=c=>!!(S&&S.brandLock&&c&&c.type!=="outro"&&c.type!=="edit"&&c.type!=="receipt"&&!BLX);
 const blGrad=c=>!!(S&&S.brandLock&&c&&["cover","body","qa","product"].includes(c.type)&&!c.bg&&!isSlotted(c));
-const blHdr=c=>!!(S&&S.brandLock&&c&&c.type!=="outro"&&c.type!=="grid"&&c.type!=="edit");
+const blHdr=c=>!!(S&&S.brandLock&&c&&c.type!=="outro"&&c.type!=="grid"&&c.type!=="edit"&&c.type!=="receipt");
 function fw(f,w){if(blOn(CC)){if(f==="sub")return 600;if(f==="title"||f==="q")return 700}return (CC&&CC.fw&&CC.fw[f])||w}
 function fz(f){return ((CC&&CC.fs&&CC.fs[f])||100)/100*tyOf(f).sz/100}
 const HAND0="Pretendard";
@@ -956,10 +959,10 @@ function drawPhoto(ctx,c,transparent){
   if(transparent)return;
   const im=c.img,iw=im?(im.videoWidth||im.width):0,ih=im?(im.videoHeight||im.height):0;
   /* 사진 틀(pf): 정해 둔 자리·비율 안에 어떤 사진이든 꽉 채워 넣는다 */
-  if(c.pf){const f=c.pf,p=c.psh,ed=c.type==="edit";if(ed){ctx.fillStyle=c.bg||EDIT_BG;ctx.fillRect(0,0,W,H)}else if(iw&&ih)drawFill(ctx,c,im,iw,ih);else{ctx.fillStyle=c.bg||(c.fill==="black"?"#000":"#fff");ctx.fillRect(0,0,W,H)}
+  if(c.pf){const f=c.pf,p=c.psh,ed=c.type==="edit"||c.type==="receipt",EB=c.bg||(c.type==="receipt"?RC_BG:EDIT_BG);if(ed){ctx.fillStyle=EB;ctx.fillRect(0,0,W,H)}else if(iw&&ih)drawFill(ctx,c,im,iw,ih);else{ctx.fillStyle=c.bg||(c.fill==="black"?"#000":"#fff");ctx.fillRect(0,0,W,H)}
     if(p&&p.on){ctx.save();const rad=(p.a??90)*Math.PI/180,d=p.d??24;ctx.shadowColor="rgba(0,0,0,"+((p.o??35)/100)+")";ctx.shadowBlur=p.b??40;ctx.shadowOffsetX=Math.cos(rad)*d;ctx.shadowOffsetY=Math.sin(rad)*d;ctx.fillStyle="#fff";ctx.fillRect(f.x,f.y,f.w,f.h);ctx.restore()}
     ctx.save();ctx.beginPath();ctx.rect(f.x,f.y,f.w,f.h);ctx.clip();
-    if(iw&&ih){const s=Math.max(f.w/iw,f.h/ih)*(c.zoom/100),dw=iw*s,dh=ih*s;if(dw<f.w-0.5||dh<f.h-0.5||c.ox||c.oy){ctx.fillStyle=ed?(c.bg||EDIT_BG):c.fill==="black"?"#000":"#fff";ctx.fillRect(f.x,f.y,f.w,f.h)}ctx.drawImage(im,f.x+(f.w-dw)*(c.px/100)+(c.ox||0),f.y+(f.h-dh)*(c.py/100)+(c.oy||0),dw,dh)}
+    if(iw&&ih){const s=(c.pfit==="contain"?Math.min:Math.max)(f.w/iw,f.h/ih)*(c.zoom/100),dw=iw*s,dh=ih*s;if(dw<f.w-0.5||dh<f.h-0.5||c.ox||c.oy){ctx.fillStyle=ed?EB:c.fill==="black"?"#000":"#fff";ctx.fillRect(f.x,f.y,f.w,f.h)}ctx.drawImage(im,f.x+(f.w-dw)*(c.px/100)+(c.ox||0),f.y+(f.h-dh)*(c.py/100)+(c.oy||0),dw,dh)}
     else{ctx.fillStyle="#C4C6CA";ctx.fillRect(f.x,f.y,f.w,f.h);ctx.strokeStyle="rgba(255,255,255,.35)";ctx.lineWidth=2;for(let i=f.x-f.h;i<f.x+f.w;i+=46){ctx.beginPath();ctx.moveTo(i,f.y);ctx.lineTo(i+f.h,f.y+f.h);ctx.stroke()}font(ctx,600,30,"x");ctx.fillStyle="rgba(30,30,34,.55)";TC(ctx,"사진 자리",f.x+f.w/2,f.y+f.h/2+10)}
     ctx.restore();return}
   if(iw&&ih){const s=Math.max(W/iw,H/ih)*(c.zoom/100),dw=iw*s,dh=ih*s;
@@ -1241,7 +1244,20 @@ function drawEdit(ctx,c){const M0=ED_M,ink="#141414",o=(size,field,x)=>Object.as
   {const sz=30*k*fz("text");font(ctx,fw("text",400),sz,"b");const jw=tyOf("text").al?0:colW;drawRich(ctx,rich(ctx,c.f.text,colW,!tyOf("text").al),colX,pf.y+sz*0.82,sz*1.45*c.lh/100*LH("text"),o(sz,"text",{jw}))}
   {const sz=24*fz("folio"),by=H-M0+4;font(ctx,fw("folio",700),sz,"hv");drawRich(ctx,rich(ctx,c.f.folio,W-M0*2-200),W/2,by,sz*1.3,o(sz,"folio",{align:"center"}));
     const n=String(S.cards.indexOf(c)+1).padStart(2,"0");font(ctx,700,sz,"hv");ctx.fillStyle=ink;shadow(ctx,false);T(ctx,n,W-M0-M(ctx,n)+LS,by)}}
-const DRAW={edit:drawEdit,frame:drawFrame,split:drawSplit,grid:drawGrid,cover:drawCover,body:drawBody,qa:drawQA,product:drawProduct,intro:drawIntro,outro:drawOutro};
+/* 영수증(Editorial Pick) — 1080×1350 · 위: 날짜/라벨(왼쪽)·코드(오른쪽) Helvetica Medium 31 · 점선 3px(6/7) ·
+   제품 사진(흰 배경, 잘리지 않게 전체 보이기) · 제품 이름 Bold 50 + 가격 32 가운데 · 점선 · 본문 30/행간 48 왼쪽 · 맨 아래 점선 · 배경 #FDFDFD */
+function drawReceipt(ctx,c){const ink="#141414",L=61,R=1020,o=(size,field,x)=>Object.assign({size,align:"left",field,color:ink,shadow:false},x||{}),k=c.scale/100;
+  const dash=y=>{ctx.save();shadow(ctx,false);ctx.setLineDash([6,7]);ctx.lineWidth=3.5;ctx.strokeStyle=ink;ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(R,y);ctx.stroke();ctx.restore()};
+  {const sz=31*fz("date");font(ctx,fw("date",500),sz,"hv");drawRich(ctx,rich(ctx,c.f.date,600),70,68,sz*1.06,o(sz,"date"))}
+  {const sz=31*fz("label");font(ctx,fw("label",500),sz,"hv");drawRich(ctx,rich(ctx,c.f.label,600),70,101,sz*1.06,o(sz,"label"))}
+  {const sz=31*fz("code");font(ctx,fw("code",500),sz,"hv");const ls=rich(ctx,c.f.code,400),w=Math.max(0,...ls.map(l=>l.width));drawRich(ctx,ls,1008-w,101,sz*1.06,o(sz,"code"))}
+  dash(125);
+  {const sz=50*k*fz("name");font(ctx,fw("name",700),sz,"t");drawRich(ctx,rich(ctx,c.f.name,W-160),W/2,852,sz*1.2*LH("name"),o(sz,"name",{align:"center"}))}
+  {const sz=32*k*fz("price");font(ctx,fw("price",400),sz,"b");drawRich(ctx,rich(ctx,c.f.price,W-160),W/2,906,sz*1.3,o(sz,"price",{align:"center"}))}
+  dash(952);
+  {const sz=30*k*fz("text");font(ctx,fw("text",400),sz,"b");drawRich(ctx,rich(ctx,c.f.text,W-148),74,1035,48*c.lh/100*LH("text"),o(sz,"text"))}
+  dash(1286)}
+const DRAW={receipt:drawReceipt,edit:drawEdit,frame:drawFrame,split:drawSplit,grid:drawGrid,cover:drawCover,body:drawBody,qa:drawQA,product:drawProduct,intro:drawIntro,outro:drawOutro};
 /* ---------- 가이드 선·자석·여러 개 정렬 ---------- */
 let guides=false,multi=false,msel=new Set(),mselCard=-1,snapX=null,snapY=null;
 try{guides=localStorage.getItem("rr-guide")==="1"}catch(e){}
@@ -1764,6 +1780,7 @@ function kitPrompt(){const d=new Date(),ymd=d.getFullYear()+"-"+String(d.getMont
 - product: brand, name, price, comment(한 줄 코멘트)
 - intro: title, text (가운데 정렬 글)
 - frame: text (흰 바탕 가운데 액자 사진 + 아래 가운데 글 2~3줄)
+- receipt: name(제품 이름), price(가격, 예: 39,000원), text(제품 이야기 4~5줄, 한 줄 30자 안팎) — date·label·code는 자동
 - edit: kicker(영문 작은 줄), title(명조 리드 — 선택, 비우면 사진이 위까지 꽉 참), text(오른쪽 좁은 단 본문 200~320자), folio(맨 아래 가운데 작은 영문)
 - split: title(비워도 됨), text (위 사진 + 아래 흰 글 영역)
 - outro: title(저장 유도 제목), lead(한두 줄)
@@ -1781,7 +1798,7 @@ function kitPrompt(){const d=new Date(),ymd=d.getFullYear()+"-"+String(d.getMont
 ],"caption":"인스타 캡션 — 고른 이유 → 카드에 못 넣은 이야기 하나 → 출처, 해시태그 3~5개"}`}
 async function copyPrompt(statusId){await copyText(kitPrompt(),statusId,"프롬프트를 복사했어요 · AI 대화창에 붙여넣고 [주제]만 채우세요")}
 $("homePrompt").onclick=()=>copyPrompt("homeCodeStatus");$("promptBtn").onclick=()=>copyPrompt("codeStatus");
-const KIT_LABEL={edit:"에디토리얼",frame:"액자 사진",cover:"표지",body:"본문",qa:"질문·정보",product:"제품",split:"사진+글",intro:"가운데 글",grid:"제품 3컷",outro:"마무리",note:"가운데 글",multi:"본문",checklist:"본문"};
+const KIT_LABEL={receipt:"영수증",edit:"에디토리얼",frame:"액자 사진",cover:"표지",body:"본문",qa:"질문·정보",product:"제품",split:"사진+글",intro:"가운데 글",grid:"제품 3컷",outro:"마무리",note:"가운데 글",multi:"본문",checklist:"본문"};
 function parseKit(t){t=(t||"").trim();if(!t)throw new Error("먼저 코드를 붙여넣어 주세요.");
   t=t.replace(/^```[a-z]*\s*/i,"").replace(/```\s*$/,"");
   const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<a)throw new Error("코드가 { 로 시작해 } 로 끝나야 해요. 앞뒤가 잘리지 않았는지 확인해 주세요.");
@@ -2489,7 +2506,7 @@ function renderTy(box,t){const seg=document.createElement("div");seg.className="
   const v=document.createElement("span");v.className="dv";v.textContent=R.show(q[t.key]);
   r.oninput=()=>{cardTy(S.cards[cur],tyRole)[t.key]=+r.value;v.textContent=R.show(+r.value);S.sample=false;drawSoon()};r.onchange=()=>{tyClean(S.cards[cur]);paint();if(typeof ftSync==="function")ftSync()};
   r.ondblclick=()=>{setTy(tyRole,t.key,TY0[t.key]);renderCtl()};box.append(r,v)}
-const PREVIEW_F={edit:{kicker:"FASHION NOTE",title:"명조 리드가\n두 줄로",text:"본문은 명조 30px, 행간 145%로 들어가요.",folio:"RECORDROOM.MAG"},frame:{text:"사진 아래 글이\n들어가요"},cover:{sub:"작은 줄",title:"제목이\n들어가요"},body:{text:"본문이 이렇게\n들어가요"},qa:{q:"질문 제목",text:"설명이 들어가요",note:"*주석"},product:{brand:"BRAND",name:"제품명",price:"00,000원"},intro:{title:"제목",text:"가운데 글이\n들어가요"},split:{title:"제목",text:"본문이 들어가요"}};
+const PREVIEW_F={receipt:{date:"Dec 1st, 2026",label:"Editorial Pick",code:"#RRM1201",name:"제품 이름",price:"가격",text:"제품 이야기가 영수증처럼\n들어가요."},edit:{kicker:"FASHION NOTE",title:"명조 리드가\n두 줄로",text:"본문은 명조 30px, 행간 145%로 들어가요.",folio:"RECORDROOM.MAG"},frame:{text:"사진 아래 글이\n들어가요"},cover:{sub:"작은 줄",title:"제목이\n들어가요"},body:{text:"본문이 이렇게\n들어가요"},qa:{q:"질문 제목",text:"설명이 들어가요",note:"*주석"},product:{brand:"BRAND",name:"제품명",price:"00,000원"},intro:{title:"제목",text:"가운데 글이\n들어가요"},split:{title:"제목",text:"본문이 들어가요"}};
 const prevCv=document.createElement("canvas");prevCv.width=W;prevCv.height=H;
 function typeThumb(type){const c=newCard(type,PREVIEW_F[type]);const src=ph(S.cards[cur]);if(src&&src.img&&!isVid(src)){if(c.slots)c.slots.forEach(q=>q.img=src.img);else c.img=src.img}
   const keepCC=CC;render(c,prevCv,false,false);CC=keepCC;const t=document.createElement("canvas");t.width=96;t.height=120;t.getContext("2d").drawImage(prevCv,0,0,96,120);return t}

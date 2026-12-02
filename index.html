@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="1796127866">
+<meta name="rr-build" content="1796171400">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151517">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -614,7 +614,7 @@ const FONTS=[
   {n:"Gowun Batang",g:"바탕",w:[400,700],q:"Gowun+Batang:wght@400;700"},
   {n:"Hahmlet",g:"명조",w:ALLW,q:"Hahmlet:wght@100..900"},
   {n:"Song Myung",g:"명조",w:[400],q:"Song+Myung"},
-  {n:"Black Han Sans",g:"제목용",w:[400],q:"Black+Han+Sans"},
+  {n:"Bebas Neue",g:"제목용",w:[400],q:"Bebas+Neue"},{n:"Black Han Sans",g:"제목용",w:[400],q:"Black+Han+Sans"},
   {n:"Do Hyeon",g:"제목용",w:[400],q:"Do+Hyeon"},
   {n:"Jua",g:"제목용",w:[400],q:"Jua"},
   {n:"Bagel Fat One",g:"제목용",w:[400],q:"Bagel+Fat+One"},
@@ -676,7 +676,7 @@ function fontChips(chips,curName,pick){
     for(const f of sec.list){linkFont(f.n);const c=document.createElement("button");c.className="chip";c.textContent=(isFav(f.n)?"★ ":"")+f.n;c.style.fontFamily='"'+f.n+'"'+FB;c.setAttribute("aria-pressed",curName===f.n);c.onclick=()=>{useFont(f.n);pick(f.n)};chips.append(c)}}
   setTimeout(()=>{chips.scrollLeft=0},0)}
 /* 제목·본문 따로: 모든 카드 공통 크기·자간·행간·정렬 */
-const FIELD_ROLE={cover:{title:"fontT",sub:"fontB"},body:{text:"fontB"},qa:{q:"fontT",text:"fontB",note:"fontB"},product:{brand:"fontT",name:"fontB",price:"fontB"},intro:{title:"fontT",text:"fontB"},outro:{text:"fontB",title:"fontT",lead:"fontB"},split:{title:"fontT",text:"fontB"},frame:{text:"fontB"},edit:{title:"fontT",text:"fontB"},receipt:{name:"fontT",text:"fontB"},rtext:{text:"fontB"}};
+const FIELD_ROLE={cover:{title:"fontT",sub:"fontB"},body:{text:"fontB"},qa:{q:"fontT",text:"fontB",note:"fontB"},product:{brand:"fontT",name:"fontB",price:"fontB"},intro:{title:"fontT",text:"fontB"},outro:{text:"fontB",title:"fontT",lead:"fontB"},split:{title:"fontT",text:"fontB"},frame:{text:"fontB"},edit:{title:"fontT",text:"fontB"},receipt:{name:"fontT",text:"fontB"},rtext:{text:"fontB"},story:{title:"fontT",text:"fontB"},sig:{title:"fontT",text:"fontB"},chat:{q:"fontB",a:"fontT"}};
 const TY0={ls:0,lh:100,sz:100,al:""};
 function normTy(t){const o={};for(const r of ["T","B"]){const q=(t&&t[r])||{};o[r]={ls:Math.max(-60,Math.min(150,+q.ls||0)),lh:Math.max(60,Math.min(200,+q.lh||100)),sz:Math.max(50,Math.min(200,+q.sz||100)),al:["left","center","right"].includes(q.al)?q.al:""}}return o}
 function tyR(f){if(CC&&CC.type==="outro")return null;const r=CC&&(FIELD_ROLE[CC.type]||{})[f];return r==="fontT"?"T":r==="fontB"?"B":null}
@@ -695,6 +695,9 @@ const TYPES={
   split:{label:"사진+글",dim:0,fields:[["title","제목 (비우면 제목 없이)",0],["text","본문",1]],def:{title:"제목을 적어 주세요",text:"본문을 적어 주세요.\n두 번째 줄도 여기에."}},
   intro:{label:"가운데 글",dim:72,fields:[["title","제목",0],["text","본문",1]]},
   frame:{label:"액자 사진",dim:0,fields:[["text","본문",1]]},
+  story:{label:"스토리",dim:0,fields:[["title","제목 (영문 대문자)",0],["text","본문",1]],def:{title:"STORY"}},
+  chat:{label:"AI 채팅",dim:0,fields:[["app","앱 이름 (맨 위)",0],["you","내 이름",0],["q","질문 (말풍선)",0],["ai","AI 이름",0],["a","답 (노란 형광)",0],["foot","맨 아래 작은 글",0]],def:{app:"ChatAi",you:"You",ai:"ChatAi",q:"요즘 제일 핫한 가방이 뭐야?",a:"답을 여기에 적어요",foot:"©2026 RecordRoom.mag"}},
+  sig:{label:"시그니처",dim:0,fields:[["title","제목 (영문 대문자)",0],["label","이름 칸 라벨",0],["name","이름",0],["text","본문",1]],def:{title:"SIGNATURE",label:"NAME",name:"제품 이름"}},
   rtext:{label:"영수증 글",dim:0,fields:[["date","날짜 (왼쪽 위)",0],["label","라벨 (날짜 아래)",0],["code","코드 (오른쪽 위)",0],["text","본문",1]],def:{label:"Editorial Pick"}},
   receipt:{label:"영수증",dim:0,fields:[["date","날짜 (왼쪽 위)",0],["label","라벨 (날짜 아래)",0],["code","코드 (오른쪽 위)",0],["name","제품 이름",0],["price","가격",0],["text","본문",1]],def:{label:"Editorial Pick",name:"제품 이름",price:"가격"}},
   edit:{label:"에디토리얼",dim:0,fields:[["kicker","키커 (맨 위 작은 줄)",0],["title","리드 (명조 큰 글 · 비우면 사진이 더 커져요)",1],["text","본문",1],["folio","폴리오 (맨 아래)",0]],def:{kicker:"FASHION NOTE",folio:"RECORDROOM.MAG"}},
@@ -714,11 +717,14 @@ const off=document.createElement("canvas");off.width=W;off.height=H;
 
 function newCard(type,f){const d=(getStyle().types||{})[type]||{};const c={type,f:{},decos:[],img:null,fill:"blur",px:50,py:50,zoom:100,dim:d.dim??TYPES[type].dim,gh:d.gh??(type==="product"?38:58),gs:d.gs??40,gc:d.gc||"#000000",scale:d.scale??100,ls:d.ls??(type==="outro"?0:-20),lh:d.lh??100};if(d.fw)c.fw={...d.fw};if(type==="grid"){c.slots=[0,1,2].map(()=>({img:null,px:50,py:50,zoom:100}));c.si=0}const df=Object.assign({},TYPES[type].def,(getStyle().defF||{})[type]);for(const [k] of TYPES[type].fields)c.f[k]=(f&&typeof f[k]==="string")?f[k]:(df[k]||"");
   if(type==="frame"){c.pf={...FRAME_PF};c.fill="white";c.psh={...FRAME_SH}}
+  if(type==="story"){c.mg="col";c.gm=0;c.fit="cover";c.boxes=[{x:66,y:501,w:413,h:449},{x:520,y:713,w:415,h:237}];c.slots=newSlots();c.famT="Bebas Neue";c.famB="Pretendard";c.ls=0}
+  if(type==="chat"){c.mg="col";c.gm=0;c.fit="cover";c.bg="#8CBEF1";c.boxes=[{x:259,y:485,w:482,h:341},{x:851,y:253,w:56,h:44},{x:92,y:389,w:56,h:44}];c.slots=newSlots();c.famT=c.famB="Pretendard";c.ls=-10}
+  if(type==="sig"){c.pf={...SIG_PF};c.famT="Bebas Neue";c.famB="Pretendard";c.ls=0;c.fill="black"}
   if(type==="receipt"||type==="rtext"){if(type==="receipt"){c.pf={...RC_PF};c.pfit="contain"}c.famT=c.famB="Pretendard";c.ls=-10;c.fill="white";const d=new Date(),M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],n=d.getDate(),sf=n%10===1&&n!==11?"st":n%10===2&&n!==12?"nd":n%10===3&&n!==13?"rd":"th";
     if(!c.f.date)c.f.date=M[d.getMonth()]+" "+n+sf+", "+d.getFullYear();if(!c.f.code)c.f.code="#RRM"+String(d.getMonth()+1).padStart(2,"0")+String(n).padStart(2,"0")}
   if(type==="edit"){c.pf={...EDIT_PF};c.pfAuto=1;c.famT=c.famB="Noto Serif KR";c.ls=0;c.ty={T:{...TY0,ls:-5}};c.fill="white"}return c}
 /* 액자 사진: 흰 바탕 가운데 3:4 사진 틀 + 은은한 그림자, 아래 가운데 정렬 본문 */
-const RC_BG="#FDFDFD",RC_PF={x:61,y:140,w:959,h:612},EDIT_BG="#F7F6F2",EDIT_PF={x:65,y:405,w:524,h:786},FRAME_PF={x:212,y:126,w:648,h:865},FRAME_SH={on:1,o:14,b:60,d:4,a:90};
+const SIG_PF={x:307,y:205,w:466,h:583},SIG_MAT="#C2BAA5",RC_BG="#FDFDFD",RC_PF={x:61,y:140,w:959,h:612},EDIT_BG="#F7F6F2",EDIT_PF={x:65,y:405,w:524,h:786},FRAME_PF={x:212,y:126,w:648,h:865},FRAME_SH={on:1,o:14,b:60,d:4,a:90};
 function fromData(d){
   const cards=(Array.isArray(d.cards)?d.cards:[]).map(c=>{if(c&&c.type==="note"){c=Object.assign({},c,{type:"intro",note:true})}if(c&&c.type==="multi"){c=Object.assign({},c,{type:"body",mg:c.layout||"2x3",dim:0})}const t=TYPES[c.type]?c.type:"body";const raw=c.f||c,n=newCard(t,raw);
     if(t!=="grid"&&c.mg==="free"){const L=layClean(c.lay,0);if(L!==undefined){n.mg="free";n.lay=L}}
@@ -764,9 +770,9 @@ let FB0={w:400,s:30,role:"b"};
 const DEFW={split:{title:600,text:400},checklist:{head:400,item:400},cover:{title:700,sub:600},body:{text:500},qa:{q:700,text:500,note:400},product:{brand:800,name:400,price:500},intro:{title:700,text:500},outro:{text:400,mark:800,title:700,lead:500},grid:{brand:800,name:500,foot:400}};
 /* 브랜드 잠금: 렌더할 때만 덮어써서, 끄면 카드마다 원래 값이 그대로 돌아온다 */
 const BL_CATS=["Fashion","Goods","Issue","옷장 기록"];let BLX=false;
-const blOn=c=>!!(S&&S.brandLock&&c&&c.type!=="outro"&&c.type!=="edit"&&c.type!=="receipt"&&c.type!=="rtext"&&!BLX);
+const blOn=c=>!!(S&&S.brandLock&&c&&c.type!=="outro"&&c.type!=="edit"&&c.type!=="receipt"&&c.type!=="rtext"&&!["story","chat","sig"].includes(c.type)&&!BLX);
 const blGrad=c=>!!(S&&S.brandLock&&c&&["cover","body","qa","product"].includes(c.type)&&!c.bg&&!isSlotted(c));
-const blHdr=c=>!!(S&&S.brandLock&&c&&c.type!=="outro"&&c.type!=="grid"&&c.type!=="edit"&&c.type!=="receipt"&&c.type!=="rtext");
+const blHdr=c=>!!(S&&S.brandLock&&c&&c.type!=="outro"&&c.type!=="grid"&&c.type!=="edit"&&c.type!=="receipt"&&c.type!=="rtext"&&!["story","chat","sig"].includes(c.type));
 function fw(f,w){if(blOn(CC)){if(f==="sub")return 600;if(f==="title"||f==="q")return 700}return (CC&&CC.fw&&CC.fw[f])||w}
 function fz(f){return ((CC&&CC.fs&&CC.fs[f])||100)/100*tyOf(f).sz/100}
 const HAND0="Pretendard";
@@ -963,7 +969,7 @@ function drawPhoto(ctx,c,transparent){
   if(transparent)return;
   const im=c.img,iw=im?(im.videoWidth||im.width):0,ih=im?(im.videoHeight||im.height):0;
   /* 사진 틀(pf): 정해 둔 자리·비율 안에 어떤 사진이든 꽉 채워 넣는다 */
-  if(c.pf){const f=c.pf,p=c.psh,ed=c.type==="edit"||c.type==="receipt",EB=c.bg||(c.type==="receipt"?RC_BG:EDIT_BG);if(ed){ctx.fillStyle=EB;ctx.fillRect(0,0,W,H)}else if(iw&&ih)drawFill(ctx,c,im,iw,ih);else{ctx.fillStyle=c.bg||(c.fill==="black"?"#000":"#fff");ctx.fillRect(0,0,W,H)}runUnder();
+  if(c.pf){const f=c.pf,p=c.psh,sg=c.type==="sig",ed=c.type==="edit"||c.type==="receipt"||sg,EB=c.bg||(sg?"#000000":c.type==="receipt"?RC_BG:EDIT_BG);if(ed){ctx.fillStyle=EB;ctx.fillRect(0,0,W,H);if(sg){runUnder();ctx.fillStyle=SIG_MAT;ctx.fillRect(f.x-27,f.y-33,f.w+53,f.h+61)}}else if(iw&&ih)drawFill(ctx,c,im,iw,ih);else{ctx.fillStyle=c.bg||(c.fill==="black"?"#000":"#fff");ctx.fillRect(0,0,W,H)}runUnder();
     if(p&&p.on){ctx.save();const rad=(p.a??90)*Math.PI/180,d=p.d??24;ctx.shadowColor="rgba(0,0,0,"+((p.o??35)/100)+")";ctx.shadowBlur=p.b??40;ctx.shadowOffsetX=Math.cos(rad)*d;ctx.shadowOffsetY=Math.sin(rad)*d;ctx.fillStyle="#fff";ctx.fillRect(f.x,f.y,f.w,f.h);ctx.restore()}
     ctx.save();ctx.beginPath();ctx.rect(f.x,f.y,f.w,f.h);ctx.clip();
     if(iw&&ih){const s=(c.pfit==="contain"?Math.min:Math.max)(f.w/iw,f.h/ih)*(c.zoom/100),dw=iw*s,dh=ih*s;if(dw<f.w-0.5||dh<f.h-0.5||c.ox||c.oy){ctx.fillStyle=ed?EB:c.fill==="black"?"#000":"#fff";ctx.fillRect(f.x,f.y,f.w,f.h)}ctx.drawImage(im,f.x+(f.w-dw)*(c.px/100)+(c.ox||0),f.y+(f.h-dh)*(c.py/100)+(c.oy||0),dw,dh)}
@@ -1204,11 +1210,12 @@ function drawOutro(ctx,c){
 }
 /* 원본 실측: 브랜드 34px 굵게(기준선 191), 제품명 줄 23px·자간 0(기준선 226), 아래 글자 21px·자간 +1% 회색(기준선 1323) */
 function drawMulti(ctx,c,showSel,transparent){const rs=multiRects(c);
-  rs.forEach((r,i)=>{const sl=c.slots[i];if(!sl)return;ctx.save();ctx.beginPath();ctx.rect(r.x,r.y,r.w,r.h);ctx.clip();
+  rs.forEach((r,i)=>{const sl=c.slots[i];if(!sl)return;const circ=c.type==="chat"&&i>0,fit=c.type==="chat"&&i===0?"contain":c.fit;ctx.save();ctx.beginPath();if(circ)ctx.arc(r.x+r.w/2,r.y+r.h/2,Math.min(r.w,r.h)/2,0,Math.PI*2);else ctx.rect(r.x,r.y,r.w,r.h);ctx.clip();
+    if(circ&&!transparent){ctx.fillStyle=sl.img?"#ffffff":"#D6D6D6";ctx.fillRect(r.x,r.y,r.w,r.h)}
     if(sl.fillc&&!transparent){ctx.fillStyle=sl.fillc;ctx.fillRect(r.x,r.y,r.w,r.h)}
-    if(sl.img&&!transparent){const im=sl.img,iw=im.videoWidth||im.width,ih=im.videoHeight||im.height,sc=(c.fit==="cover"?Math.max:Math.min)(r.w/iw,r.h/ih)*(sl.zoom/100)*((c.gz||100)/100),dw=iw*sc,dh=ih*sc;
+    if(sl.img&&!transparent){const im=sl.img,iw=im.videoWidth||im.width,ih=im.videoHeight||im.height,sc=(fit==="cover"?Math.max:Math.min)(r.w/iw,r.h/ih)*(sl.zoom/100)*((c.gz||100)/100),dw=iw*sc,dh=ih*sc;
       ctx.drawImage(im,r.x+(r.w-dw)*(sl.px/100),r.y+(r.h-dh)*(sl.py/100),dw,dh)}
-    else if(!transparent&&showSel){ctx.fillStyle="#F1F1F3";ctx.fillRect(r.x,r.y,r.w,r.h);font(ctx,600,26,"x");ctx.fillStyle="#9a9ca3";TC(ctx,"+ 사진",r.x+r.w/2,r.y+r.h/2+9)}
+    else if(!transparent&&showSel&&!circ){ctx.fillStyle="#F1F1F3";ctx.fillRect(r.x,r.y,r.w,r.h);font(ctx,600,26,"x");ctx.fillStyle="#9a9ca3";TC(ctx,"+ 사진",r.x+r.w/2,r.y+r.h/2+9)}
     ctx.restore();if(showSel&&i===(c.si||0)){shadow(ctx,false);ctx.strokeStyle="#0A7CFF";ctx.lineWidth=5;ctx.strokeRect(r.x+2.5,r.y+2.5,r.w-5,r.h-5)}});
   if(showSel&&dockCat==="photo"&&dockTool==="gpos"&&rs.length){shadow(ctx,false);const x0=Math.min(...rs.map(r=>r.x)),y0=Math.min(...rs.map(r=>r.y)),x1=Math.max(...rs.map(r=>r.x+r.w)),y1=Math.max(...rs.map(r=>r.y+r.h));ctx.save();ctx.setLineDash([12,8]);ctx.strokeStyle="#0A7CFF";ctx.lineWidth=4;ctx.strokeRect(x0-8,y0-8,x1-x0+16,y1-y0+16);ctx.restore();}
   if(showSel&&dockCat==="photo"&&c.mg!=="col"&&(c.mg==="free"&&dockTool==="lay"||dockTool==="gpos")){const divs=[],t=LAYOUTS[c.mg]?(()=>{const o={...c};toFree(o);o.mg="free";return o})():c;freeRects(t,divs);shadow(ctx,false);for(const d of divs){const m=(d.a0+d.a1)/2,L=Math.min(90,(d.a1-d.a0)*0.5),cx=d.hz?d.at:m,cy=d.hz?m:d.at,w=d.hz?16:L,h=d.hz?L:16;
@@ -1270,7 +1277,37 @@ function drawReceipt(ctx,c){const ink="#141414",L=61,R=1020,o=(size,field,x)=>Ob
   dash(952);
   {const sz=30*k*fz("text");font(ctx,fw("text",400),sz,"b");drawRich(ctx,rich(ctx,c.f.text,W-148),74,1035,48*c.lh/100*LH("text"),o(sz,"text"))}
   dash(1286)}
-const DRAW={rtext:drawRText,receipt:drawReceipt,edit:drawEdit,frame:drawFrame,split:drawSplit,grid:drawGrid,cover:drawCover,body:drawBody,qa:drawQA,product:drawProduct,intro:drawIntro,outro:drawOutro};
+/* 스토리: Bebas 제목 128 · 실선 · 본문 30/48 · 아래 사진 두 장(왼쪽 긴 사진, 오른쪽 짧은 사진, 아래 맞춤) */
+function drawStory(ctx,c){const ink="#141414",o=(size,field,x)=>Object.assign({size,align:"left",field,color:ink,shadow:false},x||{}),k=c.scale/100;
+  {const sz=128*fz("title");font(ctx,fw("title",400),sz,"t");drawRich(ctx,rich(ctx,c.f.title,W-142),68,161,sz,o(sz,"title"))}
+  ctx.save();shadow(ctx,false);ctx.fillStyle=ink;ctx.fillRect(67,202,942,2);ctx.restore();
+  {const sz=31*k*fz("text");font(ctx,fw("text",400),sz,"b");drawRich(ctx,rich(ctx,c.f.text,W-142),71,270,48*c.lh/100*LH("text"),o(sz,"text"))}}
+/* AI 채팅: 파란 바탕 · 채팅 창(머리·말풍선·형광 답) · 사진 칸 3개(0 제품, 1 내 아이콘, 2 AI 아이콘) */
+function drawChatPanel(ctx,c){ctx.save();shadow(ctx,false);ctx.fillStyle="#F1F1F1";rr(ctx,51,186,978,978,14);ctx.fill();ctx.fillStyle="#DEDEDE";ctx.fillRect(51,294,978,2);ctx.restore()}
+function drawChat(ctx,c){const ink="#2B2B2B",o=(size,field,x)=>Object.assign({size,align:"left",field,color:ink,shadow:false},x||{}),k=c.scale/100;
+  ctx.save();shadow(ctx,false);ctx.strokeStyle=ink;ctx.lineCap="round";ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(104,230);ctx.lineTo(139,230);ctx.moveTo(104,255);ctx.lineTo(123,255);ctx.stroke();
+  ctx.lineWidth=5;ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(958,220);ctx.lineTo(942,220);ctx.quadraticCurveTo(937,220,937,225);ctx.lineTo(937,253);ctx.quadraticCurveTo(937,258,942,258);ctx.lineTo(970,258);ctx.quadraticCurveTo(975,258,975,253);ctx.lineTo(975,238);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(952,244);ctx.lineTo(954,236);ctx.lineTo(972,218);ctx.lineTo(978,224);ctx.lineTo(960,242);ctx.closePath();ctx.stroke();ctx.restore();
+  let aw=0;{const sz=40*fz("app");font(ctx,fw("app",500),sz,"b");const ls=rich(ctx,c.f.app,600);aw=Math.max(0,...ls.map(l=>l.width));drawRich(ctx,ls,516,258,sz,o(sz,"app",{align:"center"}))}
+  ctx.save();shadow(ctx,false);ctx.strokeStyle="#A8A8A8";ctx.lineWidth=3;ctx.lineCap="round";ctx.lineJoin="round";const cx=516+aw/2+36;ctx.beginPath();ctx.moveTo(cx-8,238);ctx.lineTo(cx,246);ctx.lineTo(cx+8,238);ctx.stroke();ctx.restore();
+  {const sz=44*fz("you");font(ctx,fw("you",600),sz,"b");const ls=rich(ctx,c.f.you,500),w=Math.max(0,...ls.map(l=>l.width));drawRich(ctx,ls,886-w,386,sz,o(sz,"you"))}
+  {const sz=40*k*fz("q");font(ctx,fw("q",400),sz,"b");const ls=rich(ctx,c.f.q,760),w=Math.max(0,...ls.map(l=>l.width)),n=ls.length,lh=sz*1.3,bh=63+(n-1)*lh,bw=w+68,bx=923-bw;
+    if(c.f.q&&c.f.q.trim()){ctx.save();shadow(ctx,false);ctx.fillStyle="#DCDCDC";rr(ctx,bx,411,bw,bh,31.5);ctx.fill();ctx.restore()}drawRich(ctx,ls,bx+34,457,lh,o(sz,"q"))}
+  {const sz=44*fz("ai");font(ctx,fw("ai",600),sz,"b");drawRich(ctx,rich(ctx,c.f.ai,700),186,572,sz,o(sz,"ai"))}
+  {const sz=39*k*fz("a");font(ctx,fw("a",600),sz,"t");const ls=rich(ctx,c.f.a,820),lh=sz*1.55;
+    if(c.f.a&&c.f.a.trim()){ctx.save();shadow(ctx,false);ctx.fillStyle="#FDF5B7";ls.forEach((l,i)=>ctx.fillRect(180,591+i*lh,l.width+12,58));ctx.restore()}drawRich(ctx,ls,186,636,lh,o(sz,"a",{color:"#222222"}))}
+  {const sz=18*fz("foot");font(ctx,fw("foot",400),sz,"b");drawRich(ctx,rich(ctx,c.f.foot,900),51,1289,sz*1.3,o(sz,"foot",{color:"#FFFFFF"}))}}
+/* 시그니처: 검정 바탕 · Bebas 제목 86 · 베이지 매트 + 검정 테두리 액자 · 좌우 화살표 · + 버튼 · 이름 줄 · 본문 · 아래 실선 */
+function drawSig(ctx,c){const ink="#FFFFFF",o=(size,field,x)=>Object.assign({size,align:"left",field,color:ink,shadow:false},x||{}),k=c.scale/100,f=c.pf||SIG_PF;
+  ctx.save();shadow(ctx,false);ctx.strokeStyle="#000";ctx.lineWidth=4;ctx.strokeRect(f.x-2,f.y-2,f.w+4,f.h+4);
+  ctx.strokeStyle="#fff";ctx.lineWidth=4.5;ctx.lineCap="round";ctx.lineJoin="round";const my=f.y+f.h*0.494;ctx.beginPath();ctx.moveTo(f.x-52,my-9);ctx.lineTo(f.x-61,my);ctx.lineTo(f.x-52,my+9);ctx.moveTo(f.x+f.w+52,my-9);ctx.lineTo(f.x+f.w+61,my);ctx.lineTo(f.x+f.w+52,my+9);ctx.stroke();
+  ctx.fillStyle="#000";ctx.beginPath();ctx.arc(f.x+f.w-114,f.y+f.h-137,20,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.beginPath();const px=f.x+f.w-114,py=f.y+f.h-137;ctx.moveTo(px-8,py);ctx.lineTo(px+8,py);ctx.moveTo(px,py-8);ctx.lineTo(px,py+8);ctx.stroke();ctx.restore();
+  {const sz=86*fz("title");font(ctx,fw("title",400),sz,"t");drawRich(ctx,rich(ctx,c.f.title,W-120),W/2,132,sz,o(sz,"title",{align:"center",color:"#C3BFB4"}))}
+  {const sz=32*fz("label");font(ctx,fw("label",700),sz,"b");drawRich(ctx,rich(ctx,c.f.label,140),168,940,sz,o(sz,"label"))}
+  {const sz=32*k*fz("name");font(ctx,fw("name",400),sz,"b");drawRich(ctx,rich(ctx,c.f.name,590),317,938,sz*1.3,o(sz,"name"))}
+  ctx.save();shadow(ctx,false);ctx.fillStyle="#fff";ctx.fillRect(317,962,599,2);ctx.fillRect(166,1279,750,2);ctx.restore();
+  {const sz=32*k*fz("text");font(ctx,fw("text",400),sz,"b");drawRich(ctx,rich(ctx,c.f.text,750),166,1059,48*c.lh/100*LH("text"),o(sz,"text"))}}
+const DRAW={story:drawStory,chat:drawChat,sig:drawSig,rtext:drawRText,receipt:drawReceipt,edit:drawEdit,frame:drawFrame,split:drawSplit,grid:drawGrid,cover:drawCover,body:drawBody,qa:drawQA,product:drawProduct,intro:drawIntro,outro:drawOutro};
 /* ---------- 가이드 선·자석·여러 개 정렬 ---------- */
 let guides=false,multi=false,msel=new Set(),mselCard=-1,snapX=null,snapY=null;
 try{guides=localStorage.getItem("rr-guide")==="1"}catch(e){}
@@ -1304,7 +1341,7 @@ function render(c,canvas,transparent,showSel){
   CC=c;c._hits=[];const ctx=canvas.getContext("2d");ctx.save();ctx.textBaseline="alphabetic";ctx.textAlign="left";shadow(ctx,false);
   {const ms1=showSel&&multi&&mselCard===cur?msel:null;UNDER=c.decos.some(d=>d.under===2)?()=>{BLX=true;try{c.decos.forEach((d,i)=>{if(d.under===2)drawDeco(ctx,d,!!showSel&&(ms1?ms1.has(i):i===sel))})}finally{BLX=false}}:null}
   if(c.type==="grid"){ctx.clearRect(0,0,W,H);if(!transparent){ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H)}runUnder()}
-  else if(isSlotted(c)){ctx.clearRect(0,0,W,H);if(!transparent){ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);if(c.bg){ctx.fillStyle=c.bg;c.type==="split"?ctx.fillRect(0,0,W,SPLIT_H):ctx.fillRect(0,0,W,H)}}runUnder();drawMulti(ctx,c,!!showSel&&!transparent,transparent);if(c.type!=="split"&&!transparent)drawDim(ctx,c)}
+  else if(isSlotted(c)){ctx.clearRect(0,0,W,H);if(!transparent){ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);if(c.bg){ctx.fillStyle=c.bg;c.type==="split"?ctx.fillRect(0,0,W,SPLIT_H):ctx.fillRect(0,0,W,H)}}runUnder();if(c.type==="chat"&&!transparent)drawChatPanel(ctx,c);drawMulti(ctx,c,!!showSel&&!transparent,transparent);if(c.type!=="split"&&!transparent)drawDim(ctx,c)}
   else if(c.type==="rtext"){ctx.clearRect(0,0,W,H);if(!transparent){ctx.fillStyle=c.bg||RC_BG;ctx.fillRect(0,0,W,H)}runUnder()}
   else if(c.type==="split"){ctx.clearRect(0,0,W,H);if(!transparent){ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);runUnder();drawSplitPhoto(ctx,c)}}else{if(c.type==="edit"&&c.pfAuto)editAutoPF(ctx,c);drawPhoto(ctx,c,transparent);drawDim(ctx,c)}runUnder();
   const ms0=showSel&&multi&&mselCard===cur?msel:null;if(c.decos.some(d=>d.under===1)){BLX=true;try{c.decos.forEach((d,i)=>{if(d.under===1)drawDeco(ctx,d,!!showSel&&(ms0?ms0.has(i):i===sel))})}finally{BLX=false}}
@@ -1796,6 +1833,9 @@ function kitPrompt(){const d=new Date(),ymd=d.getFullYear()+"-"+String(d.getMont
 - product: brand, name, price, comment(한 줄 코멘트)
 - intro: title, text (가운데 정렬 글)
 - frame: text (흰 바탕 가운데 액자 사진 + 아래 가운데 글 2~3줄)
+- story: title(영문 대문자 한 단어, 예: STORY), text(본문 5~7줄 · 한 줄 30자 안팎) — 아래에 사진 두 장
+- chat: q(내가 AI에게 묻는 질문 한 줄), a(AI 답 한 줄 · 노란 형광), app·you·ai·foot은 기본값 — 사진 3장(제품·내 아이콘·AI 아이콘)
+- sig: title(영문 대문자 한 단어, 예: SIGNATURE), name(제품 이름), text(본문 3~4줄)
 - rtext: text(사진 없는 영수증 글 카드, 8~20줄 · 한 줄 30자 안팎) — date·label·code는 자동
 - receipt: name(제품 이름), price(가격, 예: 39,000원), text(제품 이야기 4~5줄, 한 줄 30자 안팎) — date·label·code는 자동
 - edit: kicker(영문 작은 줄), title(명조 리드 — 선택, 비우면 사진이 위까지 꽉 참), text(오른쪽 좁은 단 본문 200~320자), folio(맨 아래 가운데 작은 영문)
@@ -1815,7 +1855,7 @@ function kitPrompt(){const d=new Date(),ymd=d.getFullYear()+"-"+String(d.getMont
 ],"caption":"인스타 캡션 — 고른 이유 → 카드에 못 넣은 이야기 하나 → 출처, 해시태그 3~5개"}`}
 async function copyPrompt(statusId){await copyText(kitPrompt(),statusId,"프롬프트를 복사했어요 · AI 대화창에 붙여넣고 [주제]만 채우세요")}
 $("homePrompt").onclick=()=>copyPrompt("homeCodeStatus");$("promptBtn").onclick=()=>copyPrompt("codeStatus");
-const KIT_LABEL={rtext:"영수증 글",receipt:"영수증",edit:"에디토리얼",frame:"액자 사진",cover:"표지",body:"본문",qa:"질문·정보",product:"제품",split:"사진+글",intro:"가운데 글",grid:"제품 3컷",outro:"마무리",note:"가운데 글",multi:"본문",checklist:"본문"};
+const KIT_LABEL={story:"스토리",chat:"AI 채팅",sig:"시그니처",rtext:"영수증 글",receipt:"영수증",edit:"에디토리얼",frame:"액자 사진",cover:"표지",body:"본문",qa:"질문·정보",product:"제품",split:"사진+글",intro:"가운데 글",grid:"제품 3컷",outro:"마무리",note:"가운데 글",multi:"본문",checklist:"본문"};
 function parseKit(t){t=(t||"").trim();if(!t)throw new Error("먼저 코드를 붙여넣어 주세요.");
   t=t.replace(/^```[a-z]*\s*/i,"").replace(/```\s*$/,"");
   const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<a)throw new Error("코드가 { 로 시작해 } 로 끝나야 해요. 앞뒤가 잘리지 않았는지 확인해 주세요.");
@@ -2532,7 +2572,7 @@ function renderTy(box,t){const seg=document.createElement("div");seg.className="
   const v=document.createElement("span");v.className="dv";v.textContent=R.show(q[t.key]);
   r.oninput=()=>{cardTy(S.cards[cur],tyRole)[t.key]=+r.value;v.textContent=R.show(+r.value);S.sample=false;drawSoon()};r.onchange=()=>{tyClean(S.cards[cur]);paint();if(typeof ftSync==="function")ftSync()};
   r.ondblclick=()=>{setTy(tyRole,t.key,TY0[t.key]);renderCtl()};box.append(r,v)}
-const PREVIEW_F={rtext:{date:"Dec 1st, 2026",label:"Editorial Pick",code:"#RRM1201",text:"점선 아래부터\n글이 바로 들어가요.\n사진 없이 이야기만\n길게 쓸 때 좋아요."},receipt:{date:"Dec 1st, 2026",label:"Editorial Pick",code:"#RRM1201",name:"제품 이름",price:"가격",text:"제품 이야기가 영수증처럼\n들어가요."},edit:{kicker:"FASHION NOTE",title:"명조 리드가\n두 줄로",text:"본문은 명조 30px, 행간 145%로 들어가요.",folio:"RECORDROOM.MAG"},frame:{text:"사진 아래 글이\n들어가요"},cover:{sub:"작은 줄",title:"제목이\n들어가요"},body:{text:"본문이 이렇게\n들어가요"},qa:{q:"질문 제목",text:"설명이 들어가요",note:"*주석"},product:{brand:"BRAND",name:"제품명",price:"00,000원"},intro:{title:"제목",text:"가운데 글이\n들어가요"},split:{title:"제목",text:"본문이 들어가요"}};
+const PREVIEW_F={story:{title:"STORY",text:"제목 아래 실선, 본문,\n그리고 사진 두 장."},chat:{app:"ChatAi",you:"You",q:"이거 뭐야?",ai:"ChatAi",a:"정답은 여기",foot:"©2026 RecordRoom.mag"},sig:{title:"SIGNATURE",label:"NAME",name:"제품 이름",text:"검정 바탕 액자와 이름 줄."},rtext:{date:"Dec 1st, 2026",label:"Editorial Pick",code:"#RRM1201",text:"점선 아래부터\n글이 바로 들어가요.\n사진 없이 이야기만\n길게 쓸 때 좋아요."},receipt:{date:"Dec 1st, 2026",label:"Editorial Pick",code:"#RRM1201",name:"제품 이름",price:"가격",text:"제품 이야기가 영수증처럼\n들어가요."},edit:{kicker:"FASHION NOTE",title:"명조 리드가\n두 줄로",text:"본문은 명조 30px, 행간 145%로 들어가요.",folio:"RECORDROOM.MAG"},frame:{text:"사진 아래 글이\n들어가요"},cover:{sub:"작은 줄",title:"제목이\n들어가요"},body:{text:"본문이 이렇게\n들어가요"},qa:{q:"질문 제목",text:"설명이 들어가요",note:"*주석"},product:{brand:"BRAND",name:"제품명",price:"00,000원"},intro:{title:"제목",text:"가운데 글이\n들어가요"},split:{title:"제목",text:"본문이 들어가요"}};
 const prevCv=document.createElement("canvas");prevCv.width=W;prevCv.height=H;
 function typeThumb(type){const c=newCard(type,PREVIEW_F[type]);const src=ph(S.cards[cur]);if(src&&src.img&&!isVid(src)){if(c.slots)c.slots.forEach(q=>q.img=src.img);else c.img=src.img}
   const keepCC=CC;render(c,prevCv,false,false);CC=keepCC;const t=document.createElement("canvas");t.width=96;t.height=120;t.getContext("2d").drawImage(prevCv,0,0,96,120);return t}

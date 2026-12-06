@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="1796531182">
+<meta name="rr-build" content="1796531311">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151517">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -334,6 +334,8 @@ ul.check{margin:0;padding-left:18px;color:var(--warn);font-size:13.5px}
         <span class="fgrp"><button data-al="left" aria-label="왼쪽 정렬">⇤</button><button data-al="center" aria-label="가운데 정렬">↔</button><button data-al="right" aria-label="오른쪽 정렬">⇥</button></span>
         <span class="fgrp"><button id="ftLm" aria-label="자간 좁게">−</button><span id="ftLv">자간</span><button id="ftLp" aria-label="자간 넓게">+</button></span>
         <span class="fgrp"><button id="ftHm" aria-label="행간 좁게">−</button><span id="ftHv">행간</span><button id="ftHp" aria-label="행간 넓게">+</button></span></div>
+      <div class="frow" id="ftClip"><span class="ftyl">이 칸 글</span>
+        <span class="fgrp"><button id="ftCopy">복사</button><button id="ftPaste" disabled>붙여넣기</button></span><span class="fnv" id="ftClipV"></span></div>
       <div class="frow" id="ftMove"><span class="ftyl">위치</span>
         <span class="fgrp fnudge"><button data-nx="-1" data-ny="0" aria-label="왼쪽으로">←</button><button data-nx="0" data-ny="-1" aria-label="위로">↑</button><button data-nx="0" data-ny="1" aria-label="아래로">↓</button><button data-nx="1" data-ny="0" aria-label="오른쪽으로">→</button></span>
         <span class="fnv" id="ftPos"></span></div>
@@ -2805,7 +2807,7 @@ function placeFT(){if(!ft||$("ftool").classList.contains("docked"))return;const 
   const r=pv.getBoundingClientRect(),sr=st.getBoundingClientRect(),k=r.width/W,top=r.top-sr.top+h.y*k,bot=r.top-sr.top+(h.y+h.h)*k,th=t.offsetHeight||96;
   let y=top-th-8;if(y<4)y=Math.min(st.clientHeight-th-4,bot+8);t.style.top=Math.max(4,y)+"px"}
 function hideFT(){if(!ft)return;ft=null;const t=$("ftool");t.hidden=true;if(t.classList.contains("docked")){t.classList.remove("docked");$("stage").append(t)}draw()}
-function ftSync(){if(!ft)return;const c=S.cards[cur],f=ft.field,dw=(DEFW[c.type]||{})[f]||400,w=(c.fw&&c.fw[f])||dw,z=(c.fs&&c.fs[f])||100;
+function ftSync(){if(!ft)return;ftClipSync();const c=S.cards[cur],f=ft.field,dw=(DEFW[c.type]||{})[f]||400,w=(c.fw&&c.fw[f])||dw,z=(c.fs&&c.fs[f])||100;
   $("ftWv").textContent=w;$("ftSv").textContent=z+"%";const role=(FIELD_ROLE[c.type]||{})[f];$("ftFont").hidden=!role&&c.type!=="checklist";
   for(const b of document.querySelectorAll("#ftool [data-w]"))b.setAttribute("aria-pressed",wholeHas(c.f[f]||"",b.dataset.w));
   ftPos();const r=c.type==="outro"?null:role==="fontT"?"T":role==="fontB"?"B":null;$("ftTy").hidden=!r;if(r){const q=Object.assign({},TY0,(c.ty||{})[r]);$("ftTyL").textContent="이 카드\n"+(r==="T"?"제목":"본문");$("ftLv").textContent="자간 "+Math.round(q.ls/10)+"%";$("ftHv").textContent="행간 "+q.lh+"%";
@@ -2818,6 +2820,16 @@ function wholeHas(t,k){const [o,cl]=wrapTags(k),ls=t.split("\n").filter(x=>x.tri
 function toggleWhole(k){const c=S.cards[cur],f=ft.field,t=c.f[f]||"",[o,cl]=wrapTags(k),on=wholeHas(t,k);
   c.f[f]=t.split("\n").map(x=>{if(!x.trim())return x;const tr=x.trim();return on?tr.slice(o.length,tr.length-cl.length):o+tr+cl}).join("\n");
   const el=$("f-"+f);if(el)el.value=c.f[f];S.sample=false;paint();ftSync()}
+/* 본문 글 칸 복사·붙여넣기: 글(굵게·색 같은 부분 서식 포함) + 이 칸의 굵기·크기를 다른 카드 글 칸으로 */
+let TXT_CLIP=null;
+function ftClipSync(){const b=$("ftPaste");if(!b)return;b.disabled=!TXT_CLIP;$("ftClipV").textContent=TXT_CLIP?"'"+TXT_CLIP.label+"' 복사됨":""}
+$("ftCopy").onclick=()=>{if(!ft)return;const c=S.cards[cur],f=ft.field,lab=((TYPES[c.type].fields.find(x=>x[0]===f)||[,f])[1]||f).replace(/\s*[(—].*$/,"");
+  TXT_CLIP={text:c.f[f]||"",fw:c.fw&&c.fw[f],fs:c.fs&&c.fs[f],label:(cur+1)+"번 "+lab};ftClipSync();
+  try{navigator.clipboard&&navigator.clipboard.writeText(plain(String(TXT_CLIP.text)).replace(/==/g,"")).catch(()=>{})}catch(e){}
+  say("toast","복사했어요 · 다른 카드 글을 눌러 [붙여넣기]를 누르세요")};
+$("ftPaste").onclick=()=>{if(!ft||!TXT_CLIP)return;const c=S.cards[cur],f=ft.field;c.f[f]=TXT_CLIP.text;
+  if(TXT_CLIP.fw){c.fw=c.fw||{};c.fw[f]=TXT_CLIP.fw}else if(c.fw)delete c.fw[f];if(TXT_CLIP.fs){c.fs=c.fs||{};c.fs[f]=TXT_CLIP.fs}else if(c.fs)delete c.fs[f];
+  for(const id of ["f-"+f,"qedit"]){const el=$(id);if(el&&(id!=="qedit"||qField===f))el.value=c.f[f]}S.sample=false;paint();ftSync();say("toast","'"+TXT_CLIP.label+"' 글을 붙여넣었어요 · ↩로 되돌릴 수 있어요")};
 $("ftEdit").onclick=()=>{const f=ft&&ft.field;hideFT();if(f)openField(f)};
 $("ftClose").onclick=hideFT;
 /* 글자색: 글 고치기 칸에서 고른 부분이 있으면 그 부분만, 없으면 이 칸 전체 */

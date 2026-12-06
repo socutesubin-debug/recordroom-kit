@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="1796564535">
+<meta name="rr-build" content="1796565954">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151517">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -757,14 +757,14 @@ function fromData(d){
     if(typeof c.m==="string")n._m=c.m;
     if(Array.isArray(c.slots)&&n.slots)c.slots.slice(0,n.slots.length).forEach((q,j)=>{if(!q)return;const t=n.slots[j];for(const k of ["px","py","zoom"])if(typeof q[k]==="number")t[k]=q[k];if(/^#[0-9a-f]{6}$/i.test(q.fillc||""))t.fillc=q.fillc;if(typeof q.m==="string")t._m=q.m});
     if(typeof c.si==="number"&&n.slots)n.si=Math.max(0,Math.min(n.slots.length-1,c.si|0));
-    if(Array.isArray(c.idecos))for(const o of c.idecos.slice().sort((a,b)=>a.j-b.j))if(o&&typeof o.m==="string"){const d={t:"img",text:"",img:null,_m:o.m,shape:o.shape||null,iz:o.iz??100,ix:o.ix??50,iy:o.iy??50,bw:o.bw||0,bc:o.bc||"#ffffff",x:typeof o.x==="number"?o.x:null,y:typeof o.y==="number"?o.y:null,s:typeof o.s==="number"?o.s:1,rot:+o.rot||0,under:o.under===2?2:o.under?1:undefined};n.decos.splice(Math.min(o.j,n.decos.length),0,d)}
+    if(Array.isArray(c.idecos))for(const o of c.idecos.slice().sort((a,b)=>a.j-b.j))if(o&&typeof o.m==="string"){const d={t:"img",text:"",img:null,_m:o.m,shape:o.shape||null,iz:o.iz??100,ix:o.ix??50,iy:o.iy??50,bw:o.bw||0,bc:o.bc||"#ffffff",x:typeof o.x==="number"?o.x:null,y:typeof o.y==="number"?o.y:null,s:typeof o.s==="number"?o.s:1,rot:+o.rot||0,under:o.under===2?2:o.under?1:undefined};if(o.sh)d.sh=true;if(o.flip)d.flip=true;if(o.shp&&typeof o.shp==="object"){const q={};for(const [k,mn,mx] of [["o",0,100],["b",0,120],["d",0,120],["a",-180,180]])if(isFinite(o.shp[k])&&o.shp[k]!==null)q[k]=Math.max(mn,Math.min(mx,+o.shp[k]));d.shp=q}n.decos.splice(Math.min(o.j,n.decos.length),0,d)}
     return n});
   const st=getStyle();
   return {pid:typeof d.pid==="string"?d.pid:newPid(),id:String(d.id||""),corner:String(d.corner||"옷장 기록"),hl:/^#[0-9a-f]{6}$/i.test(d.hl)?d.hl:"#8B0A7E",showHeader:d.showHeader!==false,...(()=>{let p={};try{p=JSON.parse(localStorage.getItem("rr-brand")||"{}")}catch(e){}const cat=BL_CATS.includes(d.brandCat)?d.brandCat:BL_CATS.includes(d.corner)?d.corner:BL_CATS.includes(p.cat)?p.cat:"Fashion";return {brandLock:typeof d.brandLock==="boolean"?d.brandLock:!!p.on,brandCat:cat}})(),hdrPos:d.hdrPos==="bottom"?"bottom":(d.hdrPos==="top"?"top":(st.hdrPos||"top")),subBox:typeof d.subBox==="boolean"?d.subBox:!!st.subBox,ac:/^#[0-9a-f]{6}$/i.test(d.ac||"")?d.ac:(st.ac||"#DDF53F"),hdr:/^#[0-9a-f]{6}$/i.test(d.hdr)?d.hdr:(/^#[0-9a-f]{6}$/i.test(st.hdr||"")?st.hdr:"#ffffff"),sample:!!d.sample,fontT:String(d.fontT||st.fontT||"Pretendard"),fontB:String(d.fontB||st.fontB||"Pretendard"),hwa:+(d.hwa||st.hwa)||800,hwb:+(d.hwb||st.hwb)||300,
     check:Array.isArray(d.check)?d.check.map(String):[],caption:String(d.caption||""),cards:cards.length?cards:[newCard("cover")]};
 }
 function toData(){const r=toDataRaw();r.pid=S.pid;r.cards.forEach((o,i)=>{const c=S.cards[i];if(c.img)o.m=mid(c.img);if(c.slots)o.slots=c.slots.map(q=>({m:q.img?mid(q.img):null,px:q.px,py:q.py,zoom:q.zoom,fillc:q.fillc||undefined}));if(c.si)o.si=c.si;
-  o.idecos=c.decos.map((d,j)=>d.t==="img"&&d.img?{j,m:mid(d.img),rot:d.rot||0,shape:d.shape,iz:d.iz,ix:d.ix,iy:d.iy,bw:d.bw,bc:d.bc,x:d.x,y:d.y,s:d.s,under:d.under||undefined}:null).filter(Boolean);if(c.fs)o.fs=c.fs});return r}
+  o.idecos=c.decos.map((d,j)=>d.t==="img"&&d.img?{j,m:mid(d.img),rot:d.rot||0,shape:d.shape,iz:d.iz,ix:d.ix,iy:d.iy,bw:d.bw,bc:d.bc,x:d.x,y:d.y,s:d.s,under:d.under||undefined,sh:d.sh?1:undefined,shp:d.shp||undefined,flip:d.flip?1:undefined}:null).filter(Boolean);if(c.fs)o.fs=c.fs});return r}
 function toDataRaw(){return {brandLock:!!S.brandLock,brandCat:S.brandCat,id:S.id,corner:S.corner,hl:S.hl,hdr:S.hdr,hdrPos:S.hdrPos,subBox:S.subBox,ac:S.ac,fontT:S.fontT,fontB:S.fontB,hwa:S.hwa,hwb:S.hwb,showHeader:S.showHeader,sample:S.sample,check:S.check,caption:S.caption,cards:S.cards.map(c=>({type:c.type,f:c.f,mg:c.mg||undefined,gox:c.mg&&c.gox?c.gox:undefined,gsc:c.mg&&c.gsc!=null&&c.gsc!==100?c.gsc:undefined,gsx:c.mg&&c.gsx!=null&&c.gsx!==100?c.gsx:undefined,gsy:c.mg&&c.gsy!=null&&c.gsy!==100?c.gsy:undefined,goy:c.mg&&c.goy?c.goy:undefined,lay:c.mg==="free"?(c.lay||null):undefined,boxes:c.mg==="col"?c.boxes:undefined,fit:c.mg?c.fit:undefined,gg:c.mg&&c.gg!=null?c.gg:undefined,gx:c.mg&&c.gx!=null?c.gx:undefined,gy:c.mg&&c.gy!=null?c.gy:undefined,gm:c.mg&&c.gm!=null?c.gm:undefined,gh2:c.mg?c.gh2:undefined,gmT:c.mg?c.gmT:undefined,gmB:c.mg?c.gmB:undefined,gmL:c.mg?c.gmL:undefined,gmR:c.mg?c.gmR:undefined,gz:c.mg&&c.gz?c.gz:undefined,splitInit:c.splitInit||undefined,rule:c.rule||undefined,bg:c.bg||undefined,psh:c.psh&&typeof c.psh==="object"?c.psh:undefined,pf:c.pf&&!c.mg?c.pf:undefined,tc:c.tc||undefined,fx:c.fx&&Object.keys(c.fx).length?c.fx:undefined,pfit:c.pfit||undefined,famT:c.famT||undefined,pfAuto:c.pfAuto?1:undefined,famB:c.famB||undefined,tsh:typeof c.tsh==="boolean"?c.tsh:undefined,note:c.note||undefined,chk:c.chk||undefined,hf:c.hf||undefined,hfH:c.hfH||undefined,ms:c.ms||undefined,ty:c.ty||undefined,off:c.off&&Object.keys(c.off).length?c.off:undefined,px:c.px,py:c.py,ox:c.ox||0,oy:c.oy||0,zoom:c.zoom,dim:c.dim,scale:c.scale,ls:c.ls,lh:c.lh,gh:c.gh,gs:c.gs,gc:c.gc,fill:c.fill,decos:c.decos.filter(o=>o.t!=="img").map(o=>({t:o.t,mst:o.mst||undefined,chk:o.chk||undefined,hf:o.hf||undefined,hfH:o.hfH||undefined,text:o.text,x:o.x,y:o.y,s:o.s,fw:o.fw,rot:o.rot||0,st:o.st||undefined,under:o.under||undefined,al:o.al||undefined,ls:o.ls||undefined,lh:o.lh||undefined,ff:o.ff||undefined})),fw:c.fw}))}}
 function persist(){try{localStorage.setItem("rr-kit",JSON.stringify(toData()))}catch(e){}}
 function newPid(){return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
@@ -1033,10 +1033,13 @@ function shapePath(ctx,shape,S){const r=S/2;ctx.beginPath();
   else if(shape==="arch"){ctx.moveTo(-r*0.82,r);ctx.lineTo(-r*0.82,-r*0.18);ctx.arc(0,-r*0.18,r*0.82,Math.PI,0);ctx.lineTo(r*0.82,r);ctx.closePath()}
   else if(shape==="star"){for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rad=i%2?r*0.48:r;const px=Math.cos(a)*rad,py=Math.sin(a)*rad+r*0.07;i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.closePath()}
   else if(shape==="heart"){const k=S/24;ctx.moveTo(0,8.6*k);ctx.bezierCurveTo(-1.2*k,7.6*k,-11.5*k,1.8*k,-11.5*k,-4.2*k);ctx.bezierCurveTo(-11.5*k,-9.6*k,-4.6*k,-11.6*k,0,-6.4*k);ctx.bezierCurveTo(4.6*k,-11.6*k,11.5*k,-9.6*k,11.5*k,-4.2*k);ctx.bezierCurveTo(11.5*k,1.8*k,1.2*k,7.6*k,0,8.6*k);ctx.closePath()}}
+/* 꾸미기 사진·누끼 그림자: 진하기 o(%) · 흐림 b · 거리 d · 방향 a(°, 90=아래) — 누끼는 투명 윤곽을 따라 생김 */
+const DSH0={o:38,b:36,d:16,a:90};
+function decoSh(ctx,d){const p=Object.assign({},DSH0,d.shp||{}),r=p.a*Math.PI/180;ctx.shadowColor="rgba(0,0,0,"+(p.o/100)+")";ctx.shadowBlur=p.b;ctx.shadowOffsetX=Math.cos(r)*p.d;ctx.shadowOffsetY=Math.sin(r)*p.d}
 function drawShapeDeco(ctx,d,selected){
   const im=d.img,S=440*d.s;if(d.x==null||d.y==null){d.x=W/2;d.y=H*0.42}
   ctx.save();ctx.translate(d.x,d.y);shadow(ctx,false);
-  if(d.sh){ctx.save();ctx.shadowColor="rgba(0,0,0,.38)";ctx.shadowBlur=36;ctx.shadowOffsetY=16;shapePath(ctx,d.shape,S);ctx.fillStyle="#000";ctx.fill();ctx.restore()}
+  if(d.sh){ctx.save();decoSh(ctx,d);shapePath(ctx,d.shape,S);ctx.fillStyle="#000";ctx.fill();ctx.restore()}
   ctx.save();shapePath(ctx,d.shape,S);ctx.clip();
   const iw=im.width,ih=im.height,sc=Math.max(S/iw,S/ih)*(d.iz||100)/100,dw=iw*sc,dh=ih*sc;
   if(d.flip)ctx.scale(-1,1);ctx.drawImage(im,-S/2+(S-dw)*(d.ix??50)/100,-S/2+(S-dh)*(d.iy??50)/100,dw,dh);ctx.restore();
@@ -1045,7 +1048,7 @@ function drawShapeDeco(ctx,d,selected){
 function drawImgDeco(ctx,d,selected){
   const im=d.img;if(!im)return;if(d.shape&&d.shape!=="none")return drawShapeDeco(ctx,d,selected);const base=Math.min(1,640/Math.max(im.width,im.height)),w=im.width*base*d.s,h=im.height*base*d.s;
   if(d.x==null||d.y==null){d.x=W/2;d.y=H*0.42}
-  ctx.save();shadow(ctx,false);if(d.sh){ctx.shadowColor="rgba(0,0,0,.38)";ctx.shadowBlur=36;ctx.shadowOffsetY=16}
+  ctx.save();shadow(ctx,false);if(d.sh)decoSh(ctx,d);
   ctx.translate(d.x,d.y);if(d.flip)ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();
   d._b={x:d.x-w/2,y:d.y-h/2,w,h};if(selected)selFrame(ctx,d._b)}
 function drawDeco(ctx,d,selected){
@@ -2524,6 +2527,7 @@ const TOOLS={
   {k:"reshape",l:"모양 바꾸기",ic:"shape",type:"chipsDyn",get:()=>{const c=S.cards[cur],d=c&&c.decos[sel];if(!d||d.t!=="img")return [["사진 요소를 먼저 눌러 골라 주세요",()=>say("toast","카드 위의 사진을 눌러 고른 뒤 다시 눌러 주세요")]];
     const set=k=>{if(k){if(d.iz==null)d.iz=100;if(d.ix==null)d.ix=50;if(d.iy==null)d.iy=50;if(d.bw==null)d.bw=0;if(!d.bc)d.bc="#ffffff"}d.shape=k||null;S.sample=false;buildDecos();paint();renderCtl()};
     return [["원본",()=>set(null),()=>!d.shape]].concat([...document.querySelectorAll("#shapeAdd .shapeBtn")].filter(b=>b.dataset.shape).map(b=>[b.title,()=>set(b.dataset.shape),()=>d.shape===b.dataset.shape]))}},
+  {k:"dsh",l:"그림자",ic:"soft",type:"dsh"},
   {k:"cutd",l:"누끼 따기",ic:"cut",type:"chipsDyn",get:()=>{const c=S.cards[cur],d=c&&c.decos[sel];if(!d||d.t!=="img")return [["사진 요소를 먼저 눌러 골라 주세요",()=>say("toast","카드 위의 사진(도형 사진·누끼 이미지)을 눌러 고른 뒤 다시 눌러 주세요")]];
     const out=[[d.cut==="ai"?"AI 누끼 다시 따기":"AI 누끼 따기",async()=>{say("toast","누끼를 따는 중이에요… 처음엔 10~20초 걸려요");const ok=await cutDeco(d);if(ok){S.sample=false;say("toast",d.shape?"누끼를 땄어요 · 도형 밖으로 잘린 부분은 '도형 빼기'로 살릴 수 있어요":"누끼를 땄어요");renderCtl()}else say("toast",$("stickerStatus").textContent||"누끼 따기에 실패했어요")}]];
     if(d.src)out.push(["원래대로",()=>{d.img=d.src;d.src=null;d.cut=null;d._mask=null;buildDecos();paint();renderCtl()}]);
@@ -2735,6 +2739,15 @@ $("dctl").classList.remove("dmemo");const box=$("dctl"),all=[{k:"dedit",type:"de
       btn(r1,"맨 뒤로",()=>{const k=si(),b=c.boxes.splice(k,1)[0],q=c.slots.splice(k,1)[0];c.boxes.unshift(b);c.slots.unshift(q);c.si=0});
       const r2=row();btn(r2,"정사각형",()=>{const R=innerBox(c),b=c.boxes[si()];b.h=Math.round(b.w*R.w/R.h)});btn(r2,"사진 비율에 맞추기",()=>{const q=ph(c),b=c.boxes[si()],R=innerBox(c);if(!q.img){say("toast","먼저 사진을 넣어 주세요");return}const iw=q.img.videoWidth||q.img.width,ih=q.img.videoHeight||q.img.height;b.h=Math.round(b.w*R.w/R.h*ih/iw)});
       btn(r2,"가로 꽉",()=>{const b=c.boxes[si()];b.x=0;b.w=1000});btn(r2,"가운데로",()=>{const b=c.boxes[si()];b.x=Math.round(500-b.w/2);b.y=Math.round(500-b.h/2)})}
+    return}
+  if(t.type==="dsh"){const c=S.cards[cur],d=c&&c.decos[sel];box.classList.add("dmemo");const r1=document.createElement("div");r1.className="chips";box.append(lab,r1);
+    if(!d||d.t!=="img"){const hd=document.createElement("span");hd.className="dl";hd.textContent="카드 위의 사진(도형 사진·누끼 이미지)을 먼저 눌러 골라 주세요";r1.append(hd);return}
+    const on=!!d.sh,chip=(txt,pr,fn)=>{const b=document.createElement("button");b.className="chip";b.textContent=txt;b.setAttribute("aria-pressed",pr);b.onclick=()=>{fn();S.sample=false;paint();renderCtl()};r1.append(b)};
+    chip("끄기",!on,()=>{d.sh=false});chip("켜기",on,()=>{d.sh=true;d.shp=Object.assign({},DSH0,d.shp||{})});
+    if(on){d.shp=Object.assign({},DSH0,d.shp||{});for(const [k,l2,mn,mx,u] of [["o","진하기",0,100,"%"],["b","흐림",0,120,""],["d","거리",0,120,""],["a","방향",-180,180,"°"]]){const def=DSH0[k],row=document.createElement("div");row.className="shrow";
+      const nl=document.createElement("span");nl.className="dl";nl.textContent=l2;const r=document.createElement("input");r.type="range";r.min=mn;r.max=mx;r.value=d.shp[k];r.setAttribute("aria-label","그림자 "+l2);
+      const v=document.createElement("span");v.className="dv";const show=()=>v.textContent=(k==="a"?({"90":"아래","-90":"위","0":"오른쪽","180":"왼쪽","-180":"왼쪽"}[r.value]||r.value+u):r.value+u);show();
+      r.oninput=()=>{d.shp[k]=+r.value;show();drawSoon()};r.onchange=()=>{S.sample=false;paint()};r.ondblclick=()=>{d.shp[k]=def;r.value=def;show();paint()};row.append(nl,r,v);box.append(row)}}
     return}
   if(t.type==="psh"){const c=S.cards[cur];box.classList.add("dmemo");const r1=document.createElement("div");r1.className="chips";
     const on=!!(c.psh&&c.psh.on),chip=(txt,pr,fn)=>{const b=document.createElement("button");b.className="chip";b.textContent=txt;b.setAttribute("aria-pressed",pr);b.onclick=()=>{fn();S.sample=false;paint();renderCtl()};r1.append(b)};

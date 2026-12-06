@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="1796557669">
+<meta name="rr-build" content="1796564099">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151517">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -705,7 +705,7 @@ const TYPES={
   story:{label:"스토리",dim:0,fields:[["title","제목 (영문 대문자)",0],["text","본문",1]],def:{title:"STORY"}},
   chat:{label:"AI 채팅",dim:0,fields:[["app","앱 이름 (맨 위)",0],["you","내 이름",0],["q","질문 (말풍선)",0],["ai","AI 이름",0],["a","답 (노란 형광)",0],["foot","맨 아래 작은 글",0]],def:{app:"ChatAi",you:"You",ai:"ChatAi",q:"요즘 제일 핫한 가방이 뭐야?",a:"답을 여기에 적어요",foot:"©2026 RecordRoom.mag"}},
   sig:{label:"시그니처",dim:0,fields:[["title","제목 (영문 대문자)",0],["label","이름 칸 라벨",0],["name","이름",0],["text","본문",1]],def:{title:"SIGNATURE",label:"NAME",name:"제품 이름"}},
-  lookbook:{label:"룩북",dim:0,fields:[["title","제품 이름 (굵게)",0],["spec","정보 (줄마다 한 줄)",1],["text","설명 (줄바꿈 = 새 문단)",1]],def:{title:"ITEM NAME",spec:"COLLECTION\nCOLOR SILVER\nSIZE 18MM",text:"제품 설명 첫 문단을 여기에 적어 주세요.\n두 번째 문단은 줄을 바꿔 적어요."}},
+  lookbook:{label:"룩북",dim:0,fields:[["title","제품 이름 (굵게)",0],["spec","정보 (줄마다 한 줄)",1],["text","설명 (빈 줄 = 문단 나누기)",1]],def:{title:"ITEM NAME",spec:"COLLECTION\nCOLOR SILVER\nSIZE 18MM",text:"제품 설명 첫 문단을 여기에 적어 주세요.\n\n두 번째 문단은 빈 줄 다음에 적어요."}},
   catalog:{label:"카탈로그",dim:0,fields:[["title","제품 이름 (명조)",0],["list","특징 (줄마다 점 하나)",1],["label","아래 라벨",0],["value","라벨 옆 값",0]],def:{title:"Product Name",list:"925 Sterling Silver\nEngraved at top\nMatt finish",label:"Available Sizes:",value:"S M L"}},
   rtext:{label:"영수증 글",dim:0,fields:[["date","날짜 (왼쪽 위)",0],["label","라벨 (날짜 아래)",0],["code","코드 (오른쪽 위)",0],["text","본문",1]],def:{label:"Editorial Pick"}},
   receipt:{label:"영수증",dim:0,fields:[["date","날짜 (왼쪽 위)",0],["label","라벨 (날짜 아래)",0],["code","코드 (오른쪽 위)",0],["name","제품 이름",0],["price","가격",0],["text","본문",1]],def:{label:"Editorial Pick",name:"제품 이름",price:"가격"}},
@@ -1312,12 +1312,14 @@ function drawChat(ctx,c){const ink="#2B2B2B",o=(size,field,x)=>Object.assign({si
   {const sz=18*fz("foot");font(ctx,fw("foot",400),sz,"b");drawRich(ctx,rich(ctx,c.f.foot,900),51,1289,sz*1.3,o(sz,"foot",{color:"#FFFFFF"}))}}
 /* 문단 첫 줄 앞에 간격 더하기 (g = 줄 간격의 배수) */
 function paraGap(ls,g){ls.forEach((l,i)=>{if(i&&ls[i-1].pe)l.lf=(l.lf||1)*g});return ls}
+/* 빈 줄은 한 줄 대신 좁은 문단 간격(g = 줄 간격의 배수)만 차지 */
+function blankGap(ls,g){ls.forEach((l,i)=>{if(i&&!l.words.length)l.lf=g});return ls}
 /* 룩북: 사진 한 장 전체 · 왼쪽 아래 굵은 이름 + 짧은 선 + 넓은 자간 정보 · 오른쪽 설명 문단 */
 function drawLookbook(ctx,c){const ink="#141414",o=(size,field,x)=>Object.assign({size,align:"left",field,color:ink,shadow:false},x||{}),k=c.scale/100;
-  {const sz=31*fz("title");font(ctx,fw("title",700),sz,"t");drawRich(ctx,rich(ctx,c.f.title,250),117,1073,sz*1.25*LH("title"),o(sz,"title"))}
-  {const x=(c.fx&&c.fx.title&&c.fx.title.tc)||c.tc||ink,of=OFF("title");ctx.save();shadow(ctx,false);ctx.fillStyle=x;ctx.fillRect(116+of.x,1091+of.y,41,1.5);ctx.restore()}
-  {const sz=18*fz("spec");font(ctx,fw("spec",400),sz,"b");drawRich(ctx,rich(ctx,c.f.spec,250),111,1122,24.5*LH("spec"),o(sz,"spec"))}
-  {const sz=18*k*fz("text");font(ctx,fw("text",400),sz,"b");drawRich(ctx,paraGap(rich(ctx,c.f.text,590),36/25),377,1060.5,25*c.lh/100*LH("text"),o(sz,"text"))}}
+  let dy=0;{const sz=31*fz("title");font(ctx,fw("title",700),sz,"t");const ls=rich(ctx,c.f.title,250),lh=sz*1.25*LH("title");drawRich(ctx,ls,117,1073,lh,o(sz,"title"));dy=Math.max(0,ls.length-1)*lh}
+  {const x=(c.fx&&c.fx.title&&c.fx.title.tc)||c.tc||ink,of=OFF("title");ctx.save();shadow(ctx,false);ctx.fillStyle=x;ctx.fillRect(116+of.x,1091+dy+of.y,41,1.5);ctx.restore()}
+  {const sz=18*fz("spec");font(ctx,fw("spec",400),sz,"b");drawRich(ctx,rich(ctx,c.f.spec,250),111,1122+dy,24.5*LH("spec"),o(sz,"spec"))}
+  {const sz=18*k*fz("text");font(ctx,fw("text",400),sz,"b");drawRich(ctx,blankGap(rich(ctx,c.f.text,590),11/25),377,1060.5,25*c.lh/100*LH("text"),o(sz,"text"))}}
 /* 카탈로그: 연회색 바탕 · 명조 제목 · 점 목록 · 라벨+값 · 사진 두 장(크게 잘린 확대컷 0 · 오른쪽 작은 컷 1) */
 function drawCatalog(ctx,c){const ink="#1A1A1A",o=(size,field,x)=>Object.assign({size,align:"left",field,color:ink,shadow:false},x||{}),k=c.scale/100;let dy=0;
   {const sz=56*fz("title");font(ctx,fw("title",300),sz,"t");const ls=rich(ctx,c.f.title,W-218),lh=sz*1.1*LH("title");drawRich(ctx,ls,109,134.5,lh,o(sz,"title"));dy=Math.max(0,ls.length-1)*lh}
@@ -1871,7 +1873,7 @@ function kitPrompt(){const d=new Date(),ymd=d.getFullYear()+"-"+String(d.getMont
 - story: title(영문 대문자 한 단어, 예: STORY), text(본문 5~7줄 · 한 줄 30자 안팎) — 아래에 사진 두 장
 - chat: q(내가 AI에게 묻는 질문 한 줄), a(AI 답 한 줄 · 노란 형광), app·you·ai·foot은 기본값 — 사진 3장(제품·내 아이콘·AI 아이콘)
 - sig: title(영문 대문자 한 단어, 예: SIGNATURE), name(제품 이름), text(본문 3~4줄)
-- lookbook: title(제품 이름, 영문 대문자), spec(정보 2~3줄, 예: COLOR SILVER), text(설명 2문단 · 줄바꿈 = 새 문단) — 사진 한 장이 카드 전체
+- lookbook: title(제품 이름, 영문 대문자), spec(정보 2~3줄, 예: COLOR SILVER), text(설명 2문단 · 문단 사이는 빈 줄) — 사진 한 장이 카드 전체
 - catalog: title(제품 이름, 영문 첫 글자 대문자), list(특징 3~5줄 · 줄마다 점), label(예: Available Sizes:), value(예: S M L) — 사진 두 장(크게 잘린 확대컷·작은 전체컷)
 - rtext: text(사진 없는 영수증 글 카드, 8~20줄 · 한 줄 30자 안팎) — date·label·code는 자동
 - receipt: name(제품 이름), price(가격, 예: 39,000원), text(제품 이야기 4~5줄, 한 줄 30자 안팎) — date·label·code는 자동
@@ -2610,7 +2612,7 @@ function renderTy(box,t){const seg=document.createElement("div");seg.className="
   const v=document.createElement("span");v.className="dv";v.textContent=R.show(q[t.key]);
   r.oninput=()=>{cardTy(S.cards[cur],tyRole)[t.key]=+r.value;v.textContent=R.show(+r.value);S.sample=false;drawSoon()};r.onchange=()=>{tyClean(S.cards[cur]);paint();if(typeof ftSync==="function")ftSync()};
   r.ondblclick=()=>{setTy(tyRole,t.key,TY0[t.key]);renderCtl()};box.append(r,v)}
-const PREVIEW_F={story:{title:"STORY",text:"제목 아래 실선, 본문,\n그리고 사진 두 장."},chat:{app:"ChatAi",you:"You",q:"이거 뭐야?",ai:"ChatAi",a:"정답은 여기",foot:"©2026 RecordRoom.mag"},sig:{title:"SIGNATURE",label:"NAME",name:"제품 이름",text:"검정 바탕 액자와 이름 줄."},lookbook:{title:"ITEM NAME",spec:"COLLECTION\nCOLOR SILVER",text:"아래 왼쪽 이름·정보,\n오른쪽 설명 두 문단."},catalog:{title:"Product Name",list:"위 명조 제목\n점 목록\n사진 두 장",label:"Sizes:",value:"S M L"},rtext:{date:"Dec 1st, 2026",label:"Editorial Pick",code:"#RRM1201",text:"점선 아래부터\n글이 바로 들어가요.\n사진 없이 이야기만\n길게 쓸 때 좋아요."},receipt:{date:"Dec 1st, 2026",label:"Editorial Pick",code:"#RRM1201",name:"제품 이름",price:"가격",text:"제품 이야기가 영수증처럼\n들어가요."},edit:{kicker:"FASHION NOTE",title:"명조 리드가\n두 줄로",text:"본문은 명조 30px, 행간 145%로 들어가요.",folio:"RECORDROOM.MAG"},frame:{text:"사진 아래 글이\n들어가요"},cover:{sub:"작은 줄",title:"제목이\n들어가요"},body:{text:"본문이 이렇게\n들어가요"},qa:{q:"질문 제목",text:"설명이 들어가요",note:"*주석"},product:{brand:"BRAND",name:"제품명",price:"00,000원"},intro:{title:"제목",text:"가운데 글이\n들어가요"},split:{title:"제목",text:"본문이 들어가요"}};
+const PREVIEW_F={story:{title:"STORY",text:"제목 아래 실선, 본문,\n그리고 사진 두 장."},chat:{app:"ChatAi",you:"You",q:"이거 뭐야?",ai:"ChatAi",a:"정답은 여기",foot:"©2026 RecordRoom.mag"},sig:{title:"SIGNATURE",label:"NAME",name:"제품 이름",text:"검정 바탕 액자와 이름 줄."},lookbook:{title:"ITEM NAME",spec:"COLLECTION\nCOLOR SILVER",text:"아래 왼쪽 이름·정보,\n\n오른쪽 설명 두 문단."},catalog:{title:"Product Name",list:"위 명조 제목\n점 목록\n사진 두 장",label:"Sizes:",value:"S M L"},rtext:{date:"Dec 1st, 2026",label:"Editorial Pick",code:"#RRM1201",text:"점선 아래부터\n글이 바로 들어가요.\n사진 없이 이야기만\n길게 쓸 때 좋아요."},receipt:{date:"Dec 1st, 2026",label:"Editorial Pick",code:"#RRM1201",name:"제품 이름",price:"가격",text:"제품 이야기가 영수증처럼\n들어가요."},edit:{kicker:"FASHION NOTE",title:"명조 리드가\n두 줄로",text:"본문은 명조 30px, 행간 145%로 들어가요.",folio:"RECORDROOM.MAG"},frame:{text:"사진 아래 글이\n들어가요"},cover:{sub:"작은 줄",title:"제목이\n들어가요"},body:{text:"본문이 이렇게\n들어가요"},qa:{q:"질문 제목",text:"설명이 들어가요",note:"*주석"},product:{brand:"BRAND",name:"제품명",price:"00,000원"},intro:{title:"제목",text:"가운데 글이\n들어가요"},split:{title:"제목",text:"본문이 들어가요"}};
 const prevCv=document.createElement("canvas");prevCv.width=W;prevCv.height=H;
 function typeThumb(type){const c=newCard(type,PREVIEW_F[type]);const src=ph(S.cards[cur]);if(src&&src.img&&!isVid(src)){if(c.slots)c.slots.forEach(q=>q.img=src.img);else c.img=src.img}
   const keepCC=CC;render(c,prevCv,false,false);CC=keepCC;const t=document.createElement("canvas");t.width=96;t.height=120;t.getContext("2d").drawImage(prevCv,0,0,96,120);return t}

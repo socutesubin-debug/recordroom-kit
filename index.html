@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="1796564253">
+<meta name="rr-build" content="1796564535">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151517">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -124,6 +124,7 @@ button,input,select,textarea{font-size:16px}
 .ftool .flist{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 2px;scrollbar-width:none}
 .ftool .flist button{background:rgba(255,255,255,.08);font-size:16px;font-weight:600;padding:0 12px;white-space:nowrap}
 .ftool .flist button[aria-pressed=true]{background:#fff;color:#1c1c1e}
+.ftool .flist .fall{background:none;border:1px solid rgba(255,255,255,.35);font-weight:500;font-size:14px}
 .hitBox{position:absolute;pointer-events:none;border:2px solid #0A7CFF;border-radius:6px;z-index:7}
 .pmap{display:flex;flex-direction:column;gap:6px}
 .pgrid{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
@@ -790,9 +791,9 @@ const HAND0="Pretendard";
 const chkFont=(c,f)=>(c&&(f==="head"?c.hfH:c.hf))||HAND0;
 let HANDSRC=null;
 let DLS=0,DFF="";
-function font(ctx,w,s,role,st){const FF=st?FB0.f:FWF;FWF=null;const hv=role==="hv",hand=role==="h"||role==="h2",fixed=role==="x"||role==="x0"||role==="x1"||hv,fx=!hand&&!fixed&&CC&&!BLX&&FF&&CC.fx&&CC.fx[FF]||null,cf=!hand&&!fixed&&CC&&!BLX&&(role==="t"?CC.famT:CC.famB),lk=!hand&&!fixed&&blOn(CC),family=hv?"Helvetica Neue":lk?"Pretendard":st&&st.ff&&FONTS.some(x=>x.n===st.ff)?st.ff:hand?chkFont(HANDSRC||CC,role==="h"?"head":"item"):fixed?"Pretendard":DFF&&FONTS.some(x=>x.n===DFF)?DFF:fx&&fx.ff&&FONTS.some(x=>x.n===fx.ff)?fx.ff:cf&&FONTS.some(x=>x.n===cf)?cf:(role==="t"?S.fontT:S.fontB);if(hand||(st&&st.ff&&!lk)||(cf&&family===cf)||(DFF&&family===DFF)||(fx&&family===fx.ff))linkFont(family);
+function font(ctx,w,s,role,st){const FF=st?FB0.f:FWF;FWF=null;const hv=role==="hv",hand=role==="h"||role==="h2",fixed=role==="x"||role==="x0"||role==="x1"||hv,fx=!hand&&CC&&!BLX&&FF&&CC.fx&&CC.fx[FF]||null,fxf=fx&&fx.ff&&FONTS.some(x=>x.n===fx.ff)?fx.ff:null,cf=!hand&&!fixed&&CC&&!BLX&&(role==="t"?CC.famT:CC.famB),lk=!hand&&!fixed&&blOn(CC),family=lk?"Pretendard":st&&st.ff&&FONTS.some(x=>x.n===st.ff)?st.ff:fxf?fxf:hv?"Helvetica Neue":hand?chkFont(HANDSRC||CC,role==="h"?"head":"item"):fixed?"Pretendard":DFF&&FONTS.some(x=>x.n===DFF)?DFF:cf&&FONTS.some(x=>x.n===cf)?cf:(role==="t"?S.fontT:S.fontB);if(hand||(st&&st.ff&&!lk)||(cf&&family===cf)||(DFF&&family===DFF)||(fx&&family===fx.ff))linkFont(family);
   if(!st)FB0={w,s,role,f:FF};const ww=st&&st.wt?st.wt:st&&st.b?Math.min(900,Math.max(w+300,700)):w;
-  const s2=st&&st.zs?s*st.zs/100:s;ctx.font=(st&&st.i?"italic ":"")+near(family,ww)+" "+s2+'px "'+family+'"'+(hv?',Helvetica,Arial':'')+FB;LS=hv?(st&&st.tr?s*st.tr/1000:0):lk?s2*-20/1000:(st&&st.tr?s*st.tr/1000:0)+(hand?0:s*((role==="x0"?0:role==="x1"?10:fixed||!CC?-20:fx&&fx.ls!=null?fx.ls:CC.ls)+(role==="t"?-15:role==="s"?-40:0)+(fixed||!CC||!CC.ty||CC.type==="outro"||(fx&&fx.ls!=null)?0:((CC.ty[role==="t"?"T":"B"]||TY0).ls)))/1000);if(DLS&&!fixed&&!hand)LS+=s2*DLS/1000;if(NATIVE_LS)ctx.letterSpacing=LS.toFixed(2)+"px"}
+  const s2=st&&st.zs?s*st.zs/100:s;ctx.font=(st&&st.i?"italic ":"")+near(family,ww)+" "+s2+'px "'+family+'"'+(hv?',Helvetica,Arial':'')+FB;LS=hv?(st&&st.tr?s*st.tr/1000:0):lk?s2*-20/1000:(st&&st.tr?s*st.tr/1000:0)+(hand?0:s*((role==="x0"?0:role==="x1"?10:fixed||!CC?-20:fx&&fx.ls!=null?fx.ls:CC.ls)+(role==="t"?-15:role==="s"?-40:0)+(fixed||!CC||!CC.ty||CC.type==="outro"||(fx&&fx.ls!=null&&!fixed)?0:((CC.ty[role==="t"?"T":"B"]||TY0).ls)))/1000);if(DLS&&!fixed&&!hand)LS+=s2*DLS/1000;if(NATIVE_LS)ctx.letterSpacing=LS.toFixed(2)+"px"}
 function M(ctx,t){const w=ctx.measureText(t).width;return NATIVE_LS?w:w+LS*[...t].length}
 function T(ctx,t,x,y){if(NATIVE_LS||!LS){ctx.fillText(t,x,y);return}for(const ch of t){ctx.fillText(ch,x,y);x+=ctx.measureText(ch).width+LS}}
 function TC(ctx,t,x,y){T(ctx,t,x-(M(ctx,t)-LS)/2,y)}
@@ -2882,7 +2883,7 @@ function ftStyleGet(){const d=FD(),c=S.cards[cur];if(d){if(d.st)return {ff:d.st.
 function ftStyleSet(st){const d=FD(),c=S.cards[cur];
   if(d){if(st.ff&&FONTS.some(y=>y.n===st.ff)){if(d.st)d.st.font=st.ff;else d.ff=st.ff;useFont(st.ff)}if(st.al)d.al=st.al;if(!d.st){if(st.ls!=null){d.ls=Math.max(-60,Math.min(150,Math.round(st.ls-(c.ls!=null?c.ls:-20))));if(!d.ls)delete d.ls}if(st.lh){d.lh=st.lh;if(d.lh===100)delete d.lh}}return}
   const f=ft.field,base=fieldStyle(c,f,true),x={};
-  for(const k of ["ff","ls","lh","al","sz","tc","tsh"]){const v=st[k];if(v==null||v===base[k])continue;if(k==="ff"&&(!base.ff||!FONTS.some(y=>y.n===v)))continue;x[k]=v}
+  for(const k of ["ff","ls","lh","al","sz","tc","tsh"]){const v=st[k];if(v==null||v===base[k])continue;if(k==="ff"&&!FONTS.some(y=>y.n===v))continue;x[k]=v}
   if(x.ff)useFont(x.ff);c.fx=c.fx||{};if(Object.keys(x).length)c.fx[f]=x;else delete c.fx[f];if(!Object.keys(c.fx).length)delete c.fx}
 /* 이 칸만 따로 가진 모양(fx)이 있으면 도구 버튼도 이 칸만 고친다 */
 function ftFx(){const c=S.cards[cur];return !FD()&&ft&&c.fx&&c.fx[ft.field]||null}
@@ -2919,10 +2920,13 @@ $("ftFont").onclick=()=>{const l=$("ftFonts");l.hidden=!l.hidden;$("ftCols").hid
       for(const f of sec.list){linkFont(f.n);const b=document.createElement("button");b.textContent=(isFav(f.n)?"★ ":"")+f.n;b.style.fontFamily='"'+f.n+'"'+FB;b.setAttribute("aria-pressed",curN===f.n);b.dataset.n=f.n;
         b.onclick=()=>{if(d.st)d.st.font=f.n;else d.ff=f.n;useFont(f.n);for(const x of l.querySelectorAll("button"))x.setAttribute("aria-pressed",x.dataset.n===f.n);S.sample=false;paint()};l.append(b)}}
     const sl=l.querySelector('[aria-pressed=true]');if(sl)sl.scrollIntoView({inline:"center",block:"nearest"});placeFT();return}
-  const c=S.cards[cur],role=(FIELD_ROLE[c.type]||{})[ft.field],chk=c.type==="checklist",fld=ft.field,own=ftFx()&&ftFx().ff?ftFx():null,curN=chk?chkFont(c,fld):own?own.ff:S[role];l.textContent="";
+  const c=S.cards[cur],role=(FIELD_ROLE[c.type]||{})[ft.field],chk=c.type==="checklist",fld=ft.field,base0=fieldStyle(c,fld,true).ff,curN=chk?chkFont(c,fld):(c.fx&&c.fx[fld]&&c.fx[fld].ff)||base0||"Pretendard";l.textContent="";
+  if(!chk&&role){const a=document.createElement("button");a.className="fall";a.textContent="이 글꼴을 모든 카드 "+(role==="fontT"?"제목":"본문")+"에";a.onclick=()=>{const ff=(c.fx&&c.fx[fld]&&c.fx[fld].ff)||base0;if(!ff)return;S[role]=ff;
+    for(const q of S.cards){const R=FIELD_ROLE[q.type]||{};for(const k in R){if(R[k]!==role)continue;const b0=fieldStyle(q,k,true).ff;q.fx=q.fx||{};const x=q.fx[k]||{};if(b0===ff)delete x.ff;else x.ff=ff;if(Object.keys(x).length)q.fx[k]=x;else delete q.fx[k]}if(q.fx&&!Object.keys(q.fx).length)delete q.fx}
+    S.sample=false;paint();buildAll&&buildAll();say("toast","모든 카드 "+(role==="fontT"?"제목":"본문")+"을 "+ff+"(으)로 바꿨어요")};l.append(a)}
   for(const sec of fontSections()){const h=document.createElement("span");h.className="fsep";h.textContent=sec.g;l.append(h);
     for(const f of sec.list){linkFont(f.n);const b=document.createElement("button");b.textContent=(isFav(f.n)?"★ ":"")+f.n;b.style.fontFamily='"'+f.n+'"'+FB;b.setAttribute("aria-pressed",curN===f.n);b.dataset.n=f.n;
-    b.onclick=()=>{if(chk){if(fld==="head")c.hfH=f.n;else c.hf=f.n}else if(own)own.ff=f.n;else S[role]=f.n;useFont(f.n);for(const x of l.querySelectorAll("button"))x.setAttribute("aria-pressed",x.dataset.n===f.n);S.sample=false;paint();if(!chk)say("toast",own?"이 칸 글꼴만 바꿨어요":(role==="fontT"?"제목":"본문")+" 글꼴을 모든 카드에 적용했어요")};l.append(b)}}
+    b.onclick=()=>{if(chk){if(fld==="head")c.hfH=f.n;else c.hf=f.n}else{c.fx=c.fx||{};const x=c.fx[fld]||{};if(base0===f.n)delete x.ff;else x.ff=f.n;if(Object.keys(x).length)c.fx[fld]=x;else delete c.fx[fld];if(!Object.keys(c.fx).length)delete c.fx}useFont(f.n);for(const x of l.querySelectorAll("button[data-n]"))x.setAttribute("aria-pressed",x.dataset.n===f.n);S.sample=false;paint();ftSync();if(!chk)say("toast","이 칸 글꼴만 바꿨어요")};l.append(b)}}
   const sel=l.querySelector('[aria-pressed=true]');if(sel)sel.scrollIntoView({inline:"center",block:"nearest"});placeFT()};
 
 /* ---------- 사진 탭: 카드별 사진 배치 ---------- */

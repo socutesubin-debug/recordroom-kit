@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="1796531681">
+<meta name="rr-build" content="1796532062">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151517">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -683,7 +683,11 @@ const FIELD_ROLE={cover:{title:"fontT",sub:"fontB"},body:{text:"fontB"},qa:{q:"f
 const TY0={ls:0,lh:100,sz:100,al:""};
 function normTy(t){const o={};for(const r of ["T","B"]){const q=(t&&t[r])||{};o[r]={ls:Math.max(-60,Math.min(150,+q.ls||0)),lh:Math.max(60,Math.min(200,+q.lh||100)),sz:Math.max(50,Math.min(200,+q.sz||100)),al:["left","center","right"].includes(q.al)?q.al:""}}return o}
 function tyR(f){if(CC&&CC.type==="outro")return null;const r=CC&&(FIELD_ROLE[CC.type]||{})[f];return r==="fontT"?"T":r==="fontB"?"B":null}
-function tyOf(f){const r=tyR(f);return r&&CC&&CC.ty&&CC.ty[r]?CC.ty[r]:TY0}
+function tyOf(f){const r=tyR(f),b=r&&CC&&CC.ty&&CC.ty[r]?CC.ty[r]:TY0,x=CC&&!BLX&&CC.fx&&CC.fx[f];if(!x)return b;return {ls:b.ls,lh:x.lh!=null?x.lh:b.lh,sz:x.sz!=null?x.sz:b.sz,al:x.al!=null?x.al:b.al}}
+/* 글 칸 하나만의 글꼴·자간·행간·정렬·크기·색 (붙여넣기로 생김) — c.fx[칸] */
+let FWF=null;
+function fieldStyle(c,f,noFx){const role=(FIELD_ROLE[c.type]||{})[f],r=c.type==="outro"?null:role==="fontT"?"T":role==="fontB"?"B":null,x=(!noFx&&c.fx&&c.fx[f])||{},q=Object.assign({},TY0,(c.ty||{})[r]||{}),cf=role==="fontT"?c.famT:role==="fontB"?c.famB:null;
+  return {ff:x.ff||(role&&c.type!=="checklist"?(blOn(c)?"Pretendard":cf&&FONTS.some(y=>y.n===cf)?cf:S[role]):null),ls:x.ls!=null?x.ls:(c.ls!=null?c.ls:-20)+(r?q.ls:0),lh:x.lh!=null?x.lh:q.lh,al:x.al!=null?x.al:q.al,sz:x.sz!=null?x.sz:q.sz,tc:x.tc||c.tc||null,tsh:typeof x.tsh==="boolean"?x.tsh:typeof c.tsh==="boolean"?c.tsh:null}}
 /* 제목·본문 설정은 고치는 카드에만 (다른 카드·기본 템플릿은 그대로) */
 function cardTy(c,r){c.ty=c.ty||{};if(!c.ty[r])c.ty[r]=Object.assign({},TY0);return c.ty[r]}
 function tyClean(c){if(!c.ty)return;for(const r of ["T","B"]){const q=c.ty[r];if(q&&q.ls===0&&q.lh===100&&q.sz===100&&!q.al)delete c.ty[r]}if(!c.ty.T&&!c.ty.B)delete c.ty}
@@ -742,7 +746,7 @@ function fromData(d){
     if(n.type==="checklist"){n.chk=!!c.chk;if(typeof c.hf==="string"&&FONTS.some(x=>x.n===c.hf))n.hf=c.hf;if(typeof c.hfH==="string"&&FONTS.some(x=>x.n===c.hfH))n.hfH=c.hfH;if(+c.ms>=50&&+c.ms<=170)n.ms=+c.ms}
     if(c.note&&n.type==="intro")n.note=true;
     if(/^#[0-9a-f]{6}$/i.test(c.bg||"")&&n.type!=="grid")n.bg=c.bg;
-    if(/^#[0-9a-f]{6}$/i.test(c.tc||""))n.tc=c.tc;for(const k of ["famT","famB"])if(typeof c[k]==="string"&&FONTS.some(x=>x.n===c[k]))n[k]=c[k];if(c.pfit==="contain")n.pfit="contain";else if(c.pfit==="cover")delete n.pfit;if(c.pf&&typeof c.pf==="object"&&[c.pf.x,c.pf.y,c.pf.w,c.pf.h].every(isFinite)&&+c.pf.w>=40&&+c.pf.h>=40)n.pf={x:Math.round(+c.pf.x),y:Math.round(+c.pf.y),w:Math.round(Math.min(W*2,+c.pf.w)),h:Math.round(Math.min(H*2,+c.pf.h))};if(t==="frame"&&n.pf&&n.pf.x===216&&n.pf.y===128&&n.pf.w===648&&n.pf.h===864)n.pf={...FRAME_PF};if(t==="edit"&&n.pf&&n.pf.x===72&&((n.pf.y===288&&n.pf.w===936&&n.pf.h===516)||(n.pf.y===432&&n.pf.w===516&&n.pf.h===774)))c=Object.assign({},c,{pfAuto:1});if(t==="edit"){if(c.pfAuto)n.pfAuto=1;else if(!c.pf)n.pfAuto=1;else delete n.pfAuto}if(c.psh&&typeof c.psh==="object"){n.psh={on:c.psh.on?1:0};if(t==="frame"&&c.psh.a===90&&((c.psh.o===35&&c.psh.b===40&&c.psh.d===24)||(c.psh.o===16&&c.psh.b===46&&c.psh.d===14)))c=Object.assign({},c,{psh:{...FRAME_SH}});for(const [k,lo,hi] of [["o",0,100],["b",0,120],["d",0,120],["a",-180,180]])if(isFinite(c.psh[k]))n.psh[k]=Math.max(lo,Math.min(hi,+c.psh[k]))}if(typeof c.tsh==="boolean")n.tsh=c.tsh;
+    if(/^#[0-9a-f]{6}$/i.test(c.tc||""))n.tc=c.tc;if(c.fx&&typeof c.fx==="object"){const o={};for(const k in c.fx){const q=c.fx[k];if(!q||typeof q!=="object")continue;const z={};if(typeof q.ff==="string"&&FONTS.some(y=>y.n===q.ff))z.ff=q.ff;if(isFinite(q.ls)&&q.ls!==null)z.ls=Math.max(-100,Math.min(200,+q.ls));if(isFinite(q.lh)&&q.lh!==null)z.lh=Math.max(60,Math.min(200,+q.lh));if(isFinite(q.sz)&&q.sz!==null)z.sz=Math.max(50,Math.min(200,+q.sz));if(["","left","center","right"].includes(q.al))z.al=q.al;if(/^#[0-9a-f]{6}$/i.test(q.tc||""))z.tc=q.tc;if(typeof q.tsh==="boolean")z.tsh=q.tsh;if(Object.keys(z).length)o[k]=z}if(Object.keys(o).length)n.fx=o}for(const k of ["famT","famB"])if(typeof c[k]==="string"&&FONTS.some(x=>x.n===c[k]))n[k]=c[k];if(c.pfit==="contain")n.pfit="contain";else if(c.pfit==="cover")delete n.pfit;if(c.pf&&typeof c.pf==="object"&&[c.pf.x,c.pf.y,c.pf.w,c.pf.h].every(isFinite)&&+c.pf.w>=40&&+c.pf.h>=40)n.pf={x:Math.round(+c.pf.x),y:Math.round(+c.pf.y),w:Math.round(Math.min(W*2,+c.pf.w)),h:Math.round(Math.min(H*2,+c.pf.h))};if(t==="frame"&&n.pf&&n.pf.x===216&&n.pf.y===128&&n.pf.w===648&&n.pf.h===864)n.pf={...FRAME_PF};if(t==="edit"&&n.pf&&n.pf.x===72&&((n.pf.y===288&&n.pf.w===936&&n.pf.h===516)||(n.pf.y===432&&n.pf.w===516&&n.pf.h===774)))c=Object.assign({},c,{pfAuto:1});if(t==="edit"){if(c.pfAuto)n.pfAuto=1;else if(!c.pf)n.pfAuto=1;else delete n.pfAuto}if(c.psh&&typeof c.psh==="object"){n.psh={on:c.psh.on?1:0};if(t==="frame"&&c.psh.a===90&&((c.psh.o===35&&c.psh.b===40&&c.psh.d===24)||(c.psh.o===16&&c.psh.b===46&&c.psh.d===14)))c=Object.assign({},c,{psh:{...FRAME_SH}});for(const [k,lo,hi] of [["o",0,100],["b",0,120],["d",0,120],["a",-180,180]])if(isFinite(c.psh[k]))n.psh[k]=Math.max(lo,Math.min(hi,+c.psh[k]))}if(typeof c.tsh==="boolean")n.tsh=c.tsh;
     if(n.type==="split"&&(c.rule===1||c.rule===2))n.rule=c.rule;
     if(n.type==="split"&&c.splitInit)n.splitInit=1;
     if(typeof c.m==="string")n._m=c.m;
@@ -756,7 +760,7 @@ function fromData(d){
 }
 function toData(){const r=toDataRaw();r.pid=S.pid;r.cards.forEach((o,i)=>{const c=S.cards[i];if(c.img)o.m=mid(c.img);if(c.slots)o.slots=c.slots.map(q=>({m:q.img?mid(q.img):null,px:q.px,py:q.py,zoom:q.zoom,fillc:q.fillc||undefined}));if(c.si)o.si=c.si;
   o.idecos=c.decos.map((d,j)=>d.t==="img"&&d.img?{j,m:mid(d.img),rot:d.rot||0,shape:d.shape,iz:d.iz,ix:d.ix,iy:d.iy,bw:d.bw,bc:d.bc,x:d.x,y:d.y,s:d.s,under:d.under||undefined}:null).filter(Boolean);if(c.fs)o.fs=c.fs});return r}
-function toDataRaw(){return {brandLock:!!S.brandLock,brandCat:S.brandCat,id:S.id,corner:S.corner,hl:S.hl,hdr:S.hdr,hdrPos:S.hdrPos,subBox:S.subBox,ac:S.ac,fontT:S.fontT,fontB:S.fontB,hwa:S.hwa,hwb:S.hwb,showHeader:S.showHeader,sample:S.sample,check:S.check,caption:S.caption,cards:S.cards.map(c=>({type:c.type,f:c.f,mg:c.mg||undefined,gox:c.mg&&c.gox?c.gox:undefined,gsc:c.mg&&c.gsc!=null&&c.gsc!==100?c.gsc:undefined,gsx:c.mg&&c.gsx!=null&&c.gsx!==100?c.gsx:undefined,gsy:c.mg&&c.gsy!=null&&c.gsy!==100?c.gsy:undefined,goy:c.mg&&c.goy?c.goy:undefined,lay:c.mg==="free"?(c.lay||null):undefined,boxes:c.mg==="col"?c.boxes:undefined,fit:c.mg?c.fit:undefined,gg:c.mg&&c.gg!=null?c.gg:undefined,gx:c.mg&&c.gx!=null?c.gx:undefined,gy:c.mg&&c.gy!=null?c.gy:undefined,gm:c.mg&&c.gm!=null?c.gm:undefined,gh2:c.mg?c.gh2:undefined,gmT:c.mg?c.gmT:undefined,gmB:c.mg?c.gmB:undefined,gmL:c.mg?c.gmL:undefined,gmR:c.mg?c.gmR:undefined,gz:c.mg&&c.gz?c.gz:undefined,splitInit:c.splitInit||undefined,rule:c.rule||undefined,bg:c.bg||undefined,psh:c.psh&&typeof c.psh==="object"?c.psh:undefined,pf:c.pf&&!c.mg?c.pf:undefined,tc:c.tc||undefined,pfit:c.pfit||undefined,famT:c.famT||undefined,pfAuto:c.pfAuto?1:undefined,famB:c.famB||undefined,tsh:typeof c.tsh==="boolean"?c.tsh:undefined,note:c.note||undefined,chk:c.chk||undefined,hf:c.hf||undefined,hfH:c.hfH||undefined,ms:c.ms||undefined,ty:c.ty||undefined,off:c.off&&Object.keys(c.off).length?c.off:undefined,px:c.px,py:c.py,ox:c.ox||0,oy:c.oy||0,zoom:c.zoom,dim:c.dim,scale:c.scale,ls:c.ls,lh:c.lh,gh:c.gh,gs:c.gs,gc:c.gc,fill:c.fill,decos:c.decos.filter(o=>o.t!=="img").map(o=>({t:o.t,mst:o.mst||undefined,chk:o.chk||undefined,hf:o.hf||undefined,hfH:o.hfH||undefined,text:o.text,x:o.x,y:o.y,s:o.s,fw:o.fw,rot:o.rot||0,st:o.st||undefined,under:o.under||undefined,al:o.al||undefined,ls:o.ls||undefined,lh:o.lh||undefined,ff:o.ff||undefined})),fw:c.fw}))}}
+function toDataRaw(){return {brandLock:!!S.brandLock,brandCat:S.brandCat,id:S.id,corner:S.corner,hl:S.hl,hdr:S.hdr,hdrPos:S.hdrPos,subBox:S.subBox,ac:S.ac,fontT:S.fontT,fontB:S.fontB,hwa:S.hwa,hwb:S.hwb,showHeader:S.showHeader,sample:S.sample,check:S.check,caption:S.caption,cards:S.cards.map(c=>({type:c.type,f:c.f,mg:c.mg||undefined,gox:c.mg&&c.gox?c.gox:undefined,gsc:c.mg&&c.gsc!=null&&c.gsc!==100?c.gsc:undefined,gsx:c.mg&&c.gsx!=null&&c.gsx!==100?c.gsx:undefined,gsy:c.mg&&c.gsy!=null&&c.gsy!==100?c.gsy:undefined,goy:c.mg&&c.goy?c.goy:undefined,lay:c.mg==="free"?(c.lay||null):undefined,boxes:c.mg==="col"?c.boxes:undefined,fit:c.mg?c.fit:undefined,gg:c.mg&&c.gg!=null?c.gg:undefined,gx:c.mg&&c.gx!=null?c.gx:undefined,gy:c.mg&&c.gy!=null?c.gy:undefined,gm:c.mg&&c.gm!=null?c.gm:undefined,gh2:c.mg?c.gh2:undefined,gmT:c.mg?c.gmT:undefined,gmB:c.mg?c.gmB:undefined,gmL:c.mg?c.gmL:undefined,gmR:c.mg?c.gmR:undefined,gz:c.mg&&c.gz?c.gz:undefined,splitInit:c.splitInit||undefined,rule:c.rule||undefined,bg:c.bg||undefined,psh:c.psh&&typeof c.psh==="object"?c.psh:undefined,pf:c.pf&&!c.mg?c.pf:undefined,tc:c.tc||undefined,fx:c.fx&&Object.keys(c.fx).length?c.fx:undefined,pfit:c.pfit||undefined,famT:c.famT||undefined,pfAuto:c.pfAuto?1:undefined,famB:c.famB||undefined,tsh:typeof c.tsh==="boolean"?c.tsh:undefined,note:c.note||undefined,chk:c.chk||undefined,hf:c.hf||undefined,hfH:c.hfH||undefined,ms:c.ms||undefined,ty:c.ty||undefined,off:c.off&&Object.keys(c.off).length?c.off:undefined,px:c.px,py:c.py,ox:c.ox||0,oy:c.oy||0,zoom:c.zoom,dim:c.dim,scale:c.scale,ls:c.ls,lh:c.lh,gh:c.gh,gs:c.gs,gc:c.gc,fill:c.fill,decos:c.decos.filter(o=>o.t!=="img").map(o=>({t:o.t,mst:o.mst||undefined,chk:o.chk||undefined,hf:o.hf||undefined,hfH:o.hfH||undefined,text:o.text,x:o.x,y:o.y,s:o.s,fw:o.fw,rot:o.rot||0,st:o.st||undefined,under:o.under||undefined,al:o.al||undefined,ls:o.ls||undefined,lh:o.lh||undefined,ff:o.ff||undefined})),fw:c.fw}))}}
 function persist(){try{localStorage.setItem("rr-kit",JSON.stringify(toData()))}catch(e){}}
 function newPid(){return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function restore(){try{const t=localStorage.getItem("rr-kit");if(t)return fromData(JSON.parse(t))}catch(e){}return fromData(SAMPLE)}
@@ -776,15 +780,15 @@ const BL_CATS=["Fashion","Goods","Issue","옷장 기록"];let BLX=false;
 const blOn=c=>!!(S&&S.brandLock&&c&&c.type!=="outro"&&c.type!=="edit"&&c.type!=="receipt"&&c.type!=="rtext"&&!["story","chat","sig"].includes(c.type)&&!BLX);
 const blGrad=c=>!!(S&&S.brandLock&&c&&["cover","body","qa","product"].includes(c.type)&&!c.bg&&!isSlotted(c));
 const blHdr=c=>!!(S&&S.brandLock&&c&&c.type!=="outro"&&c.type!=="grid"&&c.type!=="edit"&&c.type!=="receipt"&&c.type!=="rtext"&&!["story","chat","sig"].includes(c.type));
-function fw(f,w){if(blOn(CC)){if(f==="sub")return 600;if(f==="title"||f==="q")return 700}return (CC&&CC.fw&&CC.fw[f])||w}
+function fw(f,w){FWF=f;if(blOn(CC)){if(f==="sub")return 600;if(f==="title"||f==="q")return 700}return (CC&&CC.fw&&CC.fw[f])||w}
 function fz(f){return ((CC&&CC.fs&&CC.fs[f])||100)/100*tyOf(f).sz/100}
 const HAND0="Pretendard";
 const chkFont=(c,f)=>(c&&(f==="head"?c.hfH:c.hf))||HAND0;
 let HANDSRC=null;
 let DLS=0,DFF="";
-function font(ctx,w,s,role,st){const hv=role==="hv",hand=role==="h"||role==="h2",fixed=role==="x"||role==="x0"||role==="x1"||hv,cf=!hand&&!fixed&&CC&&!BLX&&(role==="t"?CC.famT:CC.famB),lk=!hand&&!fixed&&blOn(CC),family=hv?"Helvetica Neue":lk?"Pretendard":st&&st.ff&&FONTS.some(x=>x.n===st.ff)?st.ff:hand?chkFont(HANDSRC||CC,role==="h"?"head":"item"):fixed?"Pretendard":DFF&&FONTS.some(x=>x.n===DFF)?DFF:cf&&FONTS.some(x=>x.n===cf)?cf:(role==="t"?S.fontT:S.fontB);if(hand||(st&&st.ff&&!lk)||(cf&&family===cf)||(DFF&&family===DFF))linkFont(family);
-  if(!st)FB0={w,s,role};const ww=st&&st.wt?st.wt:st&&st.b?Math.min(900,Math.max(w+300,700)):w;
-  const s2=st&&st.zs?s*st.zs/100:s;ctx.font=(st&&st.i?"italic ":"")+near(family,ww)+" "+s2+'px "'+family+'"'+(hv?',Helvetica,Arial':'')+FB;LS=hv?(st&&st.tr?s*st.tr/1000:0):lk?s2*-20/1000:(st&&st.tr?s*st.tr/1000:0)+(hand?0:s*((role==="x0"?0:role==="x1"?10:fixed||!CC?-20:CC.ls)+(role==="t"?-15:role==="s"?-40:0)+(fixed||!CC||!CC.ty||CC.type==="outro"?0:((CC.ty[role==="t"?"T":"B"]||TY0).ls)))/1000);if(DLS&&!fixed&&!hand)LS+=s2*DLS/1000;if(NATIVE_LS)ctx.letterSpacing=LS.toFixed(2)+"px"}
+function font(ctx,w,s,role,st){const FF=st?FB0.f:FWF;FWF=null;const hv=role==="hv",hand=role==="h"||role==="h2",fixed=role==="x"||role==="x0"||role==="x1"||hv,fx=!hand&&!fixed&&CC&&!BLX&&FF&&CC.fx&&CC.fx[FF]||null,cf=!hand&&!fixed&&CC&&!BLX&&(role==="t"?CC.famT:CC.famB),lk=!hand&&!fixed&&blOn(CC),family=hv?"Helvetica Neue":lk?"Pretendard":st&&st.ff&&FONTS.some(x=>x.n===st.ff)?st.ff:hand?chkFont(HANDSRC||CC,role==="h"?"head":"item"):fixed?"Pretendard":DFF&&FONTS.some(x=>x.n===DFF)?DFF:fx&&fx.ff&&FONTS.some(x=>x.n===fx.ff)?fx.ff:cf&&FONTS.some(x=>x.n===cf)?cf:(role==="t"?S.fontT:S.fontB);if(hand||(st&&st.ff&&!lk)||(cf&&family===cf)||(DFF&&family===DFF)||(fx&&family===fx.ff))linkFont(family);
+  if(!st)FB0={w,s,role,f:FF};const ww=st&&st.wt?st.wt:st&&st.b?Math.min(900,Math.max(w+300,700)):w;
+  const s2=st&&st.zs?s*st.zs/100:s;ctx.font=(st&&st.i?"italic ":"")+near(family,ww)+" "+s2+'px "'+family+'"'+(hv?',Helvetica,Arial':'')+FB;LS=hv?(st&&st.tr?s*st.tr/1000:0):lk?s2*-20/1000:(st&&st.tr?s*st.tr/1000:0)+(hand?0:s*((role==="x0"?0:role==="x1"?10:fixed||!CC?-20:fx&&fx.ls!=null?fx.ls:CC.ls)+(role==="t"?-15:role==="s"?-40:0)+(fixed||!CC||!CC.ty||CC.type==="outro"||(fx&&fx.ls!=null)?0:((CC.ty[role==="t"?"T":"B"]||TY0).ls)))/1000);if(DLS&&!fixed&&!hand)LS+=s2*DLS/1000;if(NATIVE_LS)ctx.letterSpacing=LS.toFixed(2)+"px"}
 function M(ctx,t){const w=ctx.measureText(t).width;return NATIVE_LS?w:w+LS*[...t].length}
 function T(ctx,t,x,y){if(NATIVE_LS||!LS){ctx.fillText(t,x,y);return}for(const ch of t){ctx.fillText(ch,x,y);x+=ctx.measureText(ch).width+LS}}
 function TC(ctx,t,x,y){T(ctx,t,x-(M(ctx,t)-LS)/2,y)}
@@ -803,7 +807,7 @@ function fmtStep(str,i,st){
 function fmtState(str,pos){const st={hl:false,b:false,i:false,u:false,s:false,c:false};for(let i=0;i<pos;){const n=fmtStep(str,i,st);i+=n||1}return st}
 const sameSt=(a,b)=>FMT_KEYS.every(k=>!!a[k]===!!b[k])&&(a.wt||0)===(b.wt||0)&&(a.zs||0)===(b.zs||0)&&(a.tr||0)===(b.tr||0)&&(a.col||"")===(b.col||"")&&(a.bgc||"")===(b.bgc||"")&&(a.ff||"")===(b.ff||"");
 const useRun=(ctx,r)=>font(ctx,FB0.w,FB0.s,FB0.role,r);
-const useBase=ctx=>font(ctx,FB0.w,FB0.s,FB0.role);
+const useBase=ctx=>{FWF=FB0.f;font(ctx,FB0.w,FB0.s,FB0.role)};
 const spanH=(ls,lh)=>{let h=0;for(let i=1;i<ls.length;i++)h+=lh*(ls[i].lf||1);return h};
 const plain=t=>{let o="",st={};for(let i=0;i<t.length;){const n=fmtStep(t,i,st);if(n){i+=n;continue}o+=t[i++]}return o};
 function rich(ctx,text,maxW,cb){
@@ -848,7 +852,7 @@ function decoLines(ctx,st,x,y,w,size,o){if(!st||!(st.u||st.s))return;shadow(ctx,
   if(st.u)ctx.fillRect(x,y+size*0.12,w,t);if(st.s)ctx.fillRect(x,y-size*0.36,w,t)}
 /* o: {size, align:"left"|"center", color, shadow, hl} */
 function drawRich(ctx,lines,x,y,lh,o){
-  o=Object.assign({align:"left",color:"#fff",shadow:true},o);if(o.field&&CC&&!BLX){if(CC.tc)o.color=CC.tc;if(typeof CC.tsh==="boolean")o.shadow=CC.tsh}useBase(ctx);const sw=M(ctx," "),size=o.size;
+  o=Object.assign({align:"left",color:"#fff",shadow:true},o);if(o.field&&CC&&!BLX){if(CC.tc)o.color=CC.tc;if(typeof CC.tsh==="boolean")o.shadow=CC.tsh;const x=CC.fx&&CC.fx[o.field];if(x){if(x.tc)o.color=x.tc;if(typeof x.tsh==="boolean")o.shadow=x.tsh}}useBase(ctx);const sw=M(ctx," "),size=o.size;
   const of=o.field&&!o.noOff?OFF(o.field):{x:0,y:0};y+=of.y;
   const al=o.field&&!o.fixAl&&CC?tyOf(o.field).al:"",col=o.align==="center"?[110,W-110]:[x,W-x];
   const lx=w=>of.x+(al==="left"?col[0]:al==="center"?(col[0]+col[1])/2-w/2:al==="right"?col[1]-w:(o.align==="center"?x-w/2:o.align==="right"?x-w:x));
@@ -2826,13 +2830,13 @@ function ftSync(){if(!ft)return;ftClipSync();
   const c=S.cards[cur],f=ft.field,dw=(DEFW[c.type]||{})[f]||400,w=(c.fw&&c.fw[f])||dw,z=(c.fs&&c.fs[f])||100;
   $("ftWv").textContent=w;$("ftSv").textContent=z+"%";const role=(FIELD_ROLE[c.type]||{})[f];$("ftFont").hidden=!role&&c.type!=="checklist";
   for(const b of document.querySelectorAll("#ftool [data-w]"))b.setAttribute("aria-pressed",wholeHas(c.f[f]||"",b.dataset.w));
-  ftPos();const r=c.type==="outro"?null:role==="fontT"?"T":role==="fontB"?"B":null;$("ftTy").hidden=!r;if(r){const q=Object.assign({},TY0,(c.ty||{})[r]);$("ftTyL").textContent="이 카드\n"+(r==="T"?"제목":"본문");$("ftLv").textContent="자간 "+Math.round(q.ls/10)+"%";$("ftHv").textContent="행간 "+q.lh+"%";
+  ftPos();const r=c.type==="outro"?null:role==="fontT"?"T":role==="fontB"?"B":null;$("ftTy").hidden=!r;if(r){const q=Object.assign({},TY0,(c.ty||{})[r]),x=ftFx();if(x){if(x.ls!=null)q.ls=x.ls-(c.ls!=null?c.ls:-20);if(x.lh!=null)q.lh=x.lh;if(x.al!=null)q.al=x.al}$("ftTyL").textContent=x&&(x.ls!=null||x.lh!=null||x.al!=null)?"이 칸만":"이 카드\n"+(r==="T"?"제목":"본문");$("ftLv").textContent="자간 "+Math.round(q.ls/10)+"%";$("ftHv").textContent="행간 "+q.lh+"%";
     for(const b of document.querySelectorAll("#ftTy [data-al]"))b.setAttribute("aria-pressed",q.al===b.dataset.al)}}
 function ftRole(){const c=S.cards[cur],r=(FIELD_ROLE[c.type]||{})[ft&&ft.field];return r==="fontT"?"T":r==="fontB"?"B":null}
 function dTy(k,d,v){const x=FD();if(!x)return false;if(k==="al"){x.al=v}else if(x.st){if(k==="ls")x.st.ls=Math.max(-60,Math.min(150,(x.st.ls||0)+d));else x.st.lh=Math.max(-6,Math.min(20,(x.st.lh||0)+(d>0?1:-1)))}
   else if(k==="ls"){x.ls=Math.max(-60,Math.min(150,(x.ls||0)+d));if(!x.ls)delete x.ls}else{x.lh=Math.max(60,Math.min(250,(x.lh||100)+d));if(x.lh===100)delete x.lh}S.sample=false;paint();ftSync();return true}
-for(const b of document.querySelectorAll("#ftTy [data-al]"))b.onclick=()=>{if(dTy("al",0,b.dataset.al))return;const r=ftRole();if(!r)return;{const cq=(S.cards[cur].ty||{})[r]||TY0;setTy(r,"al",cq.al===b.dataset.al?"":b.dataset.al)}requestAnimationFrame(placeFT)};
-for(const [id,k,d,lo,hi] of [["ftLm","ls",-5,-60,150],["ftLp","ls",5,-60,150],["ftHm","lh",-5,60,200],["ftHp","lh",5,60,200]])$(id).onclick=()=>{if(dTy(k,d))return;const r=ftRole();if(!r)return;setTy(r,k,Math.max(lo,Math.min(hi,((S.cards[cur].ty||{})[r]||TY0)[k]+d)));requestAnimationFrame(placeFT)};
+for(const b of document.querySelectorAll("#ftTy [data-al]"))b.onclick=()=>{if(dTy("al",0,b.dataset.al))return;const x=ftFx();if(x&&x.al!=null){x.al=x.al===b.dataset.al?"":b.dataset.al;S.sample=false;paint();ftSync();requestAnimationFrame(placeFT);return}const r=ftRole();if(!r)return;{const cq=(S.cards[cur].ty||{})[r]||TY0;setTy(r,"al",cq.al===b.dataset.al?"":b.dataset.al)}requestAnimationFrame(placeFT)};
+for(const [id,k,d,lo,hi] of [["ftLm","ls",-5,-60,150],["ftLp","ls",5,-60,150],["ftHm","lh",-5,60,200],["ftHp","lh",5,60,200]])$(id).onclick=()=>{if(dTy(k,d))return;const x=ftFx();if(x&&x[k]!=null){x[k]=k==="ls"?Math.max(-100,Math.min(200,x[k]+d)):Math.max(lo,Math.min(hi,x[k]+d));S.sample=false;paint();ftSync();requestAnimationFrame(placeFT);return}const r=ftRole();if(!r)return;setTy(r,k,Math.max(lo,Math.min(hi,((S.cards[cur].ty||{})[r]||TY0)[k]+d)));requestAnimationFrame(placeFT)};
 function wrapTags(k){return k==="hl"?["==","=="]:["<"+k+">","</"+k+">"]}
 function wholeHas(t,k){const [o,cl]=wrapTags(k),ls=t.split("\n").filter(x=>x.trim());return ls.length>0&&ls.every(x=>x.trim().startsWith(o)&&x.trim().endsWith(cl))}
 function toggleWhole(k){const t=ftGetT(),[o,cl]=wrapTags(k),on=wholeHas(t,k);if(FD()&&FD().st){say("toast","[글자 스타일]을 입힌 글은 부분 서식이 안 보여요 · 스타일을 빼면 쓸 수 있어요")}
@@ -2847,13 +2851,23 @@ function ftSetW(w){const d=FD();if(d){if(d.st){d.st.w=w;d.st.bold=false}else if(
 function ftGetZ(){const d=FD();return d?Math.round((d.s||1)*100):((S.cards[cur].fs||{})[ft.field]||100)}
 function ftSetZ(z){const d=FD();if(d){d.s=z/100;return}const c=S.cards[cur],f=ft.field;c.fs=c.fs||{};if(z===100)delete c.fs[f];else c.fs[f]=z}
 /* 본문 글 칸 복사·붙여넣기: 글(굵게·색 같은 부분 서식 포함) + 이 칸의 굵기·크기를 다른 카드 글 칸으로 */
+/* 복사·붙여넣기용 글 모양: 글꼴·자간(‰, 카드 기본 포함)·행간·정렬·크기 배율·글자색·그림자 */
+function ftStyleGet(){const d=FD(),c=S.cards[cur];if(d){if(d.st)return {ff:d.st.font||null,al:d.al||"center"};return {ff:d.ff||S.fontB,ls:(c.ls!=null?c.ls:-20)+(d.ls||0),lh:d.lh||100,al:d.al||"left"}}return fieldStyle(c,ft.field)}
+function ftStyleSet(st){const d=FD(),c=S.cards[cur];
+  if(d){if(st.ff&&FONTS.some(y=>y.n===st.ff)){if(d.st)d.st.font=st.ff;else d.ff=st.ff;useFont(st.ff)}if(st.al)d.al=st.al;if(!d.st){if(st.ls!=null){d.ls=Math.max(-60,Math.min(150,Math.round(st.ls-(c.ls!=null?c.ls:-20))));if(!d.ls)delete d.ls}if(st.lh){d.lh=st.lh;if(d.lh===100)delete d.lh}}return}
+  const f=ft.field,base=fieldStyle(c,f,true),x={};
+  for(const k of ["ff","ls","lh","al","sz","tc","tsh"]){const v=st[k];if(v==null||v===base[k])continue;if(k==="ff"&&(!base.ff||!FONTS.some(y=>y.n===v)))continue;x[k]=v}
+  if(x.ff)useFont(x.ff);c.fx=c.fx||{};if(Object.keys(x).length)c.fx[f]=x;else delete c.fx[f];if(!Object.keys(c.fx).length)delete c.fx}
+/* 이 칸만 따로 가진 모양(fx)이 있으면 도구 버튼도 이 칸만 고친다 */
+function ftFx(){const c=S.cards[cur];return !FD()&&ft&&c.fx&&c.fx[ft.field]||null}
+function ftFxClean(){const c=S.cards[cur];if(c.fx){for(const k in c.fx)if(!Object.keys(c.fx[k]).length)delete c.fx[k];if(!Object.keys(c.fx).length)delete c.fx}}
 let TXT_CLIP=null;
 function ftClipSync(){const b=$("ftPaste");if(!b)return;b.disabled=!TXT_CLIP;$("ftClipV").textContent=TXT_CLIP?"'"+TXT_CLIP.label+"' 복사됨":""}
 $("ftCopy").onclick=()=>{if(!ft)return;const c=S.cards[cur],f=ft.field,lab=FD()?"글 요소":((TYPES[c.type].fields.find(x=>x[0]===f)||[,f])[1]||f).replace(/\s*[(—].*$/,"");
-  TXT_CLIP={text:ftGetT(),fw:ftGetW()!==ftDW()?ftGetW():undefined,fs:FD()?undefined:(c.fs&&c.fs[f]),label:(cur+1)+"번 "+lab};ftClipSync();
+  TXT_CLIP={text:ftGetT(),fw:ftGetW()!==ftDW()?ftGetW():undefined,fs:FD()?undefined:(c.fs&&c.fs[f]),st:ftStyleGet(),label:(cur+1)+"번 "+lab};ftClipSync();
   try{navigator.clipboard&&navigator.clipboard.writeText(plain(String(TXT_CLIP.text)).replace(/==/g,"")).catch(()=>{})}catch(e){}
   say("toast","복사했어요 · 다른 카드 글을 눌러 [붙여넣기]를 누르세요")};
-$("ftPaste").onclick=()=>{if(!ft||!TXT_CLIP)return;ftSetT(TXT_CLIP.text);ftSetW(TXT_CLIP.fw||ftDW());if(!FD())ftSetZ(TXT_CLIP.fs||100);
+$("ftPaste").onclick=()=>{if(!ft||!TXT_CLIP)return;ftSetT(TXT_CLIP.text);ftSetW(TXT_CLIP.fw||ftDW());if(!FD())ftSetZ(TXT_CLIP.fs||100);if(TXT_CLIP.st)ftStyleSet(TXT_CLIP.st);S.sample=false;
   paint();ftSync();say("toast","'"+TXT_CLIP.label+"' 글을 붙여넣었어요 · ↩로 되돌릴 수 있어요")};
 $("ftEdit").onclick=()=>{if(FD()){const el=$("qedit");if(el)el.focus();return}const f=ft&&ft.field;hideFT();if(f)openField(f)};
 $("ftClose").onclick=hideFT;
@@ -2879,10 +2893,10 @@ $("ftFont").onclick=()=>{const l=$("ftFonts");l.hidden=!l.hidden;$("ftCols").hid
       for(const f of sec.list){linkFont(f.n);const b=document.createElement("button");b.textContent=(isFav(f.n)?"★ ":"")+f.n;b.style.fontFamily='"'+f.n+'"'+FB;b.setAttribute("aria-pressed",curN===f.n);b.dataset.n=f.n;
         b.onclick=()=>{if(d.st)d.st.font=f.n;else d.ff=f.n;useFont(f.n);for(const x of l.querySelectorAll("button"))x.setAttribute("aria-pressed",x.dataset.n===f.n);S.sample=false;paint()};l.append(b)}}
     const sl=l.querySelector('[aria-pressed=true]');if(sl)sl.scrollIntoView({inline:"center",block:"nearest"});placeFT();return}
-  const c=S.cards[cur],role=(FIELD_ROLE[c.type]||{})[ft.field],chk=c.type==="checklist",fld=ft.field,curN=chk?chkFont(c,fld):S[role];l.textContent="";
+  const c=S.cards[cur],role=(FIELD_ROLE[c.type]||{})[ft.field],chk=c.type==="checklist",fld=ft.field,own=ftFx()&&ftFx().ff?ftFx():null,curN=chk?chkFont(c,fld):own?own.ff:S[role];l.textContent="";
   for(const sec of fontSections()){const h=document.createElement("span");h.className="fsep";h.textContent=sec.g;l.append(h);
     for(const f of sec.list){linkFont(f.n);const b=document.createElement("button");b.textContent=(isFav(f.n)?"★ ":"")+f.n;b.style.fontFamily='"'+f.n+'"'+FB;b.setAttribute("aria-pressed",curN===f.n);b.dataset.n=f.n;
-    b.onclick=()=>{if(chk){if(fld==="head")c.hfH=f.n;else c.hf=f.n}else S[role]=f.n;useFont(f.n);for(const x of l.querySelectorAll("button"))x.setAttribute("aria-pressed",x.dataset.n===f.n);paint();if(!chk)say("toast",(role==="fontT"?"제목":"본문")+" 글꼴을 모든 카드에 적용했어요")};l.append(b)}}
+    b.onclick=()=>{if(chk){if(fld==="head")c.hfH=f.n;else c.hf=f.n}else if(own)own.ff=f.n;else S[role]=f.n;useFont(f.n);for(const x of l.querySelectorAll("button"))x.setAttribute("aria-pressed",x.dataset.n===f.n);S.sample=false;paint();if(!chk)say("toast",own?"이 칸 글꼴만 바꿨어요":(role==="fontT"?"제목":"본문")+" 글꼴을 모든 카드에 적용했어요")};l.append(b)}}
   const sel=l.querySelector('[aria-pressed=true]');if(sel)sel.scrollIntoView({inline:"center",block:"nearest"});placeFT()};
 
 /* ---------- 사진 탭: 카드별 사진 배치 ---------- */

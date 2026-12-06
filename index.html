@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="1796564099">
+<meta name="rr-build" content="1796564253">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151517">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1316,10 +1316,10 @@ function paraGap(ls,g){ls.forEach((l,i)=>{if(i&&ls[i-1].pe)l.lf=(l.lf||1)*g});re
 function blankGap(ls,g){ls.forEach((l,i)=>{if(i&&!l.words.length)l.lf=g});return ls}
 /* 룩북: 사진 한 장 전체 · 왼쪽 아래 굵은 이름 + 짧은 선 + 넓은 자간 정보 · 오른쪽 설명 문단 */
 function drawLookbook(ctx,c){const ink="#141414",o=(size,field,x)=>Object.assign({size,align:"left",field,color:ink,shadow:false},x||{}),k=c.scale/100;
-  let dy=0;{const sz=31*fz("title");font(ctx,fw("title",700),sz,"t");const ls=rich(ctx,c.f.title,250),lh=sz*1.25*LH("title");drawRich(ctx,ls,117,1073,lh,o(sz,"title"));dy=Math.max(0,ls.length-1)*lh}
+  let dy=0;{const sz=31*fz("title");font(ctx,fw("title",700),sz,"t");const ls=rich(ctx,c.f.title,320),lh=sz*1.25*LH("title");drawRich(ctx,ls,117,1073,lh,o(sz,"title"));dy=Math.max(0,ls.length-1)*lh}
   {const x=(c.fx&&c.fx.title&&c.fx.title.tc)||c.tc||ink,of=OFF("title");ctx.save();shadow(ctx,false);ctx.fillStyle=x;ctx.fillRect(116+of.x,1091+dy+of.y,41,1.5);ctx.restore()}
-  {const sz=18*fz("spec");font(ctx,fw("spec",400),sz,"b");drawRich(ctx,rich(ctx,c.f.spec,250),111,1122+dy,24.5*LH("spec"),o(sz,"spec"))}
-  {const sz=18*k*fz("text");font(ctx,fw("text",400),sz,"b");drawRich(ctx,blankGap(rich(ctx,c.f.text,590),11/25),377,1060.5,25*c.lh/100*LH("text"),o(sz,"text"))}}
+  {const sz=18*fz("spec");font(ctx,fw("spec",400),sz,"b");drawRich(ctx,rich(ctx,c.f.spec,320),111,1122+dy,24.5*LH("spec"),o(sz,"spec"))}
+  {const sz=18*k*fz("text");font(ctx,fw("text",400),sz,"b");drawRich(ctx,blankGap(rich(ctx,c.f.text,520),11/25),447,1060.5,25*c.lh/100*LH("text"),o(sz,"text"))}}
 /* 카탈로그: 연회색 바탕 · 명조 제목 · 점 목록 · 라벨+값 · 사진 두 장(크게 잘린 확대컷 0 · 오른쪽 작은 컷 1) */
 function drawCatalog(ctx,c){const ink="#1A1A1A",o=(size,field,x)=>Object.assign({size,align:"left",field,color:ink,shadow:false},x||{}),k=c.scale/100;let dy=0;
   {const sz=56*fz("title");font(ctx,fw("title",300),sz,"t");const ls=rich(ctx,c.f.title,W-218),lh=sz*1.1*LH("title");drawRich(ctx,ls,109,134.5,lh,o(sz,"title"));dy=Math.max(0,ls.length-1)*lh}

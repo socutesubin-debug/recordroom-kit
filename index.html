@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="1796171400">
+<meta name="rr-build" content="1796531182">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151517">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -162,6 +162,7 @@ h2 small{display:block;font-weight:500;margin-top:2px}
 .tsep{flex:none;width:1px;align-self:stretch;margin:6px 4px;background:rgba(255,255,255,.18)}
 .tpick img.mythumb{width:56px;height:70px;object-fit:cover;border-radius:5px;display:block}
 .lvseg{display:flex;width:100%}.lvseg button{flex:1;min-height:36px}
+.dq{gap:12px;flex-wrap:wrap}.dq .stp{width:auto}
 .shrow{display:flex;align-items:center;gap:10px;width:100%}.shrow .dl{min-width:44px}.shrow input{flex:1}.shrow .dv{min-width:48px;text-align:right}
 .fcols .fcm{width:100%;display:flex}.fcols .fcm button{flex:1;min-height:34px}
 .fcols{display:flex;flex-wrap:wrap;gap:6px;padding:6px 2px 2px;align-items:center}.fcols .fct{width:100%;font-size:12px;color:var(--muted)}.fcols button.sw{width:34px;height:34px;min-height:0;border-radius:50%;border:2px solid rgba(255,255,255,.25);padding:0}.fcols button.tx{min-height:34px;padding:0 12px;border-radius:999px;font-size:13px}
@@ -1702,7 +1703,11 @@ function snapBox(b){const T=16;let dx=0,dy=0,bx=T+1,by=T+1;snapX=snapY=null;
     if(drag.mode==="tap"){drag=null;if(tapped){if(ph(S.cards[cur]).bg){dockCat="photo";dockTool="solid";renderDock();layoutSoon()}else $("photo").click()}return}
     if(tapped&&drag.mode==="photo"){drag=null;if(WIDE.matches)openSheet("photo","half");else{dockCat="photo";if(!dockTool)dockTool="zoom";renderDock();layoutSoon()}return}
     if(tapped&&drag.mode==="move"){const dd=S.cards[cur].decos[drag.i];if(dd&&dd.t==="memo"&&dd._box){const q=toLocal(dd,{x:drag.x0,y:drag.y0}),b=dd._box;if(q.x>=b.x&&q.x<=b.x+b.w&&q.y>=b.y&&q.y<=b.y+b.h)dd.chk=!dd.chk}}
-    if(tapped&&drag.mode==="move"){const i=drag.i;drag=null;buildDecos();paint();if(WIDE.matches)openDecoRow(i);else{dockCat="deco";if(S.cards[cur].decos[i]&&S.cards[cur].decos[i].t!=="img"&&S.cards[cur].decos[i].t!=="memo")dockTool="dedit";if(S.cards[cur].decos[i]&&S.cards[cur].decos[i].t==="memo"&&(!dockTool||!MEMO_TOOLS.some(t=>t.k===dockTool)))dockTool="medit";renderDock();layoutSoon()}return}
+    if(tapped&&drag.mode==="move"){const i=drag.i;drag=null;const dd0=S.cards[cur].decos[i];
+      /* 꾸미기 글: 본문처럼 누르면 바로 고치기 창 (한 번 더 누르면 입력 시작) */
+      if(dd0&&dd0.t!=="img"&&dd0.t!=="memo"){const again=dockCat==="deco"&&dockTool==="dedit"&&decoEditI===i;hideFT();dockCat="deco";dockTool="dedit";decoEditI=i;buildDecos();paint();renderDock();renderCtl();layoutSoon();
+        if(again||WIDE.matches)setTimeout(()=>{const el=$("dedit");if(el){el.focus({preventScroll:true});const n=el.value.length;try{el.setSelectionRange(n,n)}catch(x){}}},40);return}
+      buildDecos();paint();if(WIDE.matches)openDecoRow(i);else{dockCat="deco";if(S.cards[cur].decos[i]&&S.cards[cur].decos[i].t!=="img"&&S.cards[cur].decos[i].t!=="memo")dockTool="dedit";if(S.cards[cur].decos[i]&&S.cards[cur].decos[i].t==="memo"&&(!dockTool||!MEMO_TOOLS.some(t=>t.k===dockTool)))dockTool="medit";renderDock();layoutSoon()}return}
     if(drag.mode==="photo"||drag.mode==="pzoom"){if(drag.mode==="pzoom"&&pts.size>=2)return;drag=null;const q=ph(S.cards[cur]);$("px").value=Math.round(q.px);$("py").value=Math.round(q.py);paint();return}
     if(drag.mode!=="pinch"||pts.size<2){drag=null;buildDecos();paint();if(!WIDE.matches&&dockCat==="deco")renderDock()}};
   pv.addEventListener("pointerup",end);pv.addEventListener("pointercancel",end);
@@ -2742,7 +2747,15 @@ $("dctl").classList.remove("dmemo");const box=$("dctl"),all=[{k:"dedit",type:"de
     const r3=document.createElement("div");r3.className="chips";colorChips(r3,q.c||INK,v=>set("c",v,INK));box.append(r3);return}
   if(t.type==="decoedit"){const d=S.cards[cur].decos[sel];if(!d||d.t==="img"||d.t==="memo")return;box.classList.add("dmemo");
     const ta=document.createElement("textarea");ta.id="dedit";ta.className="minput";ta.rows=2;ta.dataset.fmt="1";ta.value=d.text||"";ta.placeholder=(DECO[d.t]||{}).label||"글";
-    ta.oninput=()=>{d.text=ta.value;const o=$("deco-t-"+sel);if(o)o.value=ta.value;S.sample=false;drawSoon()};ta.onchange=ta.onblur=()=>paint();box.append(ta);return}
+    ta.oninput=()=>{d.text=ta.value;const o=$("deco-t-"+sel);if(o)o.value=ta.value;S.sample=false;drawSoon()};ta.onchange=ta.onblur=()=>paint();
+    /* 본문 고치기 창처럼: 글 전체 굵게·굵기·크기 바로 조절 (부분 서식은 글을 고르면 위에 뜨는 서식 줄에서) */
+    const row=document.createElement("div");row.className="chips dq";const dw0=d.t==="badge"||d.t==="text"?600:400;
+    const sp=(lab,get,fmt,dn,up)=>{const g=document.createElement("span");g.className="stp";const l=document.createElement("span");l.className="dl";l.textContent=lab;const m=document.createElement("button");m.textContent="−";const v=document.createElement("b");v.textContent=fmt(get());const pl=document.createElement("button");pl.textContent="+";
+      for(const [b,fn] of [[m,dn],[pl,up]]){b.addEventListener("mousedown",e=>e.preventDefault());b.onclick=()=>{fn();v.textContent=fmt(get());S.sample=false;paint()}}g.append(l,m,v,pl);row.append(g)};
+    sp("굵기",()=>d.fw||dw0,v=>v,()=>{d.fw=Math.max(100,(d.fw||dw0)-100)},()=>{d.fw=Math.min(900,(d.fw||dw0)+100)});
+    sp("크기",()=>Math.round((d.s||1)*100),v=>v+"%",()=>{d.s=Math.max(.2,Math.round(((d.s||1)-.05)*100)/100)},()=>{d.s=Math.min(4,Math.round(((d.s||1)+.05)*100)/100)});
+    const tip=document.createElement("span");tip.className="dl tipw";tip.textContent="글을 길게 눌러 고르면 위 서식 줄에서 그 부분만 굵게·색·배경색·크기를 바꿀 수 있어요 · 글꼴·글자색·획은 아래 도구에서";
+    box.append(ta,row,tip);return}
   if(t.type==="memoedit"){const d=S.cards[cur].decos[sel];if(!d||d.t!=="memo")return;box.classList.add("dmemo");
     const ls=String(d.text||"").split("\n"),h0=ls.length>1?ls[0]:"",i0=ls.length>1?ls.slice(1).join("\n"):ls[0];
     const mk=(ph,v,multi)=>{const e=document.createElement(multi?"textarea":"input");if(!multi)e.type="text";e.placeholder=ph;e.value=v;e.className="minput";e.setAttribute("aria-label",ph);return e};
@@ -2809,7 +2822,7 @@ $("ftEdit").onclick=()=>{const f=ft&&ft.field;hideFT();if(f)openField(f)};
 $("ftClose").onclick=hideFT;
 /* 글자색: 글 고치기 칸에서 고른 부분이 있으면 그 부분만, 없으면 이 칸 전체 */
 function ftSelRange(){const el=fmtTarget,f=ft&&ft.field;if(!el||!el.isConnected||!(el.id==="qedit"||el.id==="f-"+f))return null;const [a,b]=document.activeElement===el?[el.selectionStart,el.selectionEnd]:fmtSel;return b>a?[a,b]:null}
-let ftColMode="k";function ftColor(v){const c=S.cards[cur],f=ft&&ft.field;if(!c||!f)return;const r=ftSelRange(),K=ftColMode,nm=K==="g"?"배경색":"색";if(v&&v!=="ac")pushCol(v);
+let ftColMode="k",decoEditI=-1;function ftColor(v){const c=S.cards[cur],f=ft&&ft.field;if(!c||!f)return;const r=ftSelRange(),K=ftColMode,nm=K==="g"?"배경색":"색";if(v&&v!=="ac")pushCol(v);
   if(r){fmtSel=r;applyWrap(K,v==="ac"?(S.ac||"#DDF53F"):v);say("toast",v?"고른 글자만 "+nm+"을 바꿨어요":"고른 글자 "+nm+"을 원래대로 돌렸어요")}
   else{const t=c.f[f]||"",hex=v==="ac"?(S.ac||"#DDF53F"):v;c.f[f]=t.split("\n").map(x=>{const bare=x.replace(WRAP[K].any,"");if(!bare.trim()||!hex)return bare;return "<"+K+hex+">"+bare+"</"+K+">"}).join("\n");
     for(const id of ["f-"+f,"qedit"]){const el=$(id);if(el&&(id!=="qedit"||qField===f))el.value=c.f[f]}S.sample=false;paint();say("toast",v?"이 칸 글 전체 "+nm+"을 바꿨어요 · 일부만 바꾸려면 글을 길게 눌러 고른 뒤 색을 누르세요":"이 칸 글 "+nm+"을 원래대로 돌렸어요")}

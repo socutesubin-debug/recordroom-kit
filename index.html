@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="1796565954">
+<meta name="rr-build" content="1796622169">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151517">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1820,19 +1820,26 @@ for(const [hex,name] of [["#ffffff","흰색"],["#141414","검정"],["#0A7CFF","�
   b.style.cssText="width:28px;height:28px;padding:0;border-radius:50%;border:1px solid var(--line);background:"+hex;
   b.onclick=()=>{S.hdr=hex;$("hdrColor").value=hex;paint()};$("hdrSwatches").append(b)}
 $("caption").oninput=e=>{S.caption=e.target.value;persist();recordSoon();saveProjectSoon()};
+/* 영상 파일인지: 형식 이름이 비어 오는 경우(아이폰 일부 MOV 등)도 확장자로 알아본다 */
+function isVidFile(f){return !!f&&((f.type||"").startsWith("video/")||/\.(mov|mp4|m4v|webm|3gp|hevc|avi|mkv)$/i.test(f.name||""))}
 function loadMedia(c,file){return new Promise(res=>{
-  const url=URL.createObjectURL(file),set=m=>{if(file.type.startsWith("video/"))m._blob=file;c.orig=null;c.bg=undefined;c.img=m;c.px=50;c.py=50;c.ox=0;c.oy=0;c.zoom=100;res(m)},fail=()=>{URL.revokeObjectURL(url);res(null)};
-  if(file.type.startsWith("video/")){const v=document.createElement("video");v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";
-    v.onloadeddata=()=>{set(v);v.play().then(kick).catch(()=>{})};v.onerror=fail;v.src=url;return}
+  const vid=isVidFile(file),url=URL.createObjectURL(file),set=m=>{if(vid)m._blob=file;c.orig=null;c.bg=undefined;c.img=m;c.px=50;c.py=50;c.ox=0;c.oy=0;c.zoom=100;res(m)},fail=()=>{URL.revokeObjectURL(url);res(null)};
+  if(vid){const v=document.createElement("video");v.muted=true;v.defaultMuted=true;v.setAttribute("muted","");v.loop=true;v.playsInline=true;v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");v.preload="auto";
+    /* 아이폰 사파리는 재생을 시작하기 전엔 첫 장면을 안 불러올 때가 있어 바로 재생을 걸고, 여러 신호 중 먼저 오는 걸로 끝낸다 */
+    let done=false;const ok=()=>{if(done||!v.videoWidth)return;done=true;clearTimeout(to);set(v);v.play().then(kick).catch(()=>{})};
+    const to=setTimeout(()=>{if(done)return;if(v.videoWidth)ok();else{done=true;fail()}},15000);
+    v.onloadeddata=ok;v.oncanplay=ok;v.onloadedmetadata=()=>{if(v.readyState>=2)ok();else{try{v.currentTime=0.01}catch(e){}}};v.onseeked=ok;v.onplaying=ok;
+    v.onerror=()=>{if(done)return;done=true;clearTimeout(to);fail()};v.src=url;try{v.load()}catch(e){}v.play().catch(()=>{});return}
   const im=new Image();
   im.onload=()=>{const k=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement("canvas");cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(url);set(cv)};
   im.onerror=fail;im.src=url})}
-const BADFILE="이 파일은 열 수 없어요. JPG·PNG 사진이나 MP4·MOV 영상으로 다시 올려 주세요.";
+const BADFILE="이 파일은 열 수 없어요. JPG·PNG 사진이나 MP4·MOV 영상으로 다시 올려 주세요.",BADVID="이 영상은 이 브라우저에서 열 수 없어요. 아이폰 영상(HEVC)이면 사파리에서 열거나, 사진 앱에서 '호환성 우선'으로 바꾼 MP4로 다시 올려 주세요.";
 $("pickPhoto").onclick=()=>$("photo").click();
 $("pickMulti").onclick=()=>$("photoMulti").click();
 $("photo").onchange=async e=>{const file=e.target.files[0];e.target.value="";if(!file)return;
-  if(isSlotted(S.cards[cur])&&file.type.startsWith("video/")){say("mediaStatus","이 카드에는 사진만 넣을 수 있어요.",true);return}
-  const m=await loadMedia(ph(S.cards[cur]),file);if(!m){say("mediaStatus",BADFILE,true);return}
+  if(isSlotted(S.cards[cur])&&isVidFile(file)){say("mediaStatus","이 카드(칸 나눈 사진 카드)에는 사진만 넣을 수 있어요. 영상은 칸 없는 카드에 넣어 주세요.",true);say("toast","칸 나눈 카드에는 영상을 넣을 수 없어요");return}
+  if(isVidFile(file))say("mediaStatus","영상 불러오는 중…");
+  const m=await loadMedia(ph(S.cards[cur]),file);if(!m){const t=isVidFile(file)?BADVID:BADFILE;say("mediaStatus",t,true);say("toast",isVidFile(file)?"영상을 열 수 없어요 · 아래 안내를 봐 주세요":"이 파일은 열 수 없어요");return}
   say("mediaStatus",isVid(S.cards[cur])?"영상 "+m.duration.toFixed(1)+"초. 글자와 꾸미기 요소가 영상 위에 그대로 얹혀 저장됩니다.":"");buildAll()};
 $("photoMulti").onchange=async e=>{const files=[...e.target.files];e.target.value="";if(!files.length)return;
   /* 제품 3컷 카드면 남은 칸부터 채우고, 나머지는 다음 카드로 */

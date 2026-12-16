@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="1797406302">
+<meta name="rr-build" content="1797406983">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151517">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -124,6 +124,8 @@ button,input,select,textarea{font-size:16px}
 .ftool .flist{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 2px;scrollbar-width:none}
 .ftool .flist button{background:rgba(255,255,255,.08);font-size:16px;font-weight:600;padding:0 12px;white-space:nowrap}
 .ftool .flist button[aria-pressed=true]{background:#fff;color:#1c1c1e}
+.ctool{display:inline-flex!important;flex:0 0 auto!important;align-items:center;gap:6px;margin-left:6px;vertical-align:middle}.pillrow .chips{flex-wrap:wrap;row-gap:8px}.ctool input{width:100px!important;min-width:100px!important;flex:0 0 100px!important;height:34px;box-sizing:border-box;font:500 14px ui-monospace,Menlo,monospace;padding:0 8px;border-radius:9px;border:1px solid rgba(127,127,127,.45);background:rgba(127,127,127,.12);color:inherit;text-transform:uppercase}.ctool input.bad{border-color:#FF4D4F}.ctool .eyed{width:34px;height:34px;min-width:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid rgba(127,127,127,.45);background:rgba(127,127,127,.12);color:inherit}
+#pickBar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);z-index:9999;display:flex;gap:8px;align-items:center;background:#1c1c1e;color:#fff;padding:8px 10px 8px 16px;border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:14px;white-space:nowrap}#pickBar button{background:#fff;color:#1c1c1e;border:0;border-radius:999px;padding:6px 12px;font-weight:600}body.picking #dctl,body.picking #ftool.docked{display:none!important}#preview.picking{cursor:crosshair;outline:3px solid #0A7CFF;outline-offset:2px}
 .pillrow{display:flex;flex-direction:column;gap:8px;margin-top:8px}#dctl .pillrow .pcol{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:14px;color:#ddd;margin-right:14px;width:auto!important;flex:0 0 auto}#dctl .pillrow input[type=color]{flex:0 0 34px;width:34px!important;min-width:34px;max-width:34px;height:34px!important;border:1px solid rgba(255,255,255,.3);border-radius:50%;padding:0;background:none}.pillrow input[type=color]::-webkit-color-swatch-wrapper{padding:0}.pillrow input[type=color]::-webkit-color-swatch{border:none;border-radius:50%}
 .ftool .flist .fall{background:none;border:1px solid rgba(255,255,255,.35);font-weight:500;font-size:14px}
 .hitBox{position:absolute;pointer-events:none;border:2px solid #0A7CFF;border-radius:6px;z-index:7}
@@ -1462,7 +1464,28 @@ function cloneCard(c){const J=o=>o==null?o:JSON.parse(JSON.stringify(o)),n={};
     else n[k]=v&&typeof v==="object"&&!(v instanceof HTMLElement)?J(v):v}
   return n}
 const TC_SW=[["흰색","#ffffff"],["검정","#141414"],["크림","#F3EEE4"],["회색","#9A9A9A"],["레드","#C8102E"]];
-function pickColor(v0,fn){const el=document.createElement("input");el.type="color";el.value=/^#[0-9a-f]{6}$/i.test(v0)?v0:"#ffffff";el.style.cssText="position:fixed;left:50%;bottom:120px;opacity:0;width:1px;height:1px";document.body.append(el);
+/* 색 고르기 보조: #색상 입력칸 + 스포이드(카드에서 누른 곳 · 웹에선 화면 전체도). 모든 색 입력칸 옆에 자동으로 붙는다 */
+function normHex(v){v=String(v||"").trim().replace(/^#/,"");if(/^[0-9a-f]{3}$/i.test(v))v=v.split("").map(c=>c+c).join("");return /^[0-9a-f]{6}$/i.test(v)?"#"+v.toUpperCase():null}
+let PICK=null;
+function eyedrop(cb){endPick();PICK=cb;const bar=document.createElement("div");bar.id="pickBar";const t=document.createElement("span");t.textContent="카드에서 색을 뽑을 곳을 누르세요";bar.append(t);
+  if(window.EyeDropper){const b=document.createElement("button");b.textContent="화면 어디서나";b.onclick=()=>{const f=PICK;endPick();new EyeDropper().open().then(r=>f&&f(normHex(r.sRGBHex))).catch(()=>{})};bar.append(b)}
+  const x=document.createElement("button");x.textContent="취소";x.onclick=endPick;bar.append(x);document.body.append(bar);$("preview").classList.add("picking");document.body.classList.add("picking");try{document.activeElement&&document.activeElement.blur()}catch(e){}layoutSoon&&layoutSoon()}
+function endPick(){const was=!!$("pickBar");PICK=null;const b=$("pickBar");if(b)b.remove();const p=$("preview");if(p)p.classList.remove("picking");document.body.classList.remove("picking");if(was&&typeof layoutSoon==="function")layoutSoon()}
+function sampleCard(p){const c=document.createElement("canvas");c.width=W;c.height=H;render(S.cards[cur],c,false,false);const d=c.getContext("2d").getImageData(Math.max(0,Math.min(W-1,Math.round(p.x))),Math.max(0,Math.min(H-1,Math.round(p.y))),1,1).data;return "#"+[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,"0")).join("").toUpperCase()}
+function colorTools(v0,set,keepFocus){const w=document.createElement("span");w.className="ctool";const tx=document.createElement("input");tx.type="text";tx.inputMode="text";tx.autocapitalize="characters";tx.spellcheck=false;tx.maxLength=7;tx.placeholder="#RRGGBB";tx.value=normHex(v0)||"";tx.setAttribute("aria-label","색상 코드");
+  const go=()=>{const h=normHex(tx.value);if(h){tx.value=h;tx.classList.remove("bad");set(h)}else if(tx.value.trim())tx.classList.add("bad")};
+  tx.oninput=()=>{if(normHex(tx.value)&&tx.value.replace("#","").length===6)go();else tx.classList.remove("bad")};tx.onchange=go;tx.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go();tx.blur()}};
+  const b=document.createElement("button");b.type="button";b.className="eyed";b.title="스포이드";b.setAttribute("aria-label","스포이드로 색 뽑기");b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg>';
+  if(keepFocus)b.addEventListener("mousedown",e=>e.preventDefault());b.onclick=()=>eyedrop(h=>{if(!h)return;tx.value=h;set(h);say("toast",h+" 색을 뽑았어요")});
+  w.append(tx,b);w._tx=tx;return w}
+function enhanceColor(inp){if(inp._enh||inp.dataset.noenh)return;inp._enh=1;
+  const fire=h=>{inp.value=h.toLowerCase();inp.dispatchEvent(new Event("input",{bubbles:true}));inp.dispatchEvent(new Event("change",{bubbles:true}))};
+  const w=colorTools(inp.value,fire);inp.addEventListener("input",()=>{w._tx.value=normHex(inp.value)||"";w._tx.classList.remove("bad")});w._tx.addEventListener("focus",()=>{if(!w._tx.value)w._tx.value=normHex(inp.value)||""});
+  const host=inp.closest("label")||inp;host.after(w)}
+function enhanceAll(root){(root.querySelectorAll?root:document).querySelectorAll('input[type="color"]').forEach(enhanceColor);if(root.matches&&root.matches('input[type="color"]'))enhanceColor(root)}
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1)enhanceAll(n)}).observe(document.documentElement,{childList:true,subtree:true});
+addEventListener("DOMContentLoaded",()=>enhanceAll(document));setTimeout(()=>enhanceAll(document),0);
+function pickColor(v0,fn){const el=document.createElement("input");el.type="color";el.dataset.noenh="1";el.value=/^#[0-9a-f]{6}$/i.test(v0)?v0:"#ffffff";el.style.cssText="position:fixed;left:50%;bottom:120px;opacity:0;width:1px;height:1px";document.body.append(el);
   el.oninput=()=>fn(el.value);el.onchange=()=>{fn(el.value);el.remove()};el.onblur=()=>setTimeout(()=>el.remove(),500);el.click()}
 /* 다른 카드의 형식(유형·글 스타일·사진 효과·격자·꾸미기)을 가져오고, 글 내용과 사진은 지금 카드 것을 둔다 */
 function copyFormat(si,di,label){const J=o=>o==null?o:JSON.parse(JSON.stringify(o));if(si===di)return;const src=typeof si==="object"?si:S.cards[si];
@@ -1699,6 +1722,7 @@ function snapBox(b){const T=16;let dx=0,dy=0,bx=T+1,by=T+1;snapX=snapY=null;
   for(const g of GY)for(const e of [b.y,b.y+b.h/2,b.y+b.h]){const d=g-e;if(Math.abs(d)<by){by=Math.abs(d);dy=d;snapY=g}}
   if(bx>T){dx=0;snapX=null}if(by>T){dy=0;snapY=null}return {dx,dy}}
 (function(){const pv=$("preview"),pts=new Map();let drag=null;
+  pv.addEventListener("pointerdown",e=>{if(!PICK)return;e.preventDefault();e.stopImmediatePropagation();const r=pv.getBoundingClientRect(),p={x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H},f=PICK;endPick();try{f(sampleCard(p))}catch(x){say("toast","이 사진에서는 색을 뽑을 수 없어요")}},true);
   const pos=e=>{const r=pv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}};
   const hit=p=>{const ds=S.cards[cur].decos;for(let i=ds.length-1;i>=0;i--){const b=ds[i]._b,q=toLocal(ds[i],p);if(b&&q.x>=b.x-16&&q.x<=b.x+b.w+16&&q.y>=b.y-16&&q.y<=b.y+b.h+16)return i}return -1};
   const clampS=v=>Math.min(4,Math.max(.1,v));
@@ -2794,7 +2818,7 @@ $("dctl").classList.remove("dmemo");const box=$("dctl"),all=[{k:"dedit",type:"de
       ci.oninput=()=>{d.olc=ci.value;S.sample=false;drawSoon()};ci.onchange=()=>paint();l.append(ci,"색");
       const nl=document.createElement("span");nl.className="dl";nl.textContent="두께";const r=document.createElement("input");r.type="range";r.min=2;r.max=40;r.value=d.olw||OL0.w;r.setAttribute("aria-label","테두리 두께");const v=document.createElement("span");v.className="dv";v.textContent=r.value;
       r.oninput=()=>{d.olw=+r.value;v.textContent=r.value;drawSoon()};r.onchange=()=>{S.sample=false;paint()};r.ondblclick=()=>{d.olw=OL0.w;r.value=OL0.w;v.textContent=OL0.w;paint()};
-      const pr=document.createElement("div");pr.className="pillrow";row.append(l,nl,r,v);pr.append(row);box.append(pr)}
+      const pr=document.createElement("div");pr.className="pillrow";const rc=document.createElement("div");rc.className="chips";rc.append(l);row.append(nl,r,v);pr.append(rc,row);box.append(pr)}
     return}
   if(t.type==="dsh"){const c=S.cards[cur],d=c&&c.decos[sel];box.classList.add("dmemo");const r1=document.createElement("div");r1.className="chips";box.append(lab,r1);
     if(!d||d.t!=="img"){const hd=document.createElement("span");hd.className="dl";hd.textContent="카드 위의 사진(도형 사진·누끼 이미지)을 먼저 눌러 골라 주세요";r1.append(hd);return}
@@ -2885,7 +2909,9 @@ $("dctl").classList.remove("dmemo");const box=$("dctl"),all=[{k:"dedit",type:"de
   if(t.type==="chips")for(const [a,f,o] of t.list)mk(a,f,o);
   else if(t.type==="chipsDyn")for(const [a,f,o] of t.get())mk(a,f,o);
   else if(t.type==="select"){const sel=$(t.id);for(const o of sel.options)mk(o.textContent.replace(/\s*\(.*\)$/,""),()=>{sel.value=o.value;sel.dispatchEvent(new Event("change",{bubbles:true}))},()=>sel.value===o.value)}
-  else if(t.type==="swatch"){for(const b of $(t.cid).children){const c=document.createElement("button");c.className="chip sw";c.style.background=getComputedStyle(b).backgroundColor;c.setAttribute("aria-label",b.getAttribute("aria-label")||b.title||"색");c.setAttribute("aria-pressed",b.getAttribute("aria-pressed")==="true");c.onclick=()=>{b.click();setTimeout(renderCtl,30)};chips.append(c)}}
+  else if(t.type==="swatch"){for(const b of $(t.cid).children){const c=document.createElement("button");c.className="chip sw";c.style.background=getComputedStyle(b).backgroundColor;c.setAttribute("aria-label",b.getAttribute("aria-label")||b.title||"색");c.setAttribute("aria-pressed",b.getAttribute("aria-pressed")==="true");c.onclick=()=>{b.click();setTimeout(renderCtl,30)};chips.append(c)}
+    {const src=$(t.cid.replace(/Sw$/,""));if(src&&src.type==="color"){const pk=document.createElement("input");pk.type="color";pk.value=src.value;pk.className="chip sw";pk.style.padding="0";pk.setAttribute("aria-label","다른 색");
+      pk.oninput=()=>{src.value=pk.value;src.dispatchEvent(new Event("input",{bubbles:true}))};pk.onchange=()=>{src.value=pk.value;src.dispatchEvent(new Event("change",{bubbles:true}));setTimeout(renderCtl,30)};chips.append(pk)}}}
   else if(t.type==="font"){fontChips(chips,S[t.role],n=>{if(n)S[t.role]=n;paint();renderCtl()})}
   else if(t.type==="preset"){for(const pr of TPRE){const c=document.createElement("button");c.className="chip";c.textContent=pr.n;const st=pr.st;
       c.style.cssText="font-family:\""+st.font+"\""+FB.replace(/"/g,"'")+";color:"+st.fill+";background:"+(st.bg&&st.bg.on?st.bg.c:"#2A2A30")+";"+(st.stroke&&st.stroke.on?"-webkit-text-stroke:1px "+st.stroke.c+";paint-order:stroke fill;":"")+"font-weight:"+(st.bold?800:(st.w||500));
@@ -2944,11 +2970,11 @@ function ftSetT(v){const d=FD();if(d){d.text=v;const o=$("deco-t-"+ft.deco);if(o
 /* 알약 글 전용: 바탕색 · 글자색 · 테두리 켜기/끄기 · 테두리 색 · 두께 */
 function pillRow(d){const P=d.pl=Object.assign({},PILL0,d.pl||{}),wrap=document.createElement("div");wrap.className="pillrow";
   const upd=()=>{S.sample=false;drawSoon()},col=(lab,k)=>{const l=document.createElement("label");l.className="pcol";const c=document.createElement("input");c.type="color";c.value=P[k];c.setAttribute("aria-label",lab);c.oninput=()=>{P[k]=c.value;upd()};c.onchange=()=>paint();l.append(c,lab);return l};
-  const r1=document.createElement("div");r1.className="chips";r1.append(col("바탕",'bg'),col("글자",'tc'));
+  const r1=document.createElement("div");r1.className="chips";r1.append(col("바탕",'bg'));const r1b=document.createElement("div");r1b.className="chips";r1b.append(col("글자",'tc'));
   const r2=document.createElement("div");r2.className="chips";const nm=document.createElement("span");nm.className="dl";nm.textContent="테두리";r2.append(nm);
   for(const [txt,v] of [["끄기",false],["켜기",true]]){const b=document.createElement("button");b.className="chip";b.textContent=txt;b.setAttribute("aria-pressed",P.so===v);b.onclick=()=>{P.so=v;paint();renderCtl()};r2.append(b)}
-  wrap.append(r1,r2);
-  if(P.so){const r3=document.createElement("div");r3.className="shrow";r3.append(col("테두리 색",'sc'));const nl=document.createElement("span");nl.className="dl";nl.textContent="두께";const r=document.createElement("input");r.type="range";r.min=1;r.max=12;r.value=P.sw;r.setAttribute("aria-label","테두리 두께");const v=document.createElement("span");v.className="dv";v.textContent=P.sw;
+  wrap.append(r1,r1b,r2);
+  if(P.so){const rc=document.createElement("div");rc.className="chips";rc.append(col("테두리 색",'sc'));wrap.append(rc);const r3=document.createElement("div");r3.className="shrow";const nl=document.createElement("span");nl.className="dl";nl.textContent="두께";const r=document.createElement("input");r.type="range";r.min=1;r.max=12;r.value=P.sw;r.setAttribute("aria-label","테두리 두께");const v=document.createElement("span");v.className="dv";v.textContent=P.sw;
     r.oninput=()=>{P.sw=+r.value;v.textContent=r.value;upd()};r.onchange=()=>paint();r3.append(nl,r,v);wrap.append(r3)}
   const r4=document.createElement("div");r4.className="chips";const hint=document.createElement("span");hint.className="dl";hint.textContent="고른 알약의 한 줄을 꾹 누른 채 끌면 그 줄만 옮겨져요";r4.append(hint);
   if(d.lo&&Object.keys(d.lo).length){const b=document.createElement("button");b.className="chip";b.textContent="줄 위치 되돌리기";b.onclick=()=>{delete d.lo;S.sample=false;paint();renderCtl()};r4.append(b)}
@@ -2990,7 +3016,8 @@ function ftColsFill(){const l=$("ftCols");if(l.hidden)return;l.textContent="";co
   const sw=(h,lab)=>{const b=document.createElement("button");b.className="sw";b.style.background=h;b.setAttribute("aria-label",lab);b.title=lab;b.addEventListener("mousedown",e=>e.preventDefault());b.onclick=()=>ftColor(h);l.append(b)};
   for(const h of recentCols())sw(h,"최근 "+h);for(const [h,n] of TPAL)if(!recentCols().some(x=>x.toUpperCase()===h))sw(h,n);
   const tx=(t,fn)=>{const b=document.createElement("button");b.className="tx";b.textContent=t;b.addEventListener("mousedown",e=>e.preventDefault());b.onclick=fn;l.append(b)};
-  if(ftColMode==="k")tx("강조색",()=>ftColor("ac"));tx("직접 고르기…",()=>{const sv=fmtSel.slice(),had=ftSelRange();pickColor("#ffffff",h=>{if(had)fmtSel=sv;ftColor(h)})});tx("원래대로",()=>ftColor(0))}
+  if(ftColMode==="k")tx("강조색",()=>ftColor("ac"));tx("직접 고르기…",()=>{const sv=fmtSel.slice(),had=ftSelRange();pickColor("#ffffff",h=>{if(had)fmtSel=sv;ftColor(h)})});tx("원래대로",()=>ftColor(0));
+  {const sv=fmtSel.slice(),had=ftSelRange(),apply=h=>{if(had)fmtSel=sv;ftColor(h)};l.append(colorTools("",apply,true))}}
 $("ftCol").addEventListener("mousedown",e=>e.preventDefault());
 $("ftCol").onclick=()=>{const l=$("ftCols");l.hidden=!l.hidden;$("ftFonts").hidden=true;ftColsFill();placeFT()};
 for(const b of document.querySelectorAll("#ftool [data-w]"))b.onclick=()=>toggleWhole(b.dataset.w);

@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="1797432620">
+<meta name="rr-build" content="1797498285">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151517">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -611,6 +611,7 @@ const ALLW=[100,200,300,400,500,600,700,800,900];
 const FONTS=[
   {n:"Pretendard",g:"고딕",w:ALLW,local:1},
   {n:"Noto Sans KR",g:"고딕",w:ALLW,q:"Noto+Sans+KR:wght@100..900"},
+  {n:"Inter",g:"영문",w:ALLW,q:"Inter:wght@100..900"},
   {n:"IBM Plex Sans KR",g:"고딕",w:[300,400,500,600,700],q:"IBM+Plex+Sans+KR:wght@300;400;500;600;700"},
   {n:"Gothic A1",g:"고딕",w:[300,400,500,700,800],q:"Gothic+A1:wght@300;400;500;700;800"},
   {n:"Nanum Gothic",g:"고딕",w:[400,700,800],q:"Nanum+Gothic:wght@400;700;800"},
@@ -683,7 +684,7 @@ function fontChips(chips,curName,pick){
     for(const f of sec.list){linkFont(f.n);const c=document.createElement("button");c.className="chip";c.textContent=(isFav(f.n)?"★ ":"")+f.n;c.style.fontFamily='"'+f.n+'"'+FB;c.setAttribute("aria-pressed",curName===f.n);c.onclick=()=>{useFont(f.n);pick(f.n)};chips.append(c)}}
   setTimeout(()=>{chips.scrollLeft=0},0)}
 /* 제목·본문 따로: 모든 카드 공통 크기·자간·행간·정렬 */
-const FIELD_ROLE={cover:{title:"fontT",sub:"fontB"},body:{text:"fontB"},qa:{q:"fontT",text:"fontB",note:"fontB"},product:{brand:"fontT",name:"fontB",price:"fontB"},intro:{title:"fontT",text:"fontB"},outro:{text:"fontB",title:"fontT",lead:"fontB"},split:{title:"fontT",text:"fontB"},frame:{text:"fontB"},edit:{title:"fontT",text:"fontB"},receipt:{name:"fontT",text:"fontB"},rtext:{text:"fontB"},story:{title:"fontT",text:"fontB"},sig:{title:"fontT",text:"fontB"},lookbook:{title:"fontT",spec:"fontB",text:"fontB"},catalog:{title:"fontT",list:"fontB",label:"fontB",value:"fontB"},look01:{title:"fontT",text:"fontB",label:"fontB",sub:"fontB"},look02:{title:"fontT",text:"fontB",label:"fontB",list:"fontB"},looks:{num:"fontB",title:"fontT",label:"fontB",text:"fontB",foot:"fontB"},chat:{q:"fontB",a:"fontT"}};
+const FIELD_ROLE={cover:{title:"fontT",sub:"fontB"},body:{text:"fontB"},qa:{q:"fontT",text:"fontB",note:"fontB"},product:{brand:"fontT",name:"fontB",price:"fontB"},intro:{title:"fontT",text:"fontB"},outro:{text:"fontB",title:"fontT",lead:"fontB"},split:{title:"fontT",text:"fontB"},frame:{text:"fontB"},edit:{title:"fontT",text:"fontB"},receipt:{name:"fontT",text:"fontB"},rtext:{text:"fontB"},story:{title:"fontT",text:"fontB"},sig:{title:"fontT",text:"fontB"},lookbook:{title:"fontT",spec:"fontB",text:"fontB"},catalog:{title:"fontT",list:"fontB",label:"fontB",value:"fontB"},look01:{title:"fontT",text:"fontB",label:"fontB",sub:"fontB"},look02:{title:"fontT",text:"fontB",label:"fontB",list:"fontB"},looks:{num:"fontB",title:"fontT",label:"fontB",text:"fontB",foot:"fontB"},lk1:{title:"fontT",label:"fontB",text:"fontB",foot:"fontB"},lk2:{title:"fontT",label:"fontB",text:"fontB",foot:"fontB"},cap1:{mast:"fontB",text:"fontB",credit:"fontB"},cap2:{mast:"fontB",title:"fontT",text:"fontB"},chat:{q:"fontB",a:"fontT"}};
 const TY0={ls:0,lh:100,sz:100,al:""};
 function normTy(t){const o={};for(const r of ["T","B"]){const q=(t&&t[r])||{};o[r]={ls:Math.max(-60,Math.min(150,+q.ls||0)),lh:Math.max(60,Math.min(200,+q.lh||100)),sz:Math.max(50,Math.min(200,+q.sz||100)),al:["left","center","right"].includes(q.al)?q.al:""}}return o}
 function tyR(f){if(CC&&CC.type==="outro")return null;const r=CC&&(FIELD_ROLE[CC.type]||{})[f];return r==="fontT"?"T":r==="fontB"?"B":null}
@@ -712,7 +713,11 @@ const TYPES={
   lookbook:{label:"룩북",dim:0,fields:[["title","제품 이름 (굵게)",0],["spec","정보 (줄마다 한 줄)",1],["text","설명 (빈 줄 = 문단 나누기)",1]],def:{title:"ITEM NAME",spec:"COLLECTION\nCOLOR SILVER\nSIZE 18MM",text:"제품 설명 첫 문단을 여기에 적어 주세요.\n\n두 번째 문단은 빈 줄 다음에 적어요."}},
   catalog:{label:"카탈로그",dim:0,fields:[["title","제품 이름 (명조)",0],["list","특징 (줄마다 점 하나)",1],["label","아래 라벨",0],["value","라벨 옆 값",0]],def:{title:"Product Name",list:"925 Sterling Silver\nEngraved at top\nMatt finish",label:"Available Sizes:",value:"S M L"}},
   look01:{hide:1,label:"Look01",dim:0,fields:[["title","브랜드명 (굵게)",0],["text","설명",1],["label","소제목 (색)",0],["sub","내용",1]],def:{title:"BRAND",text:"스타일링 설명을 적어 주세요\n두 번째 줄도 적을 수 있어요",label:"Accessories:",sub:"1 pair of earrings / 1 pair of shoes / 2 bags"}},
-  looks:{label:"LOOK SERIES",dim:0,fields:[["num","LOOK 번호",0],["title","브랜드명 (가장 크게)",0],["label","소제목",0],["text","설명",1],["foot","아래 왼쪽 글",0]],def:{num:"LOOK 01",title:"BRAND",label:"Item name / Collection",text:"스타일링 포인트와 디테일을 적어 주세요.\n두세 줄 정도가 가장 잘 읽혀요.",foot:"RECORDROOM.MAG"}},
+  lk1:{label:"LOOK 01",dim:0,fields:[["title","브랜드명",0],["label","소제목",0],["text","설명",1],["foot","아래 가운데 글",0]],def:{title:"브랜드명",label:"소제목",text:"설명란",foot:"RecordRoom"}},
+  lk2:{label:"LOOK 02",dim:0,fields:[["title","브랜드명",0],["label","소제목",0],["text","설명",1],["foot","아래 가운데 글",0]],def:{title:"브랜드명",label:"소제목",text:"설명란",foot:"RecordRoom"}},
+  cap1:{label:"심플 캡션",dim:0,fields:[["mast","위 가운데 글",0],["text","캡션 (가운데 정렬)",1],["credit","왼쪽 아래 출처",0]],def:{mast:"RecordRoom",text:"평범해 보이는 조명... 그런데 어떻게 켜고 끄는 걸까요?\n해답은 바로 옆에 놓인 총에 있습니다.",credit:"출처 · 크레딧"}},
+  cap2:{label:"풀블리드 캡션",dim:0,fields:[["mast","위 가운데 글",0],["title","제목 (굵게)",0],["text","본문",1]],def:{mast:"RecordRoom",title:"리유저블 컵 받으러 찾아왔어요",text:"평소에도 한국의 미를 담은 굿즈를 좋아하는 에디터가 음료만 시켜도\n갓과 기와를 본뜬 리유저블 컵을 주는 카페에 다녀왔습니다."}},
+  looks:{hide:1,label:"LOOK SERIES",dim:0,fields:[["num","LOOK 번호",0],["title","브랜드명 (가장 크게)",0],["label","소제목",0],["text","설명",1],["foot","아래 왼쪽 글",0]],def:{num:"LOOK 01",title:"BRAND",label:"Item name / Collection",text:"스타일링 포인트와 디테일을 적어 주세요.\n두세 줄 정도가 가장 잘 읽혀요.",foot:"RECORDROOM.MAG"}},
   look02:{hide:1,label:"Look02",dim:0,fields:[["title","제목 (굵게)",0],["text","설명",1],["label","소제목",0],["list","목록 (줄마다 - 붙음)",1]],def:{title:"LOOK 2",text:"상의 이름 / 하의 이름을 적어 주세요",label:"styling :",list:"흰색 타이츠\n검정 굽 샌들\n풀어 내린 머리"}},
   rtext:{label:"영수증 글",dim:0,fields:[["date","날짜 (왼쪽 위)",0],["label","라벨 (날짜 아래)",0],["code","코드 (오른쪽 위)",0],["text","본문",1]],def:{label:"Editorial Pick"}},
   receipt:{label:"영수증",dim:0,fields:[["date","날짜 (왼쪽 위)",0],["label","라벨 (날짜 아래)",0],["code","코드 (오른쪽 위)",0],["name","제품 이름",0],["price","가격",0],["text","본문",1]],def:{label:"Editorial Pick",name:"제품 이름",price:"가격"}},
@@ -739,6 +744,9 @@ function newCard(type,f){const d=(getStyle().types||{})[type]||{};const c={type,
   if(type==="story"){c.mg="col";c.gm=0;c.fit="cover";c.boxes=[{x:66,y:501,w:413,h:449},{x:520,y:713,w:415,h:237}];c.slots=newSlots();c.famT="Bebas Neue";c.famB="Pretendard";c.ls=0}
   if(type==="chat"){c.mg="col";c.gm=0;c.fit="cover";c.bg="#8CBEF1";c.boxes=[{x:259,y:485,w:482,h:341},{x:851,y:253,w:56,h:44},{x:92,y:389,w:56,h:44}];c.slots=newSlots();c.famT=c.famB="Pretendard";c.ls=-10}
   if(type==="lookbook"){c.famT=c.famB="Pretendard";c.ls=0;c.ty={T:{...TY0,ls:49},B:{...TY0,ls:84}};c.fx={spec:{ls:108}}}
+  if(type==="lk1"||type==="lk2"){c.mg="col";c.gm=0;c.fit="cover";c.bg="#F6F5F0";c.boxes=(type==="lk1"?LK1_BOX:LK2_BOX).map(b=>({...b}));c.slots=newSlots();c.famT=c.famB="Inter";c.ls=0;c.fx={title:{ls:-33},label:{ls:-12},text:{ls:-17},foot:{ls:-36}}}
+  if(type==="cap1"){c.pf={x:0,y:323,w:1080,h:722};c.fill="black";c.famT=c.famB="Noto Sans KR";c.ls=0;c.fx={mast:{ff:"Inter",ls:-19},text:{ls:-19},credit:{ls:-22}}}
+  if(type==="cap2"){c.famT=c.famB="Noto Sans KR";c.ls=0;c.fx={mast:{ff:"Inter",ls:-19},title:{ls:-21},text:{ff:"Pretendard",ls:-20}}}
   if(type==="looks"){c.lv="A";c.mg="col";c.gm=0;c.fit="cover";c.bg="#F7F6F2";c.boxes=LOOKS_BOX.A.map(b=>({...b}));c.slots=newSlots();c.famT=c.famB="Pretendard";c.ls=0;c.ty={T:{...TY0,ls:-10},B:{...TY0,ls:0}};c.fx={num:{ls:40},foot:{ls:120}}}
   if(type==="look02"){c.mg="col";c.gm=0;c.fit="cover";c.bg="#FFFFFF";c.boxes=[{x:451,y:85,w:479,h:522},{x:289,y:627,w:309,h:316},{x:620,y:627,w:309,h:316}];c.slots=newSlots();c.famT=c.famB="Pretendard";c.ls=0;c.ty={T:{...TY0,ls:0},B:{...TY0,ls:0}}}
   if(type==="look01"){c.mg="col";c.gm=0;c.fit="cover";c.bg="#F2F1EF";c.boxes=[{x:67,y:111,w:600,h:667},{x:680,y:111,w:265,h:417},{x:680,y:539,w:265,h:417}];c.slots=newSlots();c.famT=c.famB="Pretendard";c.ls=0;c.ty={T:{...TY0,ls:25},B:{...TY0,ls:0}}}
@@ -791,12 +799,12 @@ let FB0={w:400,s:30,role:"b"};
 /* role "s": 표지 작은 줄 — 본문 글꼴, 원본처럼 자간을 4% 더 좁힘 */
 /* role "x0"/"x1": 고정 글꼴에 자간 0 / +1% (제품 3컷 글자) */
 /* 글 굵기: 카드마다 칸별로 바꿀 수 있음(c.fw). 없으면 원래 디자인 굵기 */
-const DEFW={split:{title:600,text:400},checklist:{head:400,item:400},cover:{title:700,sub:600},body:{text:500},qa:{q:700,text:500,note:400},product:{brand:800,name:400,price:500},intro:{title:700,text:500},outro:{text:400,mark:800,title:700,lead:500},grid:{brand:800,name:500,foot:400},lookbook:{title:700,spec:400,text:400},catalog:{title:300,list:400,label:400,value:400},look01:{title:700,text:400,label:500,sub:400},look02:{title:700,text:400,label:400,list:400},looks:{num:500,title:800,label:600,text:400,foot:700}};
+const DEFW={split:{title:600,text:400},checklist:{head:400,item:400},cover:{title:700,sub:600},body:{text:500},qa:{q:700,text:500,note:400},product:{brand:800,name:400,price:500},intro:{title:700,text:500},outro:{text:400,mark:800,title:700,lead:500},grid:{brand:800,name:500,foot:400},lookbook:{title:700,spec:400,text:400},catalog:{title:300,list:400,label:400,value:400},look01:{title:700,text:400,label:500,sub:400},look02:{title:700,text:400,label:400,list:400},looks:{num:500,title:800,label:600,text:400,foot:700},lk1:{title:600,label:500,text:400,foot:500},lk2:{title:600,label:500,text:400,foot:500},cap1:{mast:600,text:300,credit:400},cap2:{mast:600,title:700,text:400}};
 /* 브랜드 잠금: 렌더할 때만 덮어써서, 끄면 카드마다 원래 값이 그대로 돌아온다 */
 const BL_CATS=["Fashion","Goods","Issue","옷장 기록"];let BLX=false;
-const blOn=c=>!!(S&&S.brandLock&&c&&c.type!=="outro"&&c.type!=="edit"&&c.type!=="receipt"&&c.type!=="rtext"&&!["story","chat","sig","lookbook","catalog","look01","look02","looks"].includes(c.type)&&!BLX);
+const blOn=c=>!!(S&&S.brandLock&&c&&c.type!=="outro"&&c.type!=="edit"&&c.type!=="receipt"&&c.type!=="rtext"&&!["story","chat","sig","lookbook","catalog","look01","look02","looks","lk1","lk2","cap1","cap2"].includes(c.type)&&!BLX);
 const blGrad=c=>!!(S&&S.brandLock&&c&&["cover","body","qa","product"].includes(c.type)&&!c.bg&&!isSlotted(c));
-const blHdr=c=>!!(S&&S.brandLock&&c&&c.type!=="outro"&&c.type!=="grid"&&c.type!=="edit"&&c.type!=="receipt"&&c.type!=="rtext"&&!["story","chat","sig","lookbook","catalog","look01","look02","looks"].includes(c.type));
+const blHdr=c=>!!(S&&S.brandLock&&c&&c.type!=="outro"&&c.type!=="grid"&&c.type!=="edit"&&c.type!=="receipt"&&c.type!=="rtext"&&!["story","chat","sig","lookbook","catalog","look01","look02","looks","lk1","lk2","cap1","cap2"].includes(c.type));
 function fw(f,w){FWF=f;if(blOn(CC)){if(f==="sub")return 600;if(f==="title"||f==="q")return 700}return (CC&&CC.fw&&CC.fw[f])||w}
 function fz(f){return ((CC&&CC.fs&&CC.fs[f])||100)/100*tyOf(f).sz/100}
 const HAND0="Pretendard";
@@ -1353,6 +1361,25 @@ function drawLookbook(ctx,c){const ink="#141414",o=(size,field,x)=>Object.assign
   {const x=(c.fx&&c.fx.title&&c.fx.title.tc)||c.tc||ink,of=OFF("title");ctx.save();shadow(ctx,false);ctx.fillStyle=x;ctx.fillRect(116+of.x,1091+dy+of.y,41,1.5);ctx.restore()}
   {const sz=18*fz("spec");font(ctx,fw("spec",400),sz,"b");drawRich(ctx,rich(ctx,c.f.spec,320),111,1122+dy,24.5*LH("spec"),o(sz,"spec"))}
   {const sz=18*k*fz("text");font(ctx,fw("text",400),sz,"b");drawRich(ctx,blankGap(rich(ctx,c.f.text,520),11/25),447,1060.5,25*c.lh/100*LH("text"),o(sz,"text"))}}
+/* 피그마 mag(171:2) 4종 — 글 상자 top + 줄높이/2 + 글꼴별 (ascent-descent)/2 로 기준선 계산 */
+const FB4=(x,y,w,h)=>({x:x/1080*1000,y:y/1350*1000,w:w/1080*1000,h:h/1350*1000});
+const LK1_BOX=[FB4(68,146,565,764),FB4(667,146,367,347),FB4(667,509,367,346),FB4(667,871,367,347)],LK2_BOX=[FB4(478,152,524,680),FB4(282,852,352,406),FB4(654,852,348,406)];
+const BLM={Inter:.3633,"Noto Sans KR":.436,Pretendard:.342},fbl=(top,lh,sz,ff)=>top+lh/2+(BLM[ff]||.36)*sz;
+function drawLk(ctx,c){const ink="#171717",o=(size,field,x)=>Object.assign({size,align:"left",field,color:ink,shadow:false},x||{}),k=c.scale/100,ff=f=>fieldStyle(c,f).ff||"Inter",two=c.type==="lk2";
+  {const sz=73*fz("title");font(ctx,fw("title",600),sz,"b");drawRich(ctx,rich(ctx,c.f.title,936),72,fbl(53,75,sz,ff("title")),75*LH("title")*sz/73,o(sz,"title"))}
+  const lx=two?76:72,tx=two?77:73,cw=two?380:565;let y=two?177:942;
+  {const sz=38*fz("label");font(ctx,fw("label",500),sz,"b");const ls=rich(ctx,c.f.label,cw),lh=46*LH("label");drawRich(ctx,ls,lx,fbl(y,27,sz,ff("label")),lh,o(sz,"label"));y+=Math.max(0,ls.length-1)*lh+(two?48:46)}
+  {const sz=28*k*fz("text");font(ctx,fw("text",400),sz,"b");drawRich(ctx,rich(ctx,c.f.text,cw),tx,fbl(y,27,sz,ff("text")),38*c.lh/100*LH("text"),o(sz,"text"))}
+  {const sz=22*fz("foot");font(ctx,fw("foot",500),sz,"b");drawRich(ctx,rich(ctx,c.f.foot,900),540,fbl(1285,34,sz,ff("foot")),34,o(sz,"foot",{align:"center"}))}}
+function drawCap1(ctx,c){const o=(size,field,x)=>Object.assign({size,align:"center",field,color:"#F4F4F4",shadow:false},x||{}),k=c.scale/100,ff=f=>fieldStyle(c,f).ff||"Noto Sans KR";
+  {const sz=21*fz("mast");font(ctx,fw("mast",600),sz,"b");drawRich(ctx,rich(ctx,c.f.mast,1000),540,fbl(22,27,sz,ff("mast")),27,o(sz,"mast"))}
+  {const sz=31*k*fz("text");font(ctx,fw("text",300),sz,"b");drawRich(ctx,rich(ctx,c.f.text,928),540,fbl(1191,47,sz,ff("text")),47*c.lh/100*LH("text"),o(sz,"text"))}
+  {const sz=18*fz("credit");font(ctx,fw("credit",400),sz,"b");drawRich(ctx,rich(ctx,c.f.credit,600),16,fbl(1318,24,sz,ff("credit")),24,o(sz,"credit",{align:"left",color:"#747474"}))}}
+function drawCap2(ctx,c){const k=c.scale/100,ff=f=>fieldStyle(c,f).ff||"Noto Sans KR",o=(size,field,x)=>Object.assign({size,align:"left",field,color:"#FFFFFF",shadow:false},x||{});
+  ctx.save();shadow(ctx,false);const g=ctx.createLinearGradient(0,820,0,1350);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(.49,"rgba(0,0,0,.231)");g.addColorStop(1,"rgba(0,0,0,.8)");ctx.fillStyle=g;ctx.fillRect(0,820,W,530);ctx.restore();
+  {const sz=21*fz("mast");font(ctx,fw("mast",600),sz,"b");drawRich(ctx,rich(ctx,c.f.mast,1000),540,fbl(22,27,sz,ff("mast")),27,o(sz,"mast",{align:"center",color:"#F4F4F4"}))}
+  let dy=0;{const sz=39*fz("title");font(ctx,fw("title",700),sz,"b");const ls=rich(ctx,c.f.title,960),lh=52*LH("title");drawRich(ctx,ls,74,fbl(1074,52,sz,ff("title")),lh,o(sz,"title"));dy=Math.max(0,ls.length-1)*lh}
+  {const sz=28*k*fz("text");font(ctx,fw("text",400),sz,"b");drawRich(ctx,rich(ctx,c.f.text,950),74,fbl(1156,39,sz,ff("text"))+dy,39*c.lh/100*LH("text"),o(sz,"text"))}}
 /* LOOK SERIES: 피팅 시트 스타일 · 왼쪽 위 작은 LOOK 번호 + 오른쪽 위 가장 큰 브랜드명 · 사진 3칸(TYPE A/B) · 아래 소제목·설명 · 왼쪽 아래 RECORDROOM.MAG */
 const LOOKS_BOX={A:[{x:67,y:141,w:593,h:607},{x:674,y:141,w:259,h:298},{x:674,y:450,w:259,h:298}],B:[{x:67,y:141,w:866,h:370},{x:67,y:523,w:427,h:225},{x:507,y:523,w:426,h:225}]};
 function setLookLayout(c,lv){if(!LOOKS_BOX[lv])return;c.lv=lv;c.boxes=LOOKS_BOX[lv].map(b=>({...b}));ensureSlots(c,3)}
@@ -1402,7 +1429,7 @@ function drawSig(ctx,c){const ink="#FFFFFF",o=(size,field,x)=>Object.assign({siz
   {const sz=32*k*fz("name");font(ctx,fw("name",400),sz,"b");drawRich(ctx,rich(ctx,c.f.name,590),317,938,sz*1.3,o(sz,"name"))}
   ctx.save();shadow(ctx,false);ctx.fillStyle="#fff";ctx.fillRect(317,962,599,2);ctx.fillRect(166,1279,750,2);ctx.restore();
   {const sz=32*k*fz("text");font(ctx,fw("text",400),sz,"b");drawRich(ctx,rich(ctx,c.f.text,750),166,1059,48*c.lh/100*LH("text"),o(sz,"text"))}}
-const DRAW={looks:drawLooks,look02:drawLook02,look01:drawLook01,lookbook:drawLookbook,catalog:drawCatalog,story:drawStory,chat:drawChat,sig:drawSig,rtext:drawRText,receipt:drawReceipt,edit:drawEdit,frame:drawFrame,split:drawSplit,grid:drawGrid,cover:drawCover,body:drawBody,qa:drawQA,product:drawProduct,intro:drawIntro,outro:drawOutro};
+const DRAW={lk1:drawLk,lk2:drawLk,cap1:drawCap1,cap2:drawCap2,looks:drawLooks,look02:drawLook02,look01:drawLook01,lookbook:drawLookbook,catalog:drawCatalog,story:drawStory,chat:drawChat,sig:drawSig,rtext:drawRText,receipt:drawReceipt,edit:drawEdit,frame:drawFrame,split:drawSplit,grid:drawGrid,cover:drawCover,body:drawBody,qa:drawQA,product:drawProduct,intro:drawIntro,outro:drawOutro};
 /* ---------- 가이드 선·자석·여러 개 정렬 ---------- */
 let guides=false,multi=false,msel=new Set(),mselCard=-1,snapX=null,snapY=null;
 try{guides=localStorage.getItem("rr-guide")==="1"}catch(e){}
@@ -1973,6 +2000,10 @@ function kitPrompt(){const d=new Date(),ymd=d.getFullYear()+"-"+String(d.getMont
 - chat: q(내가 AI에게 묻는 질문 한 줄), a(AI 답 한 줄 · 노란 형광), app·you·ai·foot은 기본값 — 사진 3장(제품·내 아이콘·AI 아이콘)
 - sig: title(영문 대문자 한 단어, 예: SIGNATURE), name(제품 이름), text(본문 3~4줄)
 - lookbook: title(제품 이름, 영문 대문자), spec(정보 2~3줄, 예: COLOR SILVER), text(설명 2문단 · 문단 사이는 빈 줄) — 사진 한 장이 카드 전체
+- lk1: title(브랜드명), label(소제목), text(설명 1~2줄), foot(RecordRoom) — 사진 4칸(왼쪽 큰 1 · 오른쪽 세로 3)
+- lk2: title(브랜드명), label(소제목), text(설명 1~2줄), foot(RecordRoom) — 사진 3칸(오른쪽 위 큰 1 · 아래 가로 2)
+- cap1: mast(RecordRoom), text(가운데 정렬 캡션 2줄), credit(출처) — 검정 바탕 가운데 가로 사진 한 장
+- cap2: mast(RecordRoom), title(굵은 제목 한 줄), text(본문 2줄) — 사진 한 장이 카드 전체, 아래 어둡게
 - looks: num(예: LOOK 01), title(브랜드명, 영문 대문자 · 가장 크게), label(소제목: 아이템명 / 컬렉션), text(설명 2~3줄), foot(RECORDROOM.MAG 그대로) — 사진 세 장(큰 전신 1 · 디테일 2). 레이아웃은 lv:"A"(왼쪽 큰 1 + 오른쪽 세로 2) 또는 lv:"B"(위 큰 1 + 아래 가로 2)
 - look02: title(예: LOOK 2), text(착장 아이템 이름 1~2줄), label(소제목, 예: styling :), list(스타일링 포인트 2~4줄 · 줄마다 - 붙음) — 사진 세 장(오른쪽 위 큰 전신 · 아래 디테일 둘)
 - look01: title(브랜드명, 영문 대문자 한 단어), text(스타일링 설명 1~2줄), label(소제목, 예: Accessories:), sub(내용 1~2줄) — 사진 세 장(왼쪽 큰 전신 · 오른쪽 위·아래 디테일)
@@ -1996,7 +2027,7 @@ function kitPrompt(){const d=new Date(),ymd=d.getFullYear()+"-"+String(d.getMont
 ],"caption":"인스타 캡션 — 고른 이유 → 카드에 못 넣은 이야기 하나 → 출처, 해시태그 3~5개"}`}
 async function copyPrompt(statusId){await copyText(kitPrompt(),statusId,"프롬프트를 복사했어요 · AI 대화창에 붙여넣고 [주제]만 채우세요")}
 $("homePrompt").onclick=()=>copyPrompt("homeCodeStatus");$("promptBtn").onclick=()=>copyPrompt("codeStatus");
-const KIT_LABEL={looks:"LOOK SERIES",look02:"Look02",look01:"Look01",lookbook:"룩북",catalog:"카탈로그",story:"스토리",chat:"AI 채팅",sig:"시그니처",rtext:"영수증 글",receipt:"영수증",edit:"에디토리얼",frame:"액자 사진",cover:"표지",body:"본문",qa:"질문·정보",product:"제품",split:"사진+글",intro:"가운데 글",grid:"제품 3컷",outro:"마무리",note:"가운데 글",multi:"본문",checklist:"본문"};
+const KIT_LABEL={lk1:"LOOK 01",lk2:"LOOK 02",cap1:"심플 캡션",cap2:"풀블리드 캡션",looks:"LOOK SERIES",look02:"Look02",look01:"Look01",lookbook:"룩북",catalog:"카탈로그",story:"스토리",chat:"AI 채팅",sig:"시그니처",rtext:"영수증 글",receipt:"영수증",edit:"에디토리얼",frame:"액자 사진",cover:"표지",body:"본문",qa:"질문·정보",product:"제품",split:"사진+글",intro:"가운데 글",grid:"제품 3컷",outro:"마무리",note:"가운데 글",multi:"본문",checklist:"본문"};
 function parseKit(t){t=(t||"").trim();if(!t)throw new Error("먼저 코드를 붙여넣어 주세요.");
   t=t.replace(/^```[a-z]*\s*/i,"").replace(/```\s*$/,"");
   const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<a)throw new Error("코드가 { 로 시작해 } 로 끝나야 해요. 앞뒤가 잘리지 않았는지 확인해 주세요.");
@@ -2718,7 +2749,7 @@ function renderTy(box,t){const seg=document.createElement("div");seg.className="
   const v=document.createElement("span");v.className="dv";v.textContent=R.show(q[t.key]);
   r.oninput=()=>{cardTy(S.cards[cur],tyRole)[t.key]=+r.value;v.textContent=R.show(+r.value);S.sample=false;drawSoon()};r.onchange=()=>{tyClean(S.cards[cur]);paint();if(typeof ftSync==="function")ftSync()};
   r.ondblclick=()=>{setTy(tyRole,t.key,TY0[t.key]);renderCtl()};box.append(r,v)}
-const PREVIEW_F={story:{title:"STORY",text:"제목 아래 실선, 본문,\n그리고 사진 두 장."},chat:{app:"ChatAi",you:"You",q:"이거 뭐야?",ai:"ChatAi",a:"정답은 여기",foot:"©2026 RecordRoom.mag"},sig:{title:"SIGNATURE",label:"NAME",name:"제품 이름",text:"검정 바탕 액자와 이름 줄."},lookbook:{title:"ITEM NAME",spec:"COLLECTION\nCOLOR SILVER",text:"아래 왼쪽 이름·정보,\n\n오른쪽 설명 두 문단."},catalog:{title:"Product Name",list:"위 명조 제목\n점 목록\n사진 두 장",label:"Sizes:",value:"S M L"},look01:{title:"BRAND",text:"큰 사진 1 + 디테일 2",label:"Accessories:",sub:"아래 설명"},look02:{title:"LOOK 2",text:"왼쪽 글 · 오른쪽 사진",label:"styling :",list:"큰 사진 1\n아래 사진 2"},looks:{num:"LOOK 01",title:"BRAND",label:"Item / Collection",text:"사진 3장 · TYPE A/B",foot:"RECORDROOM.MAG"},rtext:{date:"Dec 1st, 2026",label:"Editorial Pick",code:"#RRM1201",text:"점선 아래부터\n글이 바로 들어가요.\n사진 없이 이야기만\n길게 쓸 때 좋아요."},receipt:{date:"Dec 1st, 2026",label:"Editorial Pick",code:"#RRM1201",name:"제품 이름",price:"가격",text:"제품 이야기가 영수증처럼\n들어가요."},edit:{kicker:"FASHION NOTE",title:"명조 리드가\n두 줄로",text:"본문은 명조 30px, 행간 145%로 들어가요.",folio:"RECORDROOM.MAG"},frame:{text:"사진 아래 글이\n들어가요"},cover:{sub:"작은 줄",title:"제목이\n들어가요"},body:{text:"본문이 이렇게\n들어가요"},qa:{q:"질문 제목",text:"설명이 들어가요",note:"*주석"},product:{brand:"BRAND",name:"제품명",price:"00,000원"},intro:{title:"제목",text:"가운데 글이\n들어가요"},split:{title:"제목",text:"본문이 들어가요"}};
+const PREVIEW_F={story:{title:"STORY",text:"제목 아래 실선, 본문,\n그리고 사진 두 장."},chat:{app:"ChatAi",you:"You",q:"이거 뭐야?",ai:"ChatAi",a:"정답은 여기",foot:"©2026 RecordRoom.mag"},sig:{title:"SIGNATURE",label:"NAME",name:"제품 이름",text:"검정 바탕 액자와 이름 줄."},lookbook:{title:"ITEM NAME",spec:"COLLECTION\nCOLOR SILVER",text:"아래 왼쪽 이름·정보,\n\n오른쪽 설명 두 문단."},catalog:{title:"Product Name",list:"위 명조 제목\n점 목록\n사진 두 장",label:"Sizes:",value:"S M L"},look01:{title:"BRAND",text:"큰 사진 1 + 디테일 2",label:"Accessories:",sub:"아래 설명"},look02:{title:"LOOK 2",text:"왼쪽 글 · 오른쪽 사진",label:"styling :",list:"큰 사진 1\n아래 사진 2"},looks:{num:"LOOK 01",title:"BRAND",label:"Item / Collection",text:"사진 3장 · TYPE A/B",foot:"RECORDROOM.MAG"},lk1:{title:"브랜드명",label:"소제목",text:"사진 4칸",foot:"RecordRoom"},lk2:{title:"브랜드명",label:"소제목",text:"사진 3칸",foot:"RecordRoom"},cap1:{mast:"RecordRoom",text:"가운데 사진 + 캡션",credit:"출처"},cap2:{mast:"RecordRoom",title:"풀블리드 사진",text:"아래 제목·본문"},rtext:{date:"Dec 1st, 2026",label:"Editorial Pick",code:"#RRM1201",text:"점선 아래부터\n글이 바로 들어가요.\n사진 없이 이야기만\n길게 쓸 때 좋아요."},receipt:{date:"Dec 1st, 2026",label:"Editorial Pick",code:"#RRM1201",name:"제품 이름",price:"가격",text:"제품 이야기가 영수증처럼\n들어가요."},edit:{kicker:"FASHION NOTE",title:"명조 리드가\n두 줄로",text:"본문은 명조 30px, 행간 145%로 들어가요.",folio:"RECORDROOM.MAG"},frame:{text:"사진 아래 글이\n들어가요"},cover:{sub:"작은 줄",title:"제목이\n들어가요"},body:{text:"본문이 이렇게\n들어가요"},qa:{q:"질문 제목",text:"설명이 들어가요",note:"*주석"},product:{brand:"BRAND",name:"제품명",price:"00,000원"},intro:{title:"제목",text:"가운데 글이\n들어가요"},split:{title:"제목",text:"본문이 들어가요"}};
 const prevCv=document.createElement("canvas");prevCv.width=W;prevCv.height=H;
 function typeThumb(type){const c=newCard(type,PREVIEW_F[type]);const src=ph(S.cards[cur]);if(src&&src.img&&!isVid(src)){if(c.slots)c.slots.forEach(q=>q.img=src.img);else c.img=src.img}
   const keepCC=CC;render(c,prevCv,false,false);CC=keepCC;const t=document.createElement("canvas");t.width=96;t.height=120;t.getContext("2d").drawImage(prevCv,0,0,96,120);return t}

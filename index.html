@@ -1380,6 +1380,10 @@ function drawLookbook(ctx,c){const ink="#141414",o=(size,field,x)=>Object.assign
 const BAL={A:{bg:"#FFFFFF",bar:"#E7DDF3",ln:"#242424"},B:{bg:"#FAFAF9",bar:"#B0302F",ln:"#AF3937"}},
   BAL_BOX=[{x:78,y:371,w:448,h:448},{x:554,y:371,w:448,h:448}].map(b=>({x:b.x/1.08,y:b.y/1.35,w:b.w/1.08,h:b.h/1.35}));
 const KNIT=["textures/knit-top.jpg","textures/knit-bottom.jpg"].map(u=>{const m=new Image();m.onload=()=>{if(S)paint()};m.src=u;return m});
+/* 크리스마스 배치: 질문·사진·선택지 양끝을 모두 78~1002에 맞추고, 니트 띠와의 간격(103)과 칸 사이 간격(80)을 고르게 */
+const BALX_BOX=[78,554].map(x=>({x:x/1.08,y:419/1.35,w:448/1.08,h:448/1.35}));
+function balFix(c){if(c.type!=="bal"||!c.boxes||c.mg!=="col")return;const X=c.lv==="B",from=X?BAL_BOX:BALX_BOX,to=X?BALX_BOX:BAL_BOX;
+  if(c.boxes.length===2&&c.boxes.every((b,i)=>["x","y","w","h"].every(k=>Math.abs(b[k]-from[i][k])<.6)))c.boxes=to.map(b=>({...b}))}
 function t0bal(o){if(!o||typeof o!=="object")return null;const z={};for(const k of ["bar","ln"])if(/^#[0-9a-f]{6}$/i.test(o[k]||""))z[k]=o[k];if(o.off)z.off=1;return Object.keys(z).length?z:null}
 const balV=c=>c.lv==="B"?"B":"A",balC=(c,k)=>(c.bal&&c.bal[k])||BAL[balV(c)][k];
 /* 버전 바꾸기: 글·사진·직접 고른 색은 그대로, 바탕색은 기본값 그대로일 때만 새 버전 색으로 */
@@ -1388,19 +1392,21 @@ function drawBalBack(ctx,c){ctx.save();shadow(ctx,false);
   /* 수빈 시안의 니트 띠: 흰 바탕 그림을 곱하기로 얹어 바탕색을 바꿔도 이어진다 */
   if(balV(c)==="B"&&!(c.bal&&c.bal.off)){ctx.save();ctx.globalCompositeOperation="multiply";if(KNIT[0].naturalWidth)ctx.drawImage(KNIT[0],0,0,W,135);if(KNIT[1].naturalWidth)ctx.drawImage(KNIT[1],0,H-170,W,170);ctx.restore()}
   multiRects(c).forEach((r,i)=>{const q=c.slots[i];ctx.fillStyle=q&&q.img?"#FFFFFF":"#F4F4F4";ctx.fillRect(r.x,r.y,r.w,r.h)});ctx.restore()}
-function drawBal(ctx,c){const ink="#242424",X=balV(c)==="B",ln=balC(c,"ln"),k=c.scale/100,ff=f=>fieldStyle(c,f).ff||"Noto Sans KR";
+function drawBal(ctx,c,sel){const ink="#242424",X=balV(c)==="B",ln=balC(c,"ln"),k=c.scale/100,ff=f=>fieldStyle(c,f).ff||"Noto Sans KR";
   const box=(x,y,w,h,fill)=>{ctx.save();shadow(ctx,false);if(fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h)}ctx.strokeStyle=ln;ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,w-2,h-2);ctx.restore()};
   /* 크리스마스: 시안처럼 둥근 모서리 + 4px 선. 사진 칸은 모서리 밖을 바탕색으로 덮는다 */
   const rbox=(x,y,w,h,fill)=>{ctx.save();shadow(ctx,false);if(fill){ctx.fillStyle=fill;rr(ctx,x,y,w,h,14);ctx.fill()}ctx.strokeStyle=ln;ctx.lineWidth=4;rr(ctx,x+2,y+2,w-4,h-4,12);ctx.stroke();ctx.restore()};
   multiRects(c).forEach(r=>{if(!X)return box(r.x,r.y,r.w,r.h);ctx.save();ctx.fillStyle=c.bg||"#FFFFFF";ctx.beginPath();ctx.rect(r.x-1,r.y-1,r.w+2,r.h+2);const q=14,x=r.x,y=r.y,w=r.w,h=r.h;ctx.moveTo(x+q,y);ctx.arcTo(x+w,y,x+w,y+h,q);ctx.arcTo(x+w,y+h,x,y+h,q);ctx.arcTo(x,y+h,x,y,q);ctx.arcTo(x,y,x+w,y,q);ctx.closePath();ctx.fill("evenodd");ctx.restore();rbox(x,y,w,h)});
   /* 상자 가운데 글: 두 줄까지는 그대로, 넘치면 두 줄에 맞을 때까지 글자를 줄인다 */
-  const cell=(f,x,y,w,h,size,lh0,pad,wt,fill,col,grow)=>{let sz=size*fz(f),ls;for(let i=0;i<30;i++){font(ctx,fw(f,wt),sz,"b");ls=rich(ctx,c.f[f],w-pad*2);if(ls.length<=2||sz<size*.45)break;sz*=.94}
+  const cell=(f,x,y,w,h,size,lh0,pad,wt,fill,col,grow)=>{const blank=sel&&!plain(c.f[f]||"").trim()?(f==="q"?"질문을 입력하세요":f.toUpperCase()+". 선택지를 입력하세요"):"";let sz=size*fz(f),ls;for(let i=0;i<30;i++){font(ctx,fw(f,wt),sz,"b");ls=rich(ctx,blank?blank:c.f[f],w-pad*2);if(ls.length<=2||sz<size*.45)break;sz*=.94}
     const lh=lh0*sz/size*LH(f),ex=grow&&ls.length>1?(ls.length-1)*lh:0,bh=h+ex,by=y-ex/2,of=OFF(f);(X?rbox:box)(x+of.x,by+of.y,w,bh,fill);
     const al=tyOf(f).al||"center",ax=al==="left"?x+pad:al==="right"?x+w-pad:x+w/2;
-    drawRich(ctx,ls,ax,fbl(by+(bh-ls.length*lh)/2,lh,sz,ff(f)),lh,{size:sz,align:al,fixAl:true,field:f,color:col,shadow:false})};
+    /* 빈칸은 편집 화면에서만 흐린 안내 글을 보여 눌러 고칠 수 있게 */
+    ctx.save();if(blank)ctx.globalAlpha=.45;drawRich(ctx,ls,ax,fbl(by+(bh-ls.length*lh)/2,lh,sz,ff(f)),lh,{size:sz,align:al,fixAl:true,field:f,color:col,shadow:false});ctx.restore()};
   const bar=balC(c,"bar"),n=i=>parseInt(bar.slice(i,i+2),16),dark=(n(1)*299+n(3)*587+n(5)*114)/1000<140;
-  cell("q",96,183,888,108,47,52,20,700,bar,dark?"#FFFFFF":ink,true);
-  cell("a",88,913,428,136,39*k,54,18,500,"#FFFFFF",ink);cell("b",564,913,428,136,39*k,54,18,500,"#FFFFFF",ink);
+  if(X){cell("q",78,231,924,108,47,52,20,700,bar,dark?"#FFFFFF":ink,true);cell("a",78,947,448,136,39*k,54,18,500,"#FFFFFF",ink);cell("b",554,947,448,136,39*k,54,18,500,"#FFFFFF",ink)}
+  else{cell("q",96,183,888,108,47,52,20,700,bar,dark?"#FFFFFF":ink,true);
+  cell("a",88,913,428,136,39*k,54,18,500,"#FFFFFF",ink);cell("b",564,913,428,136,39*k,54,18,500,"#FFFFFF",ink)}
   {let sz=26*fz("foot"),ls;for(let i=0;i<20;i++){font(ctx,fw("foot",600),sz,"b");ls=rich(ctx,c.f.foot,860);if(!X||!ls.length||(ls.length<2&&ls[0].width<=212))break;sz*=.93}
     drawRich(ctx,ls,540,fbl(X?1229:1275,34,sz,ff("foot")),34,{size:sz,align:"center",field:"foot",color:X?"#1F4D3A":ink,shadow:false})}}
 /* ROUND 대결(rnd) + 결과(rndr): 왼쪽 A색 · 오른쪽 B색 반반. 가운데를 지나는 글자는 각 반쪽 바탕에 맞춰 색이 뒤집힌다 */
@@ -1539,7 +1545,7 @@ function buildAlign(){const box=$("alignBtns");if(!box)return;const n=selIdx().l
   $("alignBar").hidden=false}
 function toggleM(i){selIdx();if(msel.has(i))msel.delete(i);else msel.add(i);sel=i}
 function render(c,canvas,transparent,showSel){
-  CC=c;c._hits=[];const ctx=canvas.getContext("2d");ctx.save();ctx.textBaseline="alphabetic";ctx.textAlign="left";shadow(ctx,false);
+  CC=c;c._hits=[];balFix(c);const ctx=canvas.getContext("2d");ctx.save();ctx.textBaseline="alphabetic";ctx.textAlign="left";shadow(ctx,false);
   {const ms1=showSel&&multi&&mselCard===cur?msel:null;UNDER=c.decos.some(d=>d.under===2)?()=>{BLX=true;try{c.decos.forEach((d,i)=>{if(d.under===2)drawDeco(ctx,d,!!showSel&&(ms1?ms1.has(i):i===sel))})}finally{BLX=false}}:null}
   if(c.type==="grid"){ctx.clearRect(0,0,W,H);if(!transparent){ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H)}runUnder()}
   else if(isSlotted(c)){ctx.clearRect(0,0,W,H);if(!transparent){ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);if(c.bg){ctx.fillStyle=c.bg;c.type==="split"?ctx.fillRect(0,0,W,SPLIT_H):ctx.fillRect(0,0,W,H)}}runUnder();if(c.type==="chat"&&!transparent)drawChatPanel(ctx,c);if(c.type==="bal"&&!transparent)drawBalBack(ctx,c);if(c.type==="rnd"&&!transparent)drawRndBack(ctx,c);drawMulti(ctx,c,!!showSel&&!transparent,transparent);if(c.type!=="split"&&!transparent)drawDim(ctx,c)}

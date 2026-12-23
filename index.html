@@ -749,7 +749,7 @@ function newCard(type,f){const d=(getStyle().types||{})[type]||{};const c={type,
   if(type==="chat"){c.mg="col";c.gm=0;c.fit="cover";c.bg="#8CBEF1";c.boxes=[{x:259,y:485,w:482,h:341},{x:851,y:253,w:56,h:44},{x:92,y:389,w:56,h:44}];c.slots=newSlots();c.famT=c.famB="Pretendard";c.ls=-10}
   if(type==="lookbook"){c.famT=c.famB="Pretendard";c.ls=0;c.ty={T:{...TY0,ls:49},B:{...TY0,ls:84}};c.fx={spec:{ls:108}}}
   if(type==="rnd"||type==="rndr"){c.famT=c.famB="Pretendard";c.ls=0;c.fx=type==="rnd"?{num:{ls:-30},q:{ls:-20},a:{ls:-20},b:{ls:-20},vs:{ls:-20},foot:{ff:"Inter",ls:-30}}:{title:{ls:-30},foot:{ff:"Inter",ls:-30}};
-    if(type==="rnd"){c.mg="col";c.gm=0;c.fit="contain";c.gz=88;c.boxes=RND_BOX.map(b=>({...b}));c.slots=newSlots()}}
+    if(type==="rnd"){c.mg="col";c.gm=0;c.slots=newSlots();setRndMode(c,"full")}}
   if(type==="bal"){c.lv="A";c.mg="col";c.gm=0;c.fit="contain";c.bg=BAL.A.bg;c.boxes=BAL_BOX.map(b=>({...b}));c.slots=newSlots();c.famT=c.famB="Noto Sans KR";c.ls=0;c.fx={q:{ls:-20},a:{ls:-20},b:{ls:-20},foot:{ff:"Inter",ls:-30}}}
   if(type==="lk1"||type==="lk2"){c.mg="col";c.gm=0;c.fit="cover";c.bg="#F6F5F0";c.boxes=(type==="lk1"?LK1_BOX:LK2_BOX).map(b=>({...b}));c.slots=newSlots();c.famT=c.famB="Inter";c.ls=0;c.fx={title:{ls:-33},label:{ls:-12},text:{ls:-17},foot:{ls:-36}}}
   if(type==="cap1"){c.famT=c.famB="Noto Sans KR";c.ls=0;c.fx={mast:{ff:"Inter",ls:-19},text:{ls:-19},credit:{ls:-22}}}
@@ -1281,7 +1281,7 @@ function drawMulti(ctx,c,showSel,transparent){const rs=multiRects(c);
     if(sl.fillc&&!transparent){ctx.fillStyle=sl.fillc;ctx.fillRect(r.x,r.y,r.w,r.h)}
     if(sl.img&&!transparent){const im=sl.img,iw=im.videoWidth||im.width,ih=im.videoHeight||im.height,sc=(fit==="cover"?Math.max:Math.min)(r.w/iw,r.h/ih)*(sl.zoom/100)*((c.gz||100)/100),dw=iw*sc,dh=ih*sc;
       drawPh(ctx,im,r.x+(r.w-dw)*(sl.px/100),r.y+(r.h-dh)*(sl.py/100),dw,dh,sl.op,sl.bl)}
-    else if(!transparent&&showSel&&!circ){ctx.fillStyle="#F1F1F3";ctx.fillRect(r.x,r.y,r.w,r.h);font(ctx,600,26,"x");ctx.fillStyle="#9a9ca3";TC(ctx,"+ 사진",r.x+r.w/2,r.y+r.h/2+9)}
+    else if(!transparent&&showSel&&!circ){if(c.type!=="rnd"){ctx.fillStyle="#F1F1F3";ctx.fillRect(r.x,r.y,r.w,r.h)}font(ctx,600,26,"x");ctx.fillStyle="#9a9ca3";TC(ctx,"+ 사진",r.x+r.w/2,r.y+r.h/2+9)}
     ctx.restore();if(showSel&&i===(c.si||0)){shadow(ctx,false);ctx.strokeStyle="#0A7CFF";ctx.lineWidth=5;ctx.strokeRect(r.x+2.5,r.y+2.5,r.w-5,r.h-5)}});
   if(showSel&&dockCat==="photo"&&dockTool==="gpos"&&rs.length){shadow(ctx,false);const x0=Math.min(...rs.map(r=>r.x)),y0=Math.min(...rs.map(r=>r.y)),x1=Math.max(...rs.map(r=>r.x+r.w)),y1=Math.max(...rs.map(r=>r.y+r.h));ctx.save();ctx.setLineDash([12,8]);ctx.strokeStyle="#0A7CFF";ctx.lineWidth=4;ctx.strokeRect(x0-8,y0-8,x1-x0+16,y1-y0+16);ctx.restore();}
   if(showSel&&dockCat==="photo"&&c.mg!=="col"&&(c.mg==="free"&&dockTool==="lay"||dockTool==="gpos")){const divs=[],t=LAYOUTS[c.mg]?(()=>{const o={...c};toFree(o);o.mg="free";return o})():c;freeRects(t,divs);shadow(ctx,false);for(const d of divs){const m=(d.a0+d.a1)/2,L=Math.min(90,(d.a1-d.a0)*0.5),cx=d.hz?d.at:m,cy=d.hz?m:d.at,w=d.hz?16:L,h=d.hz?L:16;
@@ -1402,18 +1402,27 @@ function drawBal(ctx,c){const ink="#242424",X=balV(c)==="B",ln=balC(c,"ln"),k=c.
     drawRich(ctx,ls,540,fbl(X?1229:1275,34,sz,ff("foot")),34,{size:sz,align:"center",field:"foot",color:X?"#1F4D3A":ink,shadow:false})}}
 /* ROUND 대결(rnd) + 결과(rndr): 왼쪽 A색 · 오른쪽 B색 반반. 가운데를 지나는 글자는 각 반쪽 바탕에 맞춰 색이 뒤집힌다 */
 const RND0={ca:"#FFFFFF",cb:"#141414",n:5},rndC=(c,k)=>(c.rnd&&c.rnd[k])||RND0[k],RND_BOX=[{x:0,y:250},{x:540,y:250}].map(b=>({x:b.x/1.08,y:b.y/1.35,w:500,h:690/1.35}));
-function t0rnd(o){if(!o||typeof o!=="object")return null;const z={};for(const k of ["ca","cb"])if(/^#[0-9a-f]{6}$/i.test(o[k]||""))z[k]=o[k];if(isFinite(o.n)&&o.n)z.n=Math.max(2,Math.min(12,Math.round(+o.n)));return Object.keys(z).length?z:null}
+const RND_FULL=[{x:0,y:0,w:500,h:1000},{x:500,y:0,w:500,h:1000}];
+/* 사진 넣는 방식: full=반쪽 전체 사진 · cover=가운데 칸 꽉 · contain=색 바탕 위 누끼 */
+const rndMode=c=>c.rnd&&c.rnd.full?"full":c.fit==="cover"?"cover":"contain";
+function setRndMode(c,m){const o={...(c.rnd||{})};if(m==="full")o.full=1;else delete o.full;if(Object.keys(o).length)c.rnd=o;else delete c.rnd;c.boxes=(m==="full"?RND_FULL:RND_BOX).map(b=>({...b}));c.fit=m==="contain"?"contain":"cover";if(m==="contain")c.gz=88;else delete c.gz;for(const k of ["gox","goy","gsx","gsy"])delete c[k];for(const q of c.slots){q.px=50;q.py=50;q.zoom=100}}
+/* 전체 사진: 사진이 든 쪽은 글자를 흰색으로, 글자 뒤만 살짝 어둡게 */
+const rndPh=(c,i)=>!!(c.rnd&&c.rnd.full&&c.type==="rnd"&&c.slots&&c.slots[i]&&c.slots[i].img),rndInk=(c,i)=>rndPh(c,i)?"#FFFFFF":inkOn(rndC(c,i?"cb":"ca"));
+function drawRndFade(ctx,c){ctx.save();shadow(ctx,false);for(const i of [0,1]){if(!rndPh(c,i))continue;const x=i*W/2,C=a=>`rgba(0,0,0,${a})`;
+  let g=ctx.createLinearGradient(0,0,0,380);g.addColorStop(0,C(.6));g.addColorStop(.55,C(.5));g.addColorStop(1,C(0));ctx.fillStyle=g;ctx.fillRect(x,0,W/2,380);
+  g=ctx.createLinearGradient(0,820,0,H);g.addColorStop(0,C(0));g.addColorStop(.3,C(.42));g.addColorStop(.55,C(.56));g.addColorStop(1,C(.68));ctx.fillStyle=g;ctx.fillRect(x,820,W/2,H-820)}if(rndPh(c,0)&&rndPh(c,1)){ctx.fillStyle="#FFFFFF";ctx.fillRect(W/2-2,262,4,900)}ctx.restore()}
+function t0rnd(o){if(!o||typeof o!=="object")return null;const z={};for(const k of ["ca","cb"])if(/^#[0-9a-f]{6}$/i.test(o[k]||""))z[k]=o[k];if(isFinite(o.n)&&o.n)z.n=Math.max(2,Math.min(12,Math.round(+o.n)));if(o.full)z.full=1;return Object.keys(z).length?z:null}
 function inkOn(h){const n=i=>parseInt(h.slice(i,i+2),16);return (n(1)*299+n(3)*587+n(5)*114)/1000<140?"#FFFFFF":"#141414"}
 const rndNo=c=>{const m=String(c.f.num||"").replace(/<[^>]*>/g,"").match(/(\d+)(?!.*\d)/);return m?+m[1]:0};
 /* 점 개수는 시리즈 전체가 같아야 해서 모든 ROUND 카드에 함께 넣는다 */
 function setRndN(n){n=Math.max(2,Math.min(12,n));for(const q of S.cards)if(q.type==="rnd"){const o={...(q.rnd||{})};if(n===RND0.n)delete o.n;else o.n=n;if(Object.keys(o).length)q.rnd=o;else delete q.rnd}}
 function drawRndBack(ctx,c){ctx.save();shadow(ctx,false);ctx.fillStyle=rndC(c,"ca");ctx.fillRect(0,0,W/2,H);ctx.fillStyle=rndC(c,"cb");ctx.fillRect(W/2,0,W/2,H);ctx.restore()}
 /* 반쪽씩 잘라 두 번 그려 색을 뒤집는다 */
-function rndInv(ctx,c,fn){for(const [x,k] of [[0,"ca"],[W/2,"cb"]]){ctx.save();ctx.beginPath();ctx.rect(x,0,W/2,H);ctx.clip();fn(inkOn(rndC(c,k)));ctx.restore()}}
+function rndInv(ctx,c,fn){for(const i of [0,1]){ctx.save();ctx.beginPath();ctx.rect(i*W/2,0,W/2,H);ctx.clip();fn(rndInk(c,i));ctx.restore()}}
 function rndT(ctx,c,f,o){const x0=o.x||0,w=o.w,mx=o.max||2;let sz=o.size*fz(f),ls;for(let i=0;i<30;i++){font(ctx,fw(f,o.wt),sz,o.role||"b");ls=rich(ctx,c.f[f],w);if(ls.length<=mx||sz<o.size*.45)break;sz*=.94}
   const lh=(o.lh||1.3)*sz*LH(f),al=tyOf(f).al||"center",ax=al==="left"?x0:al==="right"?x0+w:x0+w/2;let y=o.y;if(o.mid)y=o.y-(ls.length-1)*lh/2;
   drawRich(ctx,ls,ax,y,lh,{size:sz,align:al,fixAl:true,field:f,color:o.color,shadow:false});return {ls,lh,sz,h:Math.max(0,ls.length-1)*lh}}
-function drawRnd(ctx,c){const ia=inkOn(rndC(c,"ca")),ib=inkOn(rndC(c,"cb")),k=c.scale/100;
+function drawRnd(ctx,c,sel,transparent){if(c.rnd&&c.rnd.full&&!transparent)drawRndFade(ctx,c);const ia=rndInk(c,0),ib=rndInk(c,1),k=c.scale/100;
   rndInv(ctx,c,col=>{rndT(ctx,c,"num",{x:60,w:960,y:138,size:112,wt:800,role:"t",max:1,color:col});rndT(ctx,c,"q",{x:70,w:940,y:206,size:40,wt:600,mid:0,max:1,color:col})});
   ctx.save();shadow(ctx,false);font(ctx,800,128,"x");ctx.fillStyle=ia;TC(ctx,"A",270,1066);ctx.fillStyle=ib;TC(ctx,"B",810,1066);ctx.restore();
   rndT(ctx,c,"a",{x:40,w:460,y:1130,size:42*k,wt:600,color:ia});rndT(ctx,c,"b",{x:580,w:460,y:1130,size:42*k,wt:600,color:ib});
@@ -2793,9 +2802,9 @@ function renderDock(){const dt=$("dtools");if(!dt)return;let tools=TOOLS[dockCat
   if(dockCat==="photo"&&S&&S.cards[cur]&&S.cards[cur].type!=="grid"){const i=Math.min(tools.length,2);tools=tools.slice(0,i).concat([{k:"pfx",l:"불투명·흐림",ic:"soft",type:"pfx"}],tools.slice(i))}
   if((dockCat==="photo"||dockCat==="text")&&S&&S.cards[cur]&&S.cards[cur].type==="bal"){const c=S.cards[cur],go=(v,m)=>{setBalVer(c,v);S.sample=false;paint();say("toast",m+" · 글·사진은 그대로예요")};
     tools=[{k:"balv",l:"버전",ic:"grid",...chipsFrom([["기본",()=>go("A","기본 버전으로 바꿨어요"),()=>balV(c)==="A"],["크리스마스 · 노르딕 니트",()=>go("B","노르딕 니트로 바꿨어요"),()=>balV(c)==="B"]])},{k:"balc",l:"상자 색·니트 띠",ic:"magic",type:"balc"}].concat(tools)}
-  if((dockCat==="photo"||dockCat==="text")&&S&&S.cards[cur]&&["rnd","rndr"].includes(S.cards[cur].type)){const c=S.cards[cur],R=c.type==="rnd",fit=(f,z)=>{c.fit=f;if(z===100)delete c.gz;else c.gz=z;for(const q of c.slots){q.px=50;q.py=50;q.zoom=100}S.sample=false;paint()};
+  if((dockCat==="photo"||dockCat==="text")&&S&&S.cards[cur]&&["rnd","rndr"].includes(S.cards[cur].type)){const c=S.cards[cur],R=c.type==="rnd",fit=m=>{setRndMode(c,m);S.sample=false;paint()};
     const own=[{k:"rndc",l:"A·B 색",ic:"magic",type:"rndc"}];if(R)own.push({k:"rndn",l:"진행 점",ic:"stack",...chipsFrom([3,4,5,6,7,8,10].map(n=>[n+"판",()=>{setRndN(n);S.sample=false;paint();say("toast","모든 ROUND 카드의 점을 "+n+"개로 맞췄어요")},()=>rndC(c,"n")===n]))});
-    if(R&&dockCat==="photo")own.unshift({k:"mfit",l:"사진 넣는 방식",ic:"fit",...chipsFrom([["색 바탕 위에 (누끼)",()=>fit("contain",88),()=>c.fit!=="cover"],["반쪽 꽉 채우기",()=>fit("cover",100),()=>c.fit==="cover"]])});
+    if(R&&dockCat==="photo")own.unshift({k:"mfit",l:"사진 넣는 방식",ic:"fit",...chipsFrom([["전체 사진",()=>fit("full"),()=>rndMode(c)==="full"],["가운데만 사진",()=>fit("cover"),()=>rndMode(c)==="cover"],["색 바탕 위에 (누끼)",()=>fit("contain"),()=>rndMode(c)==="contain"]])});
     if(R&&dockCat==="photo")tools=tools.filter(t=>!["mfit","layout","mygrid","solid"].includes(t.k));if(!R&&dockCat==="photo")tools=[];tools=own.concat(tools)}
   DOCK_TOOLS=tools;
   for(const t of tools){const b=document.createElement("button");b.className="tool"+(t.act?" act":"");b.innerHTML=svg(t.ic)+"<span></span>";b.lastChild.textContent=t.l;

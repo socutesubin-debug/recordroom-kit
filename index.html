@@ -497,7 +497,7 @@ ul.check{margin:0;padding-left:18px;color:var(--warn);font-size:13.5px}
         <label class="chk" for="autoCut"><input type="checkbox" id="autoCut" checked>올리면 자동으로 AI 누끼 따기 (이미 배경이 투명한 PNG는 그대로 둬요)</label>
         <p class="hint">처음 한 번 누끼 모델(약 47MB)을 내려받고, 사진은 이 기기 밖으로 나가지 않아요. 한 장에 폰에서는 10~30초쯤 걸릴 수 있어요.</p>
         <p class="status" id="stickerStatus"></p>
-        <input type="file" id="stickerFile" accept="image/png,image/webp,image/*" multiple hidden>
+        <input type="file" id="stickerFile" accept="image/png,image/webp,image/gif,image/*" multiple hidden>
       </div>
       <div class="group">
         <h2>도형에 사진 넣기</h2>
@@ -948,7 +948,7 @@ const GRID_KEYS=["mg","lay","boxes","gsx","gsy","gsc","gox","goy","gx","gy","gg"
 function myGrids(){try{const a=JSON.parse(localStorage.getItem("rr-grids")||"[]");return Array.isArray(a)?a.filter(g=>g&&typeof g.name==="string"&&g.d&&g.d.mg):[]}catch(e){return []}}
 function saveGrids(a){try{localStorage.setItem("rr-grids",JSON.stringify(a));return true}catch(e){say("toast","저장 공간이 부족해서 저장하지 못했어요");return false}}
 function gridSnap(c){const d={};for(const k of GRID_KEYS)if(c[k]!==undefined)d[k]=JSON.parse(JSON.stringify(c[k]));return d}
-function applyGrid(c,d){if(!c.mg){c.slots=c.slots&&c.slots.length>=9?c.slots:newSlots();if(c.img&&!isVid(c)&&!c.slots.some(q=>q.img))c.slots[0].img=c.img;c.si=0}
+function applyGrid(c,d){if(!c.mg){c.slots=c.slots&&c.slots.length>=9?c.slots:newSlots();if(c.img&&!c.slots.some(q=>q.img))c.slots[0].img=c.img;c.si=0}
   for(const k of GRID_KEYS)delete c[k];Object.assign(c,JSON.parse(JSON.stringify(d)));if(c.mg==="free"&&c.lay===undefined)c.lay=null;ensureSlots(c,multiRects(c).length);if((c.si||0)>=multiRects(c).length)c.si=0;S.sample=false}
 /* 내 카드: 카드 형식(유형·글 스타일·사진 크기·위치·그림자·배경·격자·꾸미기)만 이 기기에 저장, 글·사진은 빼고 */
 function myCards(){try{const a=JSON.parse(localStorage.getItem("rr-cards")||"[]");return Array.isArray(a)?a.filter(t=>t&&typeof t.name==="string"&&t.d&&TYPES[t.d.type]):[]}catch(e){return []}}
@@ -1086,7 +1086,7 @@ function drawShapeDeco(ctx,d,selected){
   ctx.restore();d._b={x:d.x-S/2,y:d.y-S/2,w:S,h:S};if(selected)selFrame(ctx,d._b)}
 /* 누끼 스티커 테두리: 투명 윤곽을 따라 바깥으로 두께 olw(카드 px)만큼 색 olc로 두른 그림을 만들어 둔다(값이 바뀔 때만 다시) */
 const OL0={c:"#ffffff",w:12};
-function stickerCv(d,base){const im=d.img,col=d.olc||OL0.c,k=base*d.s,r=Math.max(1,Math.round(d.olw||OL0.w)),iw=Math.max(1,Math.round(im.width*k)),ih=Math.max(1,Math.round(im.height*k)),key=col+"|"+r+"|"+iw+"x"+ih;
+function stickerCv(d,base){const im=d.img,col=d.olc||OL0.c,k=base*d.s,r=Math.max(1,Math.round(d.olw||OL0.w)),iw=Math.max(1,Math.round(im.width*k)),ih=Math.max(1,Math.round(im.height*k)),key=col+"|"+r+"|"+iw+"x"+ih+"|"+(im._ver||0);
   if(d._stk&&d._stk.key===key&&d._stk.im===im)return d._stk.cv;
   const sil=document.createElement("canvas");sil.width=iw;sil.height=ih;const g=sil.getContext("2d");g.drawImage(im,0,0,iw,ih);g.globalCompositeOperation="source-in";g.fillStyle=col;g.fillRect(0,0,sil.width,sil.height);
   /* 반지름을 절반씩 나눠 겹쳐 넓히기(16방향) — 두께가 커도 몇십 번만 그리면 된다 */
@@ -1558,7 +1558,7 @@ function buildAlign(){const box=$("alignBtns");if(!box)return;const n=selIdx().l
   $("alignBar").hidden=false}
 function toggleM(i){selIdx();if(msel.has(i))msel.delete(i);else msel.add(i);sel=i}
 function render(c,canvas,transparent,showSel){
-  CC=c;c._hits=[];balFix(c);const ctx=canvas.getContext("2d");ctx.save();ctx.textBaseline="alphabetic";ctx.textAlign="left";shadow(ctx,false);
+  CC=c;c._hits=[];for(const m of cardGifs(c))gifSeek(m,animT());balFix(c);const ctx=canvas.getContext("2d");ctx.save();ctx.textBaseline="alphabetic";ctx.textAlign="left";shadow(ctx,false);
   {const ms1=showSel&&multi&&mselCard===cur?msel:null;UNDER=c.decos.some(d=>d.under===2)?()=>{BLX=true;try{c.decos.forEach((d,i)=>{if(d.under===2)drawDeco(ctx,d,!!showSel&&(ms1?ms1.has(i):i===sel))})}finally{BLX=false}}:null}
   if(c.type==="grid"){ctx.clearRect(0,0,W,H);if(!transparent){ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H)}runUnder()}
   else if(isSlotted(c)){ctx.clearRect(0,0,W,H);if(!transparent){ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);if(c.bg){ctx.fillStyle=c.bg;c.type==="split"?ctx.fillRect(0,0,W,SPLIT_H):ctx.fillRect(0,0,W,H)}}runUnder();if(c.type==="chat"&&!transparent)drawChatPanel(ctx,c);if(c.type==="bal"&&!transparent)drawBalBack(ctx,c);if(c.type==="rnd"&&!transparent)drawRndBack(ctx,c);drawMulti(ctx,c,!!showSel&&!transparent,transparent);if(c.type!=="split"&&!transparent)drawDim(ctx,c)}
@@ -1575,15 +1575,19 @@ function render(c,canvas,transparent,showSel){
 let thumbTimer=0;
 function drawThumbs(){S.cards.forEach((c,i)=>{const t=document.querySelector('.thumb[data-i="'+i+'"] canvas');if(!t)return;render(c,off,false);const x=t.getContext("2d");x.clearRect(0,0,t.width,t.height);x.drawImage(off,0,0,t.width,t.height)})}
 let raf=0,recording=false;
-function loop(){raf=0;const c=S.cards[cur];if(isVid(c)&&!c.img.paused&&!recording){render(c,$("preview"),false,true);raf=requestAnimationFrame(loop)}}
+function loop(){raf=0;if(recording||!S)return;const ig=!$("igv").hidden,sw=$("igSw"),i=ig?Math.max(0,Math.min(S.cards.length-1,Math.round(sw.scrollLeft/Math.max(1,sw.clientWidth)))):cur,c=S.cards[i],cv=ig?sw.children[i]:$("preview");if(!c||!cv)return;
+  const vs=cardVids(c),gs=cardGifs(c);if(ig)for(const v of vs)if(v.paused&&!v._hold&&!v._try){v._try=1;v.play().catch(()=>{}).then(()=>{v._try=0})}
+  if(vs.some(v=>!v.paused)||(gs.length&&(ig||gs.some(m=>gifIdx(m._gif,animT())!==m._gif.cur))))render(c,cv,false,!ig);
+  if(ig||gs.length||vs.some(v=>!v.paused))raf=requestAnimationFrame(loop)}
 function kick(){if(!raf)raf=requestAnimationFrame(loop)}
 let drawQ=0;function drawSoon(){if(!drawQ)drawQ=requestAnimationFrame(()=>{drawQ=0;draw()})}
 function draw(){if(!S.cards[cur])cur=0;render(S.cards[cur],$("preview"),false,true);clearTimeout(thumbTimer);thumbTimer=setTimeout(drawThumbs,160);kick()}
 function showMedia(){const c0=S.cards[cur],grid=isSlotted(c0);$("slotRow").hidden=c0.type!=="grid";$("aiBox").hidden=grid;$("gradGroup").hidden=grid;
   if(grid)for(const b of document.querySelectorAll("#slotRow [data-slot]"))b.setAttribute("aria-pressed",+b.dataset.slot===(c0.si||0));
   const c=ph(c0),v=isVid(c);$("aiUndo").hidden=!fillOk(c);$("fillAlt").hidden=!fillOk(c);$("aiFill").disabled=v||aiBusy;$("zoomV").textContent=c.zoom+"%";$("fill").value=c.fill;$("playBtn").hidden=!v;if(v)$("playBtn").textContent=c.img.paused?"재생":"멈춤";
-  $("saveOne").textContent=v?"지금 보는 카드 영상 저장":"지금 보는 카드만 저장";
-  S.cards.forEach((o,i)=>{if(isVid(o)&&i!==cur&&o.img!==c.img)o.img.pause()})}
+  $("saveOne").textContent=isAnim(c0)?"지금 보는 카드 영상 저장":"지금 보는 카드만 저장";
+  const on=cardVids(c0);for(const o of S.cards)for(const m of [o.img,...(o.slots||[]).map(q=>q&&q.img)])if(m&&m.tagName==="VIDEO"&&!on.includes(m))m.pause();
+  if(!recording)for(const m of on)if(m.paused&&!m._hold)m.play().then(kick).catch(()=>{})}
 function paint(){draw();persist();loadFonts();recordSoon();saveProjectSoon()}
 const linked={};
 function linkFont(family){const f=FONTS.find(x=>x.n===family);if(!f||f.local)return Promise.resolve();
@@ -1791,7 +1795,7 @@ function imgDecoRow(c,d,i){
   const rm=document.createElement("button");rm.textContent="단색 배경 빼기";
   const tl=document.createElement("input");tl.type="range";tl.min=8;tl.max=90;tl.value=d.tol||34;tl.setAttribute("aria-label","배경 빼기 강도");tl.style.flex="1";tl.style.minWidth="90px";
   const back=document.createElement("button");back.className="ghost";back.textContent="원래대로";back.hidden=!d.src;
-  rm.onclick=()=>{if(!d.src)d.src=d.img;d.tol=+tl.value;d.cut="flat";d._mask=alphaOf(removeFlatBg(d.src,d.tol));if(d.edge==null)d.edge=1;applyCut(d);sel=i;buildDecos();paint();say("stickerStatus","배경을 뺐어요. 덜 빠지면 강도를 올리고, 물건까지 지워지면 내린 뒤 다시 눌러 주세요.")};
+  rm.onclick=()=>{if(isMov(d.img)){say("stickerStatus",MOVNO,true);say("toast",MOVNO);return}if(!d.src)d.src=d.img;d.tol=+tl.value;d.cut="flat";d._mask=alphaOf(removeFlatBg(d.src,d.tol));if(d.edge==null)d.edge=1;applyCut(d);sel=i;buildDecos();paint();say("stickerStatus","배경을 뺐어요. 덜 빠지면 강도를 올리고, 물건까지 지워지면 내린 뒤 다시 눌러 주세요.")};
   back.onclick=()=>{d.img=d.src;d.src=null;d.cut=null;d._mask=null;buildDecos();paint()};
   const eg=document.createElement("label");eg.style.gridColumn="1/-1";eg.hidden=!d._mask;eg.htmlFor="deco-e-"+i;
   const eo=document.createElement("output");const er=document.createElement("input");er.type="range";er.id="deco-e-"+i;er.min=0;er.max=4;er.step=1;er.value=d.edge??1;
@@ -1853,6 +1857,7 @@ async function decodeImg(blob){
   if(window.createImageBitmap){try{return await createImageBitmap(blob)}catch(e){}}
   return await new Promise((res,rej)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);res(im)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("img"))};im.src=u})}
 async function addSticker(blob){
+  const gif=await gifCanvas(blob);if(gif){const c=S.cards[cur],d={t:"img",text:"",img:gif,x:null,y:null,s:1};c.decos.push(d);sel=c.decos.length-1;buildDecos();paint();openSheet("deco","half");say("toast","움직이는 GIF예요 · 이 카드는 영상으로 저장돼요");return d}
   const src=await decodeImg(blob),sw=src.width||src.naturalWidth,shh=src.height||src.naturalHeight,k=Math.min(1,2000/Math.max(sw,shh));
   const cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(sw*k));cv.height=Math.max(1,Math.round(shh*k));cv.getContext("2d").drawImage(src,0,0,cv.width,cv.height);
   const c=S.cards[cur],d={t:"img",text:"",img:trimAlpha(cv),x:null,y:null,s:1};c.decos.push(d);sel=c.decos.length-1;buildDecos();paint();openSheet("deco","half");
@@ -1862,7 +1867,8 @@ $("autoCut").onchange=e=>{try{localStorage.setItem("rr-autocut",e.target.checked
 let pendingShape="circle";
 for(const b of document.querySelectorAll("#shapeAdd .shapeBtn"))b.onclick=()=>{pendingShape=b.dataset.shape||null;$("shapeFile").click()};
 $("shapeFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
-  try{const src=await decodeImg(f),sw=src.width||src.naturalWidth,shh=src.height||src.naturalHeight,k=Math.min(1,1600/Math.max(sw,shh));
+  try{const gif=await gifCanvas(f);if(gif){const c=S.cards[cur];c.decos.push({t:"img",text:"",img:gif,shape:pendingShape,iz:100,ix:50,iy:50,bw:0,bc:"#ffffff",x:null,y:null,s:1});sel=c.decos.length-1;buildDecos();paint();openSheet("deco","half");say("toast","움직이는 GIF예요 · 이 카드는 영상으로 저장돼요");return}
+    const src=await decodeImg(f),sw=src.width||src.naturalWidth,shh=src.height||src.naturalHeight,k=Math.min(1,1600/Math.max(sw,shh));
     const cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(sw*k));cv.height=Math.max(1,Math.round(shh*k));cv.getContext("2d").drawImage(src,0,0,cv.width,cv.height);
     const c=S.cards[cur];c.decos.push({t:"img",text:"",img:cv,shape:pendingShape,iz:100,ix:50,iy:50,bw:0,bc:"#ffffff",x:null,y:null,s:1});sel=c.decos.length-1;buildDecos();paint();openSheet("deco","half");
     say("stickerStatus","올렸어요. 미리보기에서 옮기고 크기를 맞춰요. 안쪽 사진 위치는 목록의 슬라이더로 바꿔요.")}
@@ -1990,7 +1996,7 @@ function changeType(i,type){const o=S.cards[i];if(!o||typeKey(o)===type)return;
   if(o.type==="bal"&&(type==="bal"||type==="balx")){setBalVer(o,type==="balx"?"B":"A");S.sample=false;buildAll();paint();say("toast",TYPES[type].label+"(으)로 바꿨어요 · 글·사진은 그대로예요");return}
   const n=newCard(type),ownBg=n.bg,oldBg=newCard(typeKey(o)).bg;
   /* 사진 칸 배치가 정해진 유형은 이전 카드의 칸 모양·바탕색을 물려받지 않는다 */
-  if(o.mg&&n.type!=="grid"&&!n.mg){n.mg=o.mg;if(o.lay!==undefined)n.lay=o.lay;if(o.boxes)n.boxes=o.boxes;n.slots=o.slots;n.si=o.si||0;n.fit=o.fit}else if(isSlotted(n)&&o.slots&&isSlotted(o)){o.slots.forEach((q,j)=>{if(n.slots[j]&&q.img)n.slots[j].img=q.img})}else if(isSlotted(n)&&o.img&&!isVid(o))n.slots[0].img=o.img;n.decos=o.decos;n.img=isSlotted(o)?(o.slots.find(x=>x.img&&true)||{}).img||null:o.img;n.px=o.px;n.py=o.py;n.ox=o.ox||0;n.oy=o.oy||0;n.zoom=o.zoom;if(o.pf&&o.type!=="frame")n.pf=JSON.parse(JSON.stringify(o.pf));if(n.type==="frame"){n.zoom=100;n.px=50;n.py=50;n.ox=0;n.oy=0}
+  if(o.mg&&n.type!=="grid"&&!n.mg){n.mg=o.mg;if(o.lay!==undefined)n.lay=o.lay;if(o.boxes)n.boxes=o.boxes;n.slots=o.slots;n.si=o.si||0;n.fit=o.fit}else if(isSlotted(n)&&o.slots&&isSlotted(o)){o.slots.forEach((q,j)=>{if(n.slots[j]&&q.img)n.slots[j].img=q.img})}else if(isSlotted(n)&&o.img)n.slots[0].img=o.img;n.decos=o.decos;n.img=isSlotted(o)?(o.slots.find(x=>x.img&&true)||{}).img||null:o.img;n.px=o.px;n.py=o.py;n.ox=o.ox||0;n.oy=o.oy||0;n.zoom=o.zoom;if(o.pf&&o.type!=="frame")n.pf=JSON.parse(JSON.stringify(o.pf));if(n.type==="frame"){n.zoom=100;n.px=50;n.py=50;n.ox=0;n.oy=0}
   if(o.bg&&n.type!=="grid"&&!(ownBg&&o.bg===oldBg))n.bg=o.bg;if(o.ty)n.ty=JSON.parse(JSON.stringify(o.ty));n.scale=o.scale;
   const odef=TYPES[o.type].def||{},has=k=>typeof o.f[k]==="string"&&plain(o.f[k]).trim()&&odef[k]!==o.f[k],used=new Set(),keys=TYPES[type].fields.map(x=>x[0]);let lost=false;
   if(n.type==="outro"){const t0=["title","q","brand"].map(k=>o.f[k]).find(v=>v&&plain(v).trim()),l0=["text","sub","name","note"].map(k=>o.f[k]).filter(v=>v&&plain(v).trim()&&v!==t0).join("\n");if(t0)n.f.title=t0;if(l0)n.f.lead=l0;S.cards[i]=n;buildAll();paint();if(!n.img)fillOutroPhotos();return}
@@ -2025,7 +2031,7 @@ for(const b of document.querySelectorAll("#slotRow [data-slot]"))b.onclick=()=>{
 $("fill").onchange=e=>{S.cards[cur].fill=e.target.value;paint()};
 $("fitCover").onclick=()=>{const c=ph(S.cards[cur]);c.zoom=100;c.px=50;c.py=50;c.ox=0;c.oy=0;buildFields();paint()};
 $("fitAll").onclick=()=>{const c0=S.cards[cur],c=ph(c0),im=c.img;if(!im)return;const iw=im.videoWidth||im.width,ih=im.videoHeight||im.height,R=photoR(c0);c.zoom=Math.max(25,Math.round(100*Math.min(R.w/iw,R.h/ih)/Math.max(R.w/iw,R.h/ih)));c.px=50;c.py=50;c.ox=0;c.oy=0;buildFields();paint()};
-$("playBtn").onclick=()=>{const c=S.cards[cur];if(!isVid(c))return;if(c.img.paused)c.img.play().then(kick).catch(()=>{});else c.img.pause();setTimeout(showMedia,60)};
+$("playBtn").onclick=()=>{const c=ph(S.cards[cur]);if(!isVid(c))return;if(c.img.paused){c.img._hold=0;c.img.play().then(kick).catch(()=>{})}else{c.img._hold=1;c.img.pause()}setTimeout(showMedia,60)};
 $("kid").oninput=e=>{S.id=e.target.value;persist();saveProjectSoon()};
 $("corner").oninput=e=>{S.corner=e.target.value;paint()};
 $("hl").oninput=e=>{S.hl=e.target.value;paint()};
@@ -2040,6 +2046,43 @@ for(const [hex,name] of [["#ffffff","흰색"],["#141414","검정"],["#0A7CFF","�
   b.onclick=()=>{S.hdr=hex;$("hdrColor").value=hex;paint()};$("hdrSwatches").append(b)}
 $("caption").oninput=e=>{S.caption=e.target.value;persist();recordSoon();saveProjectSoon()};
 /* 영상 파일인지: 형식 이름이 비어 오는 경우(아이폰 일부 MOV 등)도 확장자로 알아본다 */
+/* ---------- 움직이는 GIF ----------
+   GIF는 캔버스 하나로 다루고, 시간에 맞는 장면을 그때그때 풀어서 그 캔버스에 그린다. 그래서 사진이 들어가는 모든 자리에서 그대로 움직인다 */
+function gifParse(u){if(u.length<14||String.fromCharCode(u[0],u[1],u[2])!=="GIF")return null;const u16=i=>u[i]|u[i+1]<<8,w=u16(6),h=u16(8);let p=13,gct=null;if(!w||!h||w*h>16e6)return null;
+  if(u[10]&128){const n=3*(2<<(u[10]&7));gct=u.subarray(p,p+n);p+=n}
+  const fr=[];let g={d:0,disp:0,tr:-1},dur=0;const skip=()=>{while(p<u.length&&u[p])p+=u[p]+1;p++};
+  while(p<u.length){const b=u[p++];if(b===0x3B)break;
+    if(b===0x21){const l=u[p++];if(l===0xF9){const f=u[p+1];g={d:u16(p+2),disp:f>>2&7,tr:f&1?u[p+4]:-1}}skip()}
+    else if(b===0x2C){const f={x:u16(p),y:u16(p+2),w:u16(p+4),h:u16(p+6),il:!!(u[p+8]&64),ct:gct,...g},fl=u[p+8];p+=9;if(fl&128){const n=3*(2<<(fl&7));f.ct=u.subarray(p,p+n);p+=n}
+      f.at=p;p++;skip();f.d=(f.d<=1?10:f.d)/100;f.t0=dur;dur+=f.d;if(f.ct&&f.w&&f.h)fr.push(f);g={d:0,disp:0,tr:-1}}
+    else break}
+  return fr.length>1?{u,w,h,fr,dur,cur:-1,buf:null,keep:null}:null}
+function gifLzw(u,p,n){const out=new Uint8Array(n),min=u[p++],clr=1<<min,eoi=clr+1,pre=new Uint16Array(4096),suf=new Uint8Array(4096),st=new Uint8Array(4097);for(let i=0;i<clr;i++)suf[i]=i;
+  let sz=min+1,mask=(1<<sz)-1,nx=clr+2,old=-1,first=0,bits=0,nb=0,o=0,left=u[p++]||0;
+  while(o<n){while(nb<sz){if(!left){left=u[p++];if(!left)return out}bits|=u[p++]<<nb;nb+=8;left--;if(p>u.length)return out}
+    let c=bits&mask;bits>>=sz;nb-=sz;
+    if(c===clr){sz=min+1;mask=(1<<sz)-1;nx=clr+2;old=-1;continue}if(c===eoi)break;
+    if(old<0){out[o++]=suf[c];old=c;first=c;continue}
+    const inc=c;let k=0;if(c>=nx){st[k++]=first;c=old}while(c>=clr+2&&k<4096){st[k++]=suf[c];c=pre[c]}first=suf[c];st[k++]=first;
+    while(k&&o<n)out[o++]=st[--k];
+    if(nx<4096){pre[nx]=old;suf[nx]=first;nx++;if(nx>mask&&nx<4096){sz++;mask=(1<<sz)-1}}old=inc}
+  return out}
+function gifStep(G,i){const W1=G.w,H1=G.h,f=G.fr[i],B=G.buf,q=i?G.fr[i-1]:null;
+  if(q){if(q.disp===2){const x1=Math.min(W1,q.x+q.w),y1=Math.min(H1,q.y+q.h);for(let y=q.y;y<y1;y++)B.fill(0,(y*W1+q.x)*4,(y*W1+x1)*4)}else if(q.disp===3&&G.keep)B.set(G.keep)}
+  if(f.disp===3)G.keep=B.slice();
+  const px=gifLzw(G.u,f.at,f.w*f.h),ct=f.ct,rows=[];if(f.il){for(const [a,s] of [[0,8],[4,8],[2,4],[1,2]])for(let y=a;y<f.h;y+=s)rows.push(y)}
+  for(let r=0;r<f.h;r++){const y=f.y+(f.il?rows[r]:r);if(y>=H1)continue;for(let x=0;x<f.w;x++){const c=px[r*f.w+x];if(c===f.tr||f.x+x>=W1)continue;const k=(y*W1+f.x+x)*4;B[k]=ct[c*3];B[k+1]=ct[c*3+1];B[k+2]=ct[c*3+2];B[k+3]=255}}}
+function gifIdx(G,t){t=((t%G.dur)+G.dur)%G.dur;let a=0,b=G.fr.length-1;while(a<b){const m=a+b+1>>1;if(G.fr[m].t0<=t+1e-6)a=m;else b=m-1}return a}
+function gifSeek(cv,t){const G=cv._gif,i=gifIdx(G,t);if(i===G.cur)return;if(!G.buf)G.buf=new Uint8ClampedArray(G.w*G.h*4);if(i<G.cur){G.cur=-1;G.buf.fill(0)}
+  while(G.cur<i)gifStep(G,++G.cur);cv.getContext("2d").putImageData(new ImageData(G.buf,G.w,G.h),0,0);cv._ver=(cv._ver||0)+1}
+async function gifCanvas(blob){try{const h=new Uint8Array(await blob.slice(0,3).arrayBuffer());if(h[0]!==71||h[1]!==73||h[2]!==70)return null;const G=gifParse(new Uint8Array(await blob.arrayBuffer()));if(!G)return null;
+    const cv=document.createElement("canvas");cv.width=G.w;cv.height=G.h;cv._gif=G;cv._blob=blob;gifSeek(cv,0);return cv}catch(e){console.error(e);return null}}
+const isGif=m=>!!(m&&m._gif),isMov=m=>!!m&&(m.tagName==="VIDEO"||isGif(m));
+/* 카드에 실제로 보이는 사진·영상 / 그중 영상 / GIF */
+function cardMedia(c){const a=isSlotted(c)&&c.slots?c.slots.slice(0,slotRects(c).length).map(q=>q&&q.img):[c.img];for(const d of c.decos||[])if(d.t==="img")a.push(d.img);return [...new Set(a.filter(Boolean))]}
+const cardVids=c=>cardMedia(c).filter(m=>m.tagName==="VIDEO"),cardGifs=c=>cardMedia(c).filter(isGif),isAnim=c=>cardMedia(c).some(isMov);
+let recT=null;const animT=()=>recT!=null?recT:performance.now()/1000;
+const MOVNO="움직이는 GIF·영상에는 쓸 수 없어요. 사진에서만 됩니다.";
 function isVidFile(f){return !!f&&((f.type||"").startsWith("video/")||/\.(mov|mp4|m4v|webm|3gp|hevc|avi|mkv)$/i.test(f.name||""))}
 function loadMedia(c,file){return new Promise(res=>{
   const vid=isVidFile(file),url=URL.createObjectURL(file),set=m=>{if(vid)m._blob=file;c.orig=null;c.bg=undefined;c.img=m;c.px=50;c.py=50;c.ox=0;c.oy=0;c.zoom=100;res(m)},fail=()=>{URL.revokeObjectURL(url);res(null)};
@@ -2049,17 +2092,17 @@ function loadMedia(c,file){return new Promise(res=>{
     const to=setTimeout(()=>{if(done)return;if(v.videoWidth)ok();else{done=true;fail()}},15000);
     v.onloadeddata=ok;v.oncanplay=ok;v.onloadedmetadata=()=>{if(v.readyState>=2)ok();else{try{v.currentTime=0.01}catch(e){}}};v.onseeked=ok;v.onplaying=ok;
     v.onerror=()=>{if(done)return;done=true;clearTimeout(to);fail()};v.src=url;try{v.load()}catch(e){}v.play().catch(()=>{});return}
+  gifCanvas(file).then(g=>{if(g){URL.revokeObjectURL(url);set(g);return}
   const im=new Image();
   im.onload=()=>{const k=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement("canvas");cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(url);set(cv)};
-  im.onerror=fail;im.src=url})}
+  im.onerror=fail;im.src=url})})}
 const BADFILE="이 파일은 열 수 없어요. JPG·PNG 사진이나 MP4·MOV 영상으로 다시 올려 주세요.",BADVID="이 영상은 이 브라우저에서 열 수 없어요. 아이폰 영상(HEVC)이면 사파리에서 열거나, 사진 앱에서 '호환성 우선'으로 바꾼 MP4로 다시 올려 주세요.";
 $("pickPhoto").onclick=()=>$("photo").click();
 $("pickMulti").onclick=()=>$("photoMulti").click();
 $("photo").onchange=async e=>{const file=e.target.files[0];e.target.value="";if(!file)return;
-  if(isSlotted(S.cards[cur])&&isVidFile(file)){say("mediaStatus","이 카드(칸 나눈 사진 카드)에는 사진만 넣을 수 있어요. 영상은 칸 없는 카드에 넣어 주세요.",true);say("toast","칸 나눈 카드에는 영상을 넣을 수 없어요");return}
   if(isVidFile(file))say("mediaStatus","영상 불러오는 중…");
   const m=await loadMedia(ph(S.cards[cur]),file);if(!m){const t=isVidFile(file)?BADVID:BADFILE;say("mediaStatus",t,true);say("toast",isVidFile(file)?"영상을 열 수 없어요 · 아래 안내를 봐 주세요":"이 파일은 열 수 없어요");return}
-  say("mediaStatus",isVid(S.cards[cur])?"영상 "+m.duration.toFixed(1)+"초. 글자와 꾸미기 요소가 영상 위에 그대로 얹혀 저장됩니다.":"");buildAll()};
+say("mediaStatus",m.tagName==="VIDEO"?"영상 "+m.duration.toFixed(1)+"초. 이 카드는 영상으로 저장돼요.":isGif(m)?"움직이는 GIF를 넣었어요. 이 카드는 영상(MP4)으로 저장돼요.":"");if(isGif(m))say("toast","움직이는 GIF예요 · 이 카드는 영상으로 저장돼요");buildAll()};
 $("photoMulti").onchange=async e=>{const files=[...e.target.files];e.target.value="";if(!files.length)return;
   /* 제품 3컷 카드면 남은 칸부터 채우고, 나머지는 다음 카드로 */
   const targets=[];let idx=cur;const c0=S.cards[cur];if(isSlotted(c0)){const nC=c0.mg?multiRects(c0).length:3;for(let j=c0.si||0;j<nC;j++)targets.push(c0.slots[j]);idx++}
@@ -2169,25 +2212,27 @@ $("applyBtn").onclick=()=>{try{const {d,warns}=parseKit($("code").value);applyKi
 let downloads=null;
 const blobOf=(c,tr)=>new Promise(res=>{render(c,off,tr,false);off.toBlob(res,"image/png")});
 const base=()=>"recordroom_"+(S.id.replace(/[^0-9A-Za-z가-힣_-]+/g,"-")||"kit");
+const MAXSEC=60;
+/* 움직이는 카드 저장: 가장 긴 영상 길이에 맞추고, GIF만 있으면 3초 이상이 되게 되풀이한다. 짧은 것은 그동안 반복 */
 async function recordVideo(c,onProg){
-  const v=c.img,mime=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1.42E01E","video/mp4","video/webm;codecs=vp9,opus","video/webm"].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));
+  const mime=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1.42E01E","video/mp4","video/webm;codecs=vp9,opus","video/webm"].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));
   if(!mime)throw {code:"norec"};
-  const cv=document.createElement("canvas");cv.width=W;cv.height=H;render(c,cv,false,false);
-  const stream=cv.captureStream(30);let sound=false;
-  try{if(!v._dest){const A=window.AudioContext||window.webkitAudioContext;v._actx=new A();v._node=v._actx.createMediaElementSource(v);v._dest=v._actx.createMediaStreamDestination();v._node.connect(v._dest)}
-    await v._actx.resume();v._dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));sound=true}catch(e){}
-  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8000000}),chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-  const stopped=new Promise(r=>{rec.onstop=r});
-  recording=true;
-  try{v.pause();v.loop=false;if(v.currentTime>0.05){await new Promise(r=>{v.onseeked=r;v.currentTime=0})}v.muted=!sound;
-    rec.start(200);await v.play();
-    await new Promise(res=>{const tick=()=>{render(c,cv,false,false);onProg(Math.min(1,v.currentTime/(v.duration||1)));if(v.ended||v.paused)res();else requestAnimationFrame(tick)};tick()});
-    await new Promise(r=>setTimeout(r,150));rec.stop();await stopped}
-  finally{recording=false;v.muted=true;v.loop=true;v.play().then(kick).catch(()=>{})}
-  return {blob:new Blob(chunks,{type:mime.split(";")[0]}),ext:mime.startsWith("video/mp4")?"mp4":"webm",sound};
+  const vs=cardVids(c),gs=cardGifs(c),v=vs.slice().sort((a,b)=>(b.duration||0)-(a.duration||0))[0]||null,gd=Math.max(0,...gs.map(m=>m._gif.dur));
+  let D=v?v.duration||0:gd*Math.max(1,Math.ceil(3.2/gd-0.001));if(!isFinite(D)||!D)D=v?MAXSEC:3.3;D=v?D:Math.min(MAXSEC,D);
+  recording=true;recT=0;const was=vs.map(x=>x.paused);let sound=false;
+  try{for(const x of vs){x.pause();x.loop=x!==v;if(x.currentTime>0.05)await new Promise(r=>{const to=setTimeout(r,2500);x.onseeked=()=>{clearTimeout(to);r()};x.currentTime=0})}
+    const cv=document.createElement("canvas");cv.width=W;cv.height=H;render(c,cv,false,false);const stream=cv.captureStream(30);
+    if(v){try{if(!v._dest){const A=window.AudioContext||window.webkitAudioContext;v._actx=new A();v._node=v._actx.createMediaElementSource(v);v._dest=v._actx.createMediaStreamDestination();v._node.connect(v._dest)}
+      await v._actx.resume();v._dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));sound=true}catch(e){}v.muted=!sound}
+    const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8000000}),chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    const stopped=new Promise(r=>{rec.onstop=r});rec.start(200);await Promise.all(vs.map(x=>x===v?x.play():x.play().catch(()=>{})));const t0=performance.now();
+    await new Promise(res=>{const tick=()=>{const t=(performance.now()-t0)/1000;recT=v?v.currentTime:Math.min(t,D-0.001);render(c,cv,false,false);onProg(Math.min(1,recT/D));if(v?v.ended||v.paused:t>=D)res();else requestAnimationFrame(tick)};tick()});
+    await new Promise(r=>setTimeout(r,v?150:30));rec.stop();await stopped;stream.getVideoTracks().forEach(t=>t.stop());
+    return {blob:new Blob(chunks,{type:mime.split(";")[0]}),ext:mime.startsWith("video/mp4")?"mp4":"webm",sound}}
+  finally{recording=false;recT=null;vs.forEach((x,i)=>{x.muted=true;x.loop=true;if(!was[i]&&cardVids(S.cards[cur]||c).includes(x))x.play().then(kick).catch(()=>{});else x.pause()});kick()}
 }
 async function fileOf(c,i){
-  if(!isVid(c))return {blob:await blobOf(c,$("transparent").checked),ext:"png"};
+  if(!isAnim(c)||($("transparent").checked&&!cardVids(c).length))return {blob:await blobOf(c,$("transparent").checked),ext:"png"};
   return recordVideo(c,p=>say("saveStatus",(i+1)+"번 카드 영상 만드는 중… "+Math.round(p*100)+"% (이 화면을 켜 둔 채 기다려 주세요)"));
 }
 function noPhotoWarn(){const n=S.cards.filter(c=>!c.img).length;return n&&!$("transparent").checked?" 사진이 없는 카드 "+n+"장은 회색 자리 표시가 그대로 저장됩니다.":""}
@@ -2292,6 +2337,7 @@ function refineCut(src,mask,level){
 function alphaOf(cv){const d=cv.getContext("2d",{willReadFrequently:true}).getImageData(0,0,cv.width,cv.height).data,a=new Uint8Array(cv.width*cv.height);for(let i=0;i<a.length;i++)a[i]=d[i*4+3];return a}
 function applyCut(d){d.img=trimAlpha(refineCut(d.src,d._mask,d.edge??1))}
 async function cutDeco(d){
+  if(isMov(d.img)){say("stickerStatus",MOVNO,true);say("toast",MOVNO);return false}
   if(bgBusy){say("stickerStatus","앞의 누끼를 따는 중이에요. 끝난 뒤 다시 눌러 주세요.",true);return false}
   bgBusy=true;const st=t=>say("stickerStatus",t);
   try{const src=d.src||d.img,t0=performance.now();d._mask=await aiCutout(src,st);d.src=src;d.cut="ai";if(d.edge==null)d.edge=1;applyCut(d);buildDecos();paint();
@@ -2391,7 +2437,7 @@ async function doFill(mode,opt){
   let sps=opt.all&&isSlotted(c)?c.slots.map((q,i)=>q.img?fillSpot(c,i):null).filter(Boolean):[fillSpot(c)].filter(q=>q&&q.t.img);
   if(!sps.length){tell(isSlotted(c)?"먼저 이 칸에 사진을 넣어 주세요.":"먼저 사진을 올려 주세요.",true);return}
   const one=sps.length===1;let why="",done=0,last="";const jobs=[];
-  for(const sp of sps){const t=sp.t;if(isVid(t)){why="영상에는 빈 곳 채우기를 쓸 수 없어요. 사진에서만 됩니다.";continue}
+  for(const sp of sps){const t=sp.t;if(isMov(t.img)){why="빈 곳 채우기는 "+MOVNO;continue}
     if(isCutout(t.img)){why="누끼 딴 사진은 배경이 투명해서 채울 수 없어요. '원래대로' 돌린 뒤 채워 주세요.";continue}
     const redo=mode!=="auto"&&fillOk(t),wh=opt.whole||(redo&&t.orig.whole);const keep=redo?{img:t.img,orig:t.orig,px:t.px,py:t.py,zoom:t.zoom,ox:t.ox,oy:t.oy}:null;if(redo)fillBack(t);
     const scene=photoLayer(fillSpot(c,sp.slot?c.slots.indexOf(t):null),wh);
@@ -2612,14 +2658,16 @@ function reelMime(){if(typeof MediaRecorder==="undefined")return null;for(const 
 $("reelGo").onclick=async()=>{if(reelBusy)return;const mime=reelMime(),probe=document.createElement("canvas");
   if(mime===null||!probe.captureStream){say("reelStatus","이 브라우저는 기기 안에서 영상을 만들 수 없어요. 사파리 최신 버전이나 크롬에서 열어 주세요.",true);return}
   const r=$("reelRatio").querySelector("[aria-pressed=true]").dataset.r,per=+$("reelSec").querySelector("[aria-pressed=true]").dataset.s,RW=1080,RH=r==="916"?1920:1350,oy=(RH-H)/2,fade=0.32;
-  reelBusy=true;$("reelGo").disabled=true;$("reelSave").hidden=true;$("reelPrev").hidden=true;reelBlob=null;say("reelStatus","카드를 준비하는 중…");
+  reelBusy=true;recording=true;$("reelGo").disabled=true;$("reelSave").hidden=true;$("reelPrev").hidden=true;reelBlob=null;say("reelStatus","카드를 준비하는 중…");
   try{const frames=S.cards.map(c=>{const cv=document.createElement("canvas");cv.width=W;cv.height=H;render(c,cv,false,false);return cv});
     const cv=document.createElement("canvas");cv.width=RW;cv.height=RH;const x=cv.getContext("2d");
     const blurBg=frames.map(f=>{if(r!=="916")return null;const b=document.createElement("canvas");b.width=RW/4;b.height=RH/4;const bx=b.getContext("2d");const sc=Math.max(b.width/W,b.height/H);bx.filter="blur(6px)";bx.drawImage(f,(b.width-W*sc)/2,(b.height-H*sc)/2,W*sc,H*sc);bx.filter="none";bx.fillStyle="rgba(0,0,0,.35)";bx.fillRect(0,0,b.width,b.height);return b});
     const drawCard=(i,p,alpha)=>{const f=frames[i];x.globalAlpha=alpha;if(blurBg[i]){x.imageSmoothingQuality="high";x.drawImage(blurBg[i],0,0,RW,RH)}
       const z=1+0.06*p,dir=i%2?1:-1,dx=dir*18*p,cw=W*z,ch=H*z;x.save();x.beginPath();x.rect(0,oy,RW,H);x.clip();x.drawImage(f,(RW-cw)/2+dx,oy+(H-ch)/2-8*p,cw,ch);x.restore();x.globalAlpha=1};
     const n=frames.length,total=n*per;
-    const paintAt=t=>{const i=Math.min(n-1,Math.floor(t/per)),p=Math.min(1,(t-i*per)/per);x.fillStyle="#000";x.fillRect(0,0,RW,RH);drawCard(i,(i*per+p*per)/(per+fade),1);
+    const live=S.cards.map(isAnim),begun=new Set(),roll=(i,at)=>{if(!live[i])return;const c=S.cards[i];if(!begun.has(i)){begun.add(i);for(const v of cardVids(c)){try{v.currentTime=0}catch(e){}v.play().catch(()=>{})}}recT=at;render(c,frames[i],false,false)};
+    const paintAt=t=>{{const i=Math.min(n-1,Math.floor(t/per)),q=t-i*per;roll(i,q+(i?fade:0));if(i<n-1&&q>per-fade)roll(i+1,q-(per-fade))}
+      const i=Math.min(n-1,Math.floor(t/per)),p=Math.min(1,(t-i*per)/per);x.fillStyle="#000";x.fillRect(0,0,RW,RH);drawCard(i,(i*per+p*per)/(per+fade),1);
       const into=t-i*per;if(i<n-1&&into>per-fade){const q=(into-(per-fade))/fade;drawCard(i+1,(into-(per-fade))/(per+fade),q*q*(3-2*q))}};
     paintAt(0);const stream=cv.captureStream(30),rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:10e6}:{videoBitsPerSecond:10e6}),chunks=[];
     rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
@@ -2631,7 +2679,7 @@ $("reelGo").onclick=async()=>{if(reelBusy)return;const mime=reelMime(),probe=doc
     const v=$("reelPrev");if(v.src)URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(reelBlob);v.hidden=false;v.play().catch(()=>{});$("reelSave").hidden=false;
     say("reelStatus","완성! "+n+"장 · "+total.toFixed(1)+"초 · "+(type.includes("mp4")?"MP4":"WebM")+(type.includes("webm")?" (아이폰 사진첩은 MP4만 열려요 — 사파리에서 만들면 MP4로 나와요)":""))}
   catch(e){say("reelStatus","영상을 만들지 못했어요. 다시 한 번 눌러 주세요."+(e&&e.message&&e.message!=="empty"?" ("+e.message+")":""),true)}
-  finally{reelBusy=false;$("reelGo").disabled=false}};
+  finally{reelBusy=false;recording=false;recT=null;for(const c of S.cards)for(const v of cardVids(c))v.pause();$("reelGo").disabled=false;paint();showMedia()}};
 $("reelSave").onclick=async()=>{if(!reelBlob)return;const ext=reelBlob.type.includes("mp4")?"mp4":"webm",name=(S.id||$("kid").value||"recordroom")+"-reel."+ext,file=new File([reelBlob],name,{type:reelBlob.type});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});say("reelStatus","공유 시트에서 '비디오 저장'을 누르면 사진첩에 들어가요");return}}catch(e){if(e&&e.name==="AbortError")return}
   const a=document.createElement("a");a.href=URL.createObjectURL(reelBlob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);say("reelStatus","'"+name+"' 파일로 받았어요")};
@@ -2660,7 +2708,7 @@ async function fillOutroPhotos(){let o;try{o=await kv.get("outroPhoto")}catch(e)
   let n=0;for(const c of S.cards)if(c.type==="outro"&&!c.img){if(await loadMedia(c,o.blob)){c.px=o.px;c.py=o.py;c.zoom=o.zoom;if(typeof o.dim==="number")c.dim=o.dim;n++}}
   if(n)buildAll()}
 $("outroSave").onclick=async()=>{const c=S.cards[cur];if(!c.img||isVid(c)){say("mediaStatus","먼저 마무리 카드에 사진을 올려 주세요. 영상은 고정할 수 없어요.",true);return}
-  const blob=await new Promise(r=>c.img.toBlob(r,"image/jpeg",0.92));
+  const blob=isGif(c.img)?c.img._blob:await new Promise(r=>c.img.toBlob(r,"image/jpeg",0.92));
   try{await kv.set("outroPhoto",{blob,px:c.px,py:c.py,zoom:c.zoom,dim:c.dim});say("mediaStatus","고정했어요. 새 마무리 카드에 이 사진이 자동으로 들어가요.")}
   catch(e){say("mediaStatus","이 브라우저에는 사진을 저장할 수 없어요.",true)}};
 $("outroClear").onclick=async()=>{try{await kv.del("outroPhoto")}catch(e){}say("mediaStatus","고정 사진을 지웠어요.")};
@@ -2828,7 +2876,7 @@ let DOCK_TOOLS=[],DECO_CLIP=null;
 function edgeColor(im){const t=document.createElement("canvas"),n=64;t.width=n;t.height=n;const x=t.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0,n,n);const d=x.getImageData(0,0,n,n).data;let r=0,g=0,b=0,k=0;
   for(let i=0;i<n;i++)for(const [px,py] of [[i,0],[i,n-1],[0,i],[n-1,i]]){const o=(py*n+px)*4;if(d[o+3]<20)continue;r+=d[o];g+=d[o+1];b+=d[o+2];k++}
   if(!k)return "#ffffff";const h=v=>Math.round(v/k).toString(16).padStart(2,"0");return "#"+h(r)+h(g)+h(b)}
-async function cellCut(mode,all){const c=S.cards[cur],qs=all?c.slots.slice(0,multiRects(c).length).filter(q=>q.img&&!isVid(q)):[ph(c)].filter(q=>q&&q.img&&!isVid(q));if(!qs.length){say("toast","먼저 칸에 사진을 넣어 주세요");return}
+async function cellCut(mode,all){const c=S.cards[cur],qs=all?c.slots.slice(0,multiRects(c).length).filter(q=>q.img&&!isMov(q.img)):[ph(c)].filter(q=>q&&q.img&&!isMov(q.img));if(!qs.length){say("toast",ph(c)&&isMov(ph(c).img)?MOVNO:"먼저 칸에 사진을 넣어 주세요");return}
   let n=0;for(const q of qs){const src=q.src||q.img;try{say("toast",(qs.length>1?(++n)+"/"+qs.length+" ":"")+"누끼 따는 중…");
       const mask=mode==="ai"?await aiCutout(src,t=>say("toast",(qs.length>1?n+"/"+qs.length+" ":"")+t)):alphaOf(removeFlatBg(src,34));q.src=src;q.img=refineCut(src,mask,1);delete q.fillc;drawSoon()}
     catch(e){console.error(e);say("toast","누끼를 따지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.");break}}
@@ -2851,7 +2899,7 @@ function renderDock(){const dt=$("dtools");if(!dt)return;let tools=TOOLS[dockCat
     {const mv=tools.filter(t=>t.k==="ddup"||t.k==="dcopy");if(mv.length){tools=tools.filter(t=>!mv.includes(t));const at=tools[0]&&(tools[0].k==="dedit"||tools[0].k==="medit")?1:0;tools.splice(at,0,...mv)}}
     if(dockTool&&!tools.some(t=>t.k===dockTool))dockTool=null}
   if(dockCat==="photo"&&S&&S.cards[cur]&&S.cards[cur].type!=="grid"){const c=S.cards[cur];
-    const setMg=k=>{if(!k){delete c.mg;c.si=0;paint();renderDock();return}if(k==="free")toFree(c);if(k==="col")toCol(c);if(k==="free"||k==="col")dockTool=k==="free"?"lay":"boxes";if(!c.mg){c.slots=c.slots&&c.slots.length>=9?c.slots:newSlots();if(c.img&&!isVid(c)&&!c.slots.some(q=>q.img))c.slots[0].img=c.img;c.si=0;c.fit=c.fit||"contain"}c.mg=k;ensureSlots(c,multiRects(c).length);if((c.si||0)>=multiRects(c).length)c.si=0;paint();renderDock();layoutSoon()};
+    const setMg=k=>{if(!k){delete c.mg;c.si=0;paint();renderDock();return}if(k==="free")toFree(c);if(k==="col")toCol(c);if(k==="free"||k==="col")dockTool=k==="free"?"lay":"boxes";if(!c.mg){c.slots=c.slots&&c.slots.length>=9?c.slots:newSlots();if(c.img&&!c.slots.some(q=>q.img))c.slots[0].img=c.img;c.si=0;c.fit=c.fit||"contain"}c.mg=k;ensureSlots(c,multiRects(c).length);if((c.si||0)>=multiRects(c).length)c.si=0;paint();renderDock();layoutSoon()};
     const mgTool={k:"layout",l:"사진 격자",ic:"grid",...chipsFrom([["끄기",()=>setMg(null),()=>!c.mg]].concat(Object.keys(LAYOUTS).map(k=>[k==="2x1"?"좌우 반반":k==="1x2"?"위아래 반반":k[0]==="h"?"큰 1 + 작은 "+k[1]:k.replace("x"," × "),()=>setMg(k),()=>c.mg===k]),[["자유 분할",()=>setMg("free"),()=>c.mg==="free"],["자유 배치",()=>setMg("col"),()=>c.mg==="col"]],myGrids().map(g=>["★ "+g.name,()=>{applyGrid(c,g.d);paint();renderDock();renderCtl();say("toast","'"+g.name+"' 격자를 적용했어요")},()=>false])))};
     if(c.mg)tools=[tools[0],tools[1],tools.find(t=>t.k==="fillx"),mgTool,c.mg==="free"?{k:"lay",l:"칸 나누기",ic:"grid",type:"lay"}:c.mg==="col"?{k:"boxes",l:"상자 배치",ic:"grid",type:"boxes"}:null,c.mg==="col"?{k:"sord",l:"칸 앞뒤 순서",ic:"stack",type:"sord"}:null,{k:"gpos",l:"격자 크기·위치",ic:"move",type:"gpos"},{k:"mygrid",l:"내 격자 저장",ic:"save",type:"mygrid"},{k:"mfit",l:"맞춤",ic:"fit",...chipsFrom([["전체 보이게",()=>{c.fit="contain";for(const q of c.slots){q.px=50;q.py=50;q.zoom=100}paint()},()=>c.fit!=="cover"],["꽉 채우기",()=>{c.fit="cover";for(const q of c.slots){q.px=50;q.py=50;q.zoom=100}paint()},()=>c.fit==="cover"]])},
       (c.mg[0]==="h"?{k:"gh2",l:"큰 칸 높이",ic:"height",type:"cslider",key:"gh2",min:30,max:85,def:62,unit:"%"}:null),{k:"gz",l:"사진 크기",ic:"zoom",type:"cslider",key:"gz",min:30,max:200,def:100,unit:"%"},...(c.mg==="col"?[]:[{k:"gx",l:"좌우 간격",ic:"ls",type:"cslider",key:"gx",min:0,max:160,def:24,unit:""},{k:"gy",l:"상하 간격",ic:"lh",type:"cslider",key:"gy",min:0,max:160,def:24,unit:""}]),{k:"gm",l:"바깥 여백",ic:"fit",type:"margin"},tools.find(t=>t.k==="zoom"),{k:"cfill",l:"칸 배경 채우기",ic:"magic",...chipsFrom([["이 칸",()=>{const q=ph(c);if(q.img){q.fillc=edgeColor(q.src&&!q.fillc?q.img:q.img);paint()}},()=>!!ph(c).fillc],["모든 칸",()=>{for(const q of c.slots.slice(0,multiRects(c).length))if(q.img&&!isVid(q))q.fillc=edgeColor(q.img);paint()}],["채우기 빼기",()=>{for(const q of c.slots)delete q.fillc;paint()}]])},

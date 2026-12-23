@@ -706,7 +706,7 @@ const TYPES={
   qa:{label:"질문·정보",dim:85,fields:[["q","질문 제목",0],["text","설명",1],["note","작은 주석 (줄바꿈 가능)",1]]},
   bal:{label:"밸런스 게임",dim:0,fields:[["q","질문 (최대 2줄)",1],["a","선택지 A",1],["b","선택지 B",1],["foot","아래 가운데 글",0]],def:{q:"[Q1] 여기에 질문을 입력하세요",a:"A. 첫 번째 선택지",b:"B. 두 번째 선택지",foot:"RecordRoom"}},
   /* 목록에서 바로 고르는 크리스마스 버전: 실제로는 bal 카드의 lv B */
-  balx:{label:"밸런스 게임 · 크리스마스",dim:0,fields:[["q","질문 (최대 2줄)",1],["a","선택지 A",1],["b","선택지 B",1],["foot","아래 가운데 글",0]],def:{q:"[Q1] 여기에 질문을 입력하세요",a:"A. 첫 번째 선택지",b:"B. 두 번째 선택지",foot:"RecordRoom"}},
+  balx:{label:"밸런스 게임 · 크리스마스",dim:0,fields:[["q","질문 (최대 2줄)",1],["a","선택지 A",1],["b","선택지 B",1],["foot","아래 가운데 글",0]],def:{q:"[Q1] 여기에 질문을 입력하세요",a:"첫 번째 선택지",b:"두 번째 선택지",foot:"RecordRoom"}},
   rnd:{label:"ROUND 대결",dim:0,fields:[["num","ROUND 번호",0],["q","질문 (한 줄)",0],["a","선택지 A",1],["b","선택지 B",1],["vs","가운데 글",0],["foot","아래 가운데 글",0]],def:{num:"ROUND 01",q:"하나만 고른다면?",a:"첫 번째 선택지",b:"두 번째 선택지",vs:"VS",foot:"RecordRoom"}},
   rndr:{label:"ROUND 결과",dim:0,fields:[["title","제목",0],["q","제목 아래 한 줄",0],["ac","A 조건",0],["at","A 유형 이름",0],["ad","A 설명",1],["bc","B 조건",0],["bt","B 유형 이름",0],["bd","B 설명",1],["cta","댓글 안내",0],["foot","아래 가운데 글",0]],def:{title:"RESULT",q:"더 많이 고른 쪽이 내 스타일",ac:"A가 3개 이상",at:"포인트파",ad:"하나만 달라도\n분위기가 바뀌는 사람",bc:"B가 3개 이상",bt:"차분파",bd:"오래 입을 옷을\n먼저 고르는 사람",cta:"댓글에 AABAB처럼 남겨 주세요",foot:"RecordRoom"}},
   product:{label:"제품",dim:78,fields:[["brand","브랜드",0],["name","제품명",0],["price","가격",0]]},
@@ -1380,14 +1380,17 @@ function drawLookbook(ctx,c){const ink="#141414",o=(size,field,x)=>Object.assign
 const BAL={A:{bg:"#FFFFFF",bar:"#E7DDF3",ln:"#242424"},B:{bg:"#FAFAF9",bar:"#B0302F",ln:"#AF3937"}},
   BAL_BOX=[{x:78,y:371,w:448,h:448},{x:554,y:371,w:448,h:448}].map(b=>({x:b.x/1.08,y:b.y/1.35,w:b.w/1.08,h:b.h/1.35}));
 const KNIT=["textures/knit-top.jpg","textures/knit-bottom.jpg"].map(u=>{const m=new Image();m.onload=()=>{if(S)paint()};m.src=u;return m});
-/* 크리스마스 배치: 질문·사진·선택지 양끝을 모두 78~1002에 맞추고, 니트 띠와의 간격(103)과 칸 사이 간격(80)을 고르게 */
-const BALX_BOX=[78,554].map(x=>({x:x/1.08,y:419/1.35,w:448/1.08,h:448/1.35}));
-function balFix(c){if(c.type!=="bal"||!c.boxes||c.mg!=="col")return;const X=c.lv==="B",from=X?BAL_BOX:BALX_BOX,to=X?BALX_BOX:BAL_BOX;
-  if(c.boxes.length===2&&c.boxes.every((b,i)=>["x","y","w","h"].every(k=>Math.abs(b[k]-from[i][k])<.6)))c.boxes=to.map(b=>({...b}))}
+/* 크리스마스 배치: 질문 바 없이 큰 사진 두 칸(448×672, 2:3) + 윗변에 걸친 A·B 동그라미 + 선택지. 양끝은 모두 78~1002 */
+const balBx=(y,h)=>[78,554].map(x=>({x:x/1.08,y:y/1.35,w:448/1.08,h:h/1.35})),BALX_BOX=balBx(242,672),BALX_OLD=balBx(419,448);
+function balFix(c){if(c.type!=="bal"||!c.boxes||c.mg!=="col"||c.boxes.length!==2)return;const X=c.lv==="B",to=X?BALX_BOX:BAL_BOX,is=q=>c.boxes.every((b,i)=>["x","y","w","h"].every(k=>Math.abs(b[k]-q[i][k])<.6));
+  if([BAL_BOX,BALX_BOX,BALX_OLD].some(q=>q!==to&&is(q))){c.boxes=to.map(b=>({...b}));c.fit=X?"cover":"contain"}}
+/* 크리스마스 버전엔 질문 칸이 안 보이므로 글 고치기 목록에서도 뺀다(쓴 질문은 남아 있어 기본 버전으로 돌아가면 다시 나옴) */
+const fieldsOf=c=>TYPES[c.type].fields.filter(x=>!(c.type==="bal"&&c.lv==="B"&&x[0]==="q"));
+const BAL_AB={a:["A. 첫 번째 선택지","첫 번째 선택지"],b:["B. 두 번째 선택지","두 번째 선택지"]};
 function t0bal(o){if(!o||typeof o!=="object")return null;const z={};for(const k of ["bar","ln"])if(/^#[0-9a-f]{6}$/i.test(o[k]||""))z[k]=o[k];if(o.off)z.off=1;return Object.keys(z).length?z:null}
 const balV=c=>c.lv==="B"?"B":"A",balC=(c,k)=>(c.bal&&c.bal[k])||BAL[balV(c)][k];
 /* 버전 바꾸기: 글·사진·직접 고른 색은 그대로, 바탕색은 기본값 그대로일 때만 새 버전 색으로 */
-function setBalVer(c,v){const o=balV(c);if(o===v)return;if(!c.bg||String(c.bg).toUpperCase()===BAL[o].bg)c.bg=BAL[v].bg;c.lv=v}
+function setBalVer(c,v){const o=balV(c);if(o===v)return;if(!c.bg||String(c.bg).toUpperCase()===BAL[o].bg)c.bg=BAL[v].bg;c.lv=v;for(const k in BAL_AB){const [x,y]=BAL_AB[k],f=v==="B"?x:y,t=v==="B"?y:x;if(c.f&&c.f[k]===f)c.f[k]=t}balFix(c)}
 function drawBalBack(ctx,c){ctx.save();shadow(ctx,false);
   /* 수빈 시안의 니트 띠: 흰 바탕 그림을 곱하기로 얹어 바탕색을 바꿔도 이어진다 */
   if(balV(c)==="B"&&!(c.bal&&c.bal.off)){ctx.save();ctx.globalCompositeOperation="multiply";if(KNIT[0].naturalWidth)ctx.drawImage(KNIT[0],0,0,W,135);if(KNIT[1].naturalWidth)ctx.drawImage(KNIT[1],0,H-170,W,170);ctx.restore()}
@@ -1398,13 +1401,14 @@ function drawBal(ctx,c,sel){const ink="#242424",X=balV(c)==="B",ln=balC(c,"ln"),
   const rbox=(x,y,w,h,fill)=>{ctx.save();shadow(ctx,false);if(fill){ctx.fillStyle=fill;rr(ctx,x,y,w,h,14);ctx.fill()}ctx.strokeStyle=ln;ctx.lineWidth=4;rr(ctx,x+2,y+2,w-4,h-4,12);ctx.stroke();ctx.restore()};
   multiRects(c).forEach(r=>{if(!X)return box(r.x,r.y,r.w,r.h);ctx.save();ctx.fillStyle=c.bg||"#FFFFFF";ctx.beginPath();ctx.rect(r.x-1,r.y-1,r.w+2,r.h+2);const q=14,x=r.x,y=r.y,w=r.w,h=r.h;ctx.moveTo(x+q,y);ctx.arcTo(x+w,y,x+w,y+h,q);ctx.arcTo(x+w,y+h,x,y+h,q);ctx.arcTo(x,y+h,x,y,q);ctx.arcTo(x,y,x+w,y,q);ctx.closePath();ctx.fill("evenodd");ctx.restore();rbox(x,y,w,h)});
   /* 상자 가운데 글: 두 줄까지는 그대로, 넘치면 두 줄에 맞을 때까지 글자를 줄인다 */
-  const cell=(f,x,y,w,h,size,lh0,pad,wt,fill,col,grow)=>{const blank=sel&&!plain(c.f[f]||"").trim()?(f==="q"?"질문을 입력하세요":f.toUpperCase()+". 선택지를 입력하세요"):"";let sz=size*fz(f),ls;for(let i=0;i<30;i++){font(ctx,fw(f,wt),sz,"b");ls=rich(ctx,blank?blank:c.f[f],w-pad*2);if(ls.length<=2||sz<size*.45)break;sz*=.94}
+  const cell=(f,x,y,w,h,size,lh0,pad,wt,fill,col,grow)=>{const blank=sel&&!plain(c.f[f]||"").trim()?(f==="q"?"질문을 입력하세요":(X?"":f.toUpperCase()+". ")+"선택지를 입력하세요"):"";let sz=size*fz(f),ls;for(let i=0;i<30;i++){font(ctx,fw(f,wt),sz,"b");ls=rich(ctx,blank?blank:c.f[f],w-pad*2);if(ls.length<=2||sz<size*.45)break;sz*=.94}
     const lh=lh0*sz/size*LH(f),ex=grow&&ls.length>1?(ls.length-1)*lh:0,bh=h+ex,by=y-ex/2,of=OFF(f);(X?rbox:box)(x+of.x,by+of.y,w,bh,fill);
     const al=tyOf(f).al||"center",ax=al==="left"?x+pad:al==="right"?x+w-pad:x+w/2;
     /* 빈칸은 편집 화면에서만 흐린 안내 글을 보여 눌러 고칠 수 있게 */
     ctx.save();if(blank)ctx.globalAlpha=.45;drawRich(ctx,ls,ax,fbl(by+(bh-ls.length*lh)/2,lh,sz,ff(f)),lh,{size:sz,align:al,fixAl:true,field:f,color:col,shadow:false});ctx.restore()};
   const bar=balC(c,"bar"),n=i=>parseInt(bar.slice(i,i+2),16),dark=(n(1)*299+n(3)*587+n(5)*114)/1000<140;
-  if(X){cell("q",78,231,924,108,47,52,20,700,bar,dark?"#FFFFFF":ink,true);cell("a",78,947,448,136,39*k,54,18,500,"#FFFFFF",ink);cell("b",554,947,448,136,39*k,54,18,500,"#FFFFFF",ink)}
+  if(X){cell("a",78,978,448,136,39*k,54,18,500,"#FFFFFF",ink);cell("b",554,978,448,136,39*k,54,18,500,"#FFFFFF",ink);
+    multiRects(c).slice(0,2).forEach((r,i)=>{const cx=r.x+r.w/2,cy=r.y+2;ctx.save();shadow(ctx,false);ctx.beginPath();ctx.arc(cx,cy,42,0,Math.PI*2);ctx.fillStyle=bar;ctx.fill();ctx.lineWidth=6;ctx.strokeStyle=c.bg||"#FFFFFF";ctx.stroke();font(ctx,700,44,"x");ctx.fillStyle=dark?"#FFFFFF":ink;TC(ctx,i?"B":"A",cx,cy+16);ctx.restore()})}
   else{cell("q",96,183,888,108,47,52,20,700,bar,dark?"#FFFFFF":ink,true);
   cell("a",88,913,428,136,39*k,54,18,500,"#FFFFFF",ink);cell("b",564,913,428,136,39*k,54,18,500,"#FFFFFF",ink)}
   {let sz=26*fz("foot"),ls;for(let i=0;i<20;i++){font(ctx,fw("foot",600),sz,"b");ls=rich(ctx,c.f.foot,860);if(!X||!ls.length||(ls.length<2&&ls[0].width<=212))break;sz*=.93}
@@ -1684,7 +1688,7 @@ function buildStrip(){hideFT();hideThumbMenu();
 function buildFields(){
   const c=S.cards[cur],box=$("fields");box.textContent="";
   $("cardTitle").textContent=(cur+1)+"번 카드";$("typeSel").value=typeKey(c);
-  for(const [k,lab,area] of TYPES[c.type].fields){
+  for(const [k,lab,area] of fieldsOf(c)){
     const l=document.createElement("label");l.htmlFor="f-"+k;l.textContent=lab;
     const el=document.createElement(area?"textarea":"input");if(!area)el.type="text";el.id="f-"+k;el.value=c.f[k];el.dataset.fmt="1";
     el.oninput=()=>{c.f[k]=el.value;S.sample=false;$("sampleTag").hidden=true;paint()};l.append(el);box.append(l);
@@ -2729,7 +2733,7 @@ const TOOLS={
   {k:"rm",l:"사진 빼기",ic:"trash",act:clickId("rmPhoto")},
   {k:"more",l:"전체 설정",ic:"more",act:()=>openSheet("photo","full")}],
  text:[
-  {k:"edit",l:"글 고치기",ic:"edit",act:()=>{const c=S.cards[cur],fs=TYPES[c.type].fields;if(WIDE.matches||!fs.length){openSheet("text","text");return}openField(fs.find(x=>plain(c.f[x[0]]||"").trim())?.[0]||fs[0][0])}},
+  {k:"edit",l:"글 고치기",ic:"edit",act:()=>{const c=S.cards[cur],fs=fieldsOf(c);if(WIDE.matches||!fs.length){openSheet("text","text");return}openField(fs.find(x=>plain(c.f[x[0]]||"").trim())?.[0]||fs[0][0])}},
   {k:"tcol",l:"글자색",ic:"color",type:"chipsDyn",get:()=>{const c=S.cards[cur],set=v=>{if(v)c.tc=v;else delete c.tc;S.sample=false;paint()};
     return [["기본",()=>set(null),()=>!c.tc]].concat(TC_SW.map(([n,v])=>[n,()=>set(v),()=>c.tc===v]),[[S.hl&&!TC_SW.some(x=>x[1]===S.hl)?"포인트색":"",()=>set(S.hl),()=>c.tc===S.hl]].filter(x=>x[0]),[[c.tc&&!TC_SW.some(x=>x[1]===c.tc)&&c.tc!==S.hl?"직접 고른 색 ✓":"직접 고르기…",()=>pickColor(c.tc||"#ffffff",v=>{set(v);renderCtl()}),()=>!!c.tc&&!TC_SW.some(x=>x[1]===c.tc)&&c.tc!==S.hl]])}},
   {k:"tsh",l:"글 그림자",ic:"soft",type:"chipsDyn",get:()=>{const c=S.cards[cur],set=v=>{if(v==null)delete c.tsh;else c.tsh=v;S.sample=false;paint()};return [["기본",()=>set(null),()=>typeof c.tsh!=="boolean"],["켜기",()=>set(true),()=>c.tsh===true],["끄기",()=>set(false),()=>c.tsh===false]]}},
@@ -2855,7 +2859,7 @@ function renderTy(box,t){const seg=document.createElement("div");seg.className="
   const v=document.createElement("span");v.className="dv";v.textContent=R.show(q[t.key]);
   r.oninput=()=>{cardTy(S.cards[cur],tyRole)[t.key]=+r.value;v.textContent=R.show(+r.value);S.sample=false;drawSoon()};r.onchange=()=>{tyClean(S.cards[cur]);paint();if(typeof ftSync==="function")ftSync()};
   r.ondblclick=()=>{setTy(tyRole,t.key,TY0[t.key]);renderCtl()};box.append(r,v)}
-const PREVIEW_F={balx:{q:"[Q1] 둘 중 하나만?",a:"A. 이쪽",b:"B. 저쪽",foot:"RecordRoom"},rnd:{num:"ROUND 01",q:"하나만 고른다면?",a:"이쪽",b:"저쪽",vs:"VS",foot:"RecordRoom"},rndr:{title:"RESULT",q:"내 스타일은?",ac:"A가 3개 이상",at:"포인트파",ad:"결과 설명",bc:"B가 3개 이상",bt:"차분파",bd:"결과 설명",cta:"댓글에 AABAB",foot:"RecordRoom"},bal:{q:"[Q1] 둘 중 하나만?",a:"A. 이쪽",b:"B. 저쪽",foot:"RecordRoom"},story:{title:"STORY",text:"제목 아래 실선, 본문,\n그리고 사진 두 장."},chat:{app:"ChatAi",you:"You",q:"이거 뭐야?",ai:"ChatAi",a:"정답은 여기",foot:"©2026 RecordRoom.mag"},sig:{title:"SIGNATURE",label:"NAME",name:"제품 이름",text:"검정 바탕 액자와 이름 줄."},lookbook:{title:"ITEM NAME",spec:"COLLECTION\nCOLOR SILVER",text:"아래 왼쪽 이름·정보,\n\n오른쪽 설명 두 문단."},catalog:{title:"Product Name",list:"위 명조 제목\n점 목록\n사진 두 장",label:"Sizes:",value:"S M L"},look01:{title:"BRAND",text:"큰 사진 1 + 디테일 2",label:"Accessories:",sub:"아래 설명"},look02:{title:"LOOK 2",text:"왼쪽 글 · 오른쪽 사진",label:"styling :",list:"큰 사진 1\n아래 사진 2"},looks:{num:"LOOK 01",title:"BRAND",label:"Item / Collection",text:"사진 3장 · TYPE A/B",foot:"RECORDROOM.MAG"},lk1:{title:"브랜드명",label:"소제목",text:"사진 4칸",foot:"RecordRoom"},lk2:{title:"브랜드명",label:"소제목",text:"사진 3칸",foot:"RecordRoom"},cap1:{mast:"RecordRoom",text:"사진 전체 + 아래 캡션",credit:"출처"},cap2:{mast:"RecordRoom",title:"풀블리드 사진",text:"아래 제목·본문"},rtext:{date:"Dec 1st, 2026",label:"Editorial Pick",code:"#RRM1201",text:"점선 아래부터\n글이 바로 들어가요.\n사진 없이 이야기만\n길게 쓸 때 좋아요."},receipt:{date:"Dec 1st, 2026",label:"Editorial Pick",code:"#RRM1201",name:"제품 이름",price:"가격",text:"제품 이야기가 영수증처럼\n들어가요."},edit:{kicker:"FASHION NOTE",title:"명조 리드가\n두 줄로",text:"본문은 명조 30px, 행간 145%로 들어가요.",folio:"RECORDROOM.MAG"},frame:{text:"사진 아래 글이\n들어가요"},cover:{sub:"작은 줄",title:"제목이\n들어가요"},body:{text:"본문이 이렇게\n들어가요"},qa:{q:"질문 제목",text:"설명이 들어가요",note:"*주석"},product:{brand:"BRAND",name:"제품명",price:"00,000원"},intro:{title:"제목",text:"가운데 글이\n들어가요"},split:{title:"제목",text:"본문이 들어가요"}};
+const PREVIEW_F={balx:{q:"[Q1] 둘 중 하나만?",a:"이쪽",b:"저쪽",foot:"RecordRoom"},rnd:{num:"ROUND 01",q:"하나만 고른다면?",a:"이쪽",b:"저쪽",vs:"VS",foot:"RecordRoom"},rndr:{title:"RESULT",q:"내 스타일은?",ac:"A가 3개 이상",at:"포인트파",ad:"결과 설명",bc:"B가 3개 이상",bt:"차분파",bd:"결과 설명",cta:"댓글에 AABAB",foot:"RecordRoom"},bal:{q:"[Q1] 둘 중 하나만?",a:"A. 이쪽",b:"B. 저쪽",foot:"RecordRoom"},story:{title:"STORY",text:"제목 아래 실선, 본문,\n그리고 사진 두 장."},chat:{app:"ChatAi",you:"You",q:"이거 뭐야?",ai:"ChatAi",a:"정답은 여기",foot:"©2026 RecordRoom.mag"},sig:{title:"SIGNATURE",label:"NAME",name:"제품 이름",text:"검정 바탕 액자와 이름 줄."},lookbook:{title:"ITEM NAME",spec:"COLLECTION\nCOLOR SILVER",text:"아래 왼쪽 이름·정보,\n\n오른쪽 설명 두 문단."},catalog:{title:"Product Name",list:"위 명조 제목\n점 목록\n사진 두 장",label:"Sizes:",value:"S M L"},look01:{title:"BRAND",text:"큰 사진 1 + 디테일 2",label:"Accessories:",sub:"아래 설명"},look02:{title:"LOOK 2",text:"왼쪽 글 · 오른쪽 사진",label:"styling :",list:"큰 사진 1\n아래 사진 2"},looks:{num:"LOOK 01",title:"BRAND",label:"Item / Collection",text:"사진 3장 · TYPE A/B",foot:"RECORDROOM.MAG"},lk1:{title:"브랜드명",label:"소제목",text:"사진 4칸",foot:"RecordRoom"},lk2:{title:"브랜드명",label:"소제목",text:"사진 3칸",foot:"RecordRoom"},cap1:{mast:"RecordRoom",text:"사진 전체 + 아래 캡션",credit:"출처"},cap2:{mast:"RecordRoom",title:"풀블리드 사진",text:"아래 제목·본문"},rtext:{date:"Dec 1st, 2026",label:"Editorial Pick",code:"#RRM1201",text:"점선 아래부터\n글이 바로 들어가요.\n사진 없이 이야기만\n길게 쓸 때 좋아요."},receipt:{date:"Dec 1st, 2026",label:"Editorial Pick",code:"#RRM1201",name:"제품 이름",price:"가격",text:"제품 이야기가 영수증처럼\n들어가요."},edit:{kicker:"FASHION NOTE",title:"명조 리드가\n두 줄로",text:"본문은 명조 30px, 행간 145%로 들어가요.",folio:"RECORDROOM.MAG"},frame:{text:"사진 아래 글이\n들어가요"},cover:{sub:"작은 줄",title:"제목이\n들어가요"},body:{text:"본문이 이렇게\n들어가요"},qa:{q:"질문 제목",text:"설명이 들어가요",note:"*주석"},product:{brand:"BRAND",name:"제품명",price:"00,000원"},intro:{title:"제목",text:"가운데 글이\n들어가요"},split:{title:"제목",text:"본문이 들어가요"}};
 const prevCv=document.createElement("canvas");prevCv.width=W;prevCv.height=H;
 function typeThumb(type){const c=newCard(type,PREVIEW_F[type]);const src=ph(S.cards[cur]);if(src&&src.img&&!isVid(src)){if(c.slots)c.slots.forEach(q=>q.img=src.img);else c.img=src.img}
   const keepCC=CC;render(c,prevCv,false,false);CC=keepCC;const t=document.createElement("canvas");t.width=96;t.height=120;t.getContext("2d").drawImage(prevCv,0,0,96,120);return t}
@@ -2864,7 +2868,7 @@ function typePicker(box,lab,onPick,curType){const row=document.createElement("di
   box.classList.add("dtall");box.append(row);setTimeout(()=>{const a=row.querySelector("[aria-pressed=true]");if(a)a.scrollIntoView({inline:"center",block:"nearest"})},0)}
 function renderCtl(){{const t0=$("ftool");if(t0&&t0.parentElement===$("dctl")){t0.hidden=true;$("stage").append(t0)}}$("dctl").classList.remove("dtall");if(dockTool==="qedit"&&!(qField&&S.cards[cur]&&qField in S.cards[cur].f)){dockTool=null;qField=null}if(dockTool!=="qedit"&&$("ftool").classList.contains("docked"))hideFT();
   if(dockTool==="qedit"&&qField&&S.cards[cur]&&qField in S.cards[cur].f){const box=$("dctl"),c=S.cards[cur];box.textContent="";box.hidden=false;box.classList.add("dmemo");
-    const head=document.createElement("div");head.className="qhead";const nm=document.createElement("div");nm.className="seg";for(const [k,lab] of TYPES[c.type].fields){const b=document.createElement("button");b.textContent=lab.replace(/\s*[(—].*$/,"").replace(/ \(.*$/,"");b.setAttribute("aria-pressed",k===qField);b.onclick=()=>{paint();openField(k)};nm.append(b)}
+    const head=document.createElement("div");head.className="qhead";const nm=document.createElement("div");nm.className="seg";for(const [k,lab] of fieldsOf(c)){const b=document.createElement("button");b.textContent=lab.replace(/\s*[(—].*$/,"").replace(/ \(.*$/,"");b.setAttribute("aria-pressed",k===qField);b.onclick=()=>{paint();openField(k)};nm.append(b)}
     const done=document.createElement("button");done.className="chip";done.textContent="완료";done.onclick=()=>{const el=$("qedit");if(el)el.blur();hideFT();dockTool=null;qField=null;renderDock();paint();layoutSoon()};head.append(nm,done);
     const ta=document.createElement("textarea");ta.id="qedit";ta.className="minput";ta.rows=3;ta.dataset.fmt="1";ta.value=c.f[qField]||"";
     ta.oninput=()=>{c.f[qField]=ta.value;const o=$("f-"+qField);if(o)o.value=ta.value;S.sample=false;drawSoon();requestAnimationFrame(ftSync)};ta.onchange=ta.onblur=()=>paint();
@@ -2989,7 +2993,7 @@ $("dctl").classList.remove("dmemo");const box=$("dctl"),all=[{k:"dedit",type:"de
   if(t.type==="balc"){const c=S.cards[cur];box.classList.add("dmemo");box.append(lab);if(!c||c.type!=="bal")return;const wrap=document.createElement("div");wrap.className="pillrow";const B=balV(c)==="B",on=!(c.bal&&c.bal.off);
     const put=(k,v)=>{const o={...(c.bal||{})};if(v==null)delete o[k];else o[k]=v;if(Object.keys(o).length)c.bal=o;else delete c.bal;S.sample=false};
     if(B){const r=document.createElement("div");r.className="chips";const nm=document.createElement("span");nm.className="dl";nm.textContent="니트 띠";r.append(nm);for(const [x,v] of [["끄기",false],["켜기",true]]){const b=document.createElement("button");b.className="chip";b.textContent=x;b.setAttribute("aria-pressed",on===v);b.onclick=()=>{put("off",v?null:1);paint();renderCtl()};r.append(b)}wrap.append(r)}
-    for(const [k,x] of [["bar","질문 바"],["ln","테두리"]]){const r=document.createElement("div");r.className="chips";const l=document.createElement("label");l.className="pcol";const ci=document.createElement("input");ci.type="color";ci.value=balC(c,k);ci.setAttribute("aria-label",x+" 색");ci.oninput=()=>{put(k,ci.value);drawSoon()};ci.onchange=()=>paint();l.append(ci,x);r.append(l);wrap.append(r)}
+    for(const [k,x] of [["bar",B?"A·B 동그라미":"질문 바"],["ln","테두리"]]){const r=document.createElement("div");r.className="chips";const l=document.createElement("label");l.className="pcol";const ci=document.createElement("input");ci.type="color";ci.value=balC(c,k);ci.setAttribute("aria-label",x+" 색");ci.oninput=()=>{put(k,ci.value);drawSoon()};ci.onchange=()=>paint();l.append(ci,x);r.append(l);wrap.append(r)}
     {const r=document.createElement("div");r.className="chips";const b=document.createElement("button");b.className="chip";b.textContent="기본 색으로";b.onclick=()=>{delete c.bal;S.sample=false;paint();renderCtl()};r.append(b);wrap.append(r)}
     box.append(wrap);return}
   if(t.type==="pfx"){const c=S.cards[cur];box.classList.add("dmemo");box.append(lab);const sl=isSlotted(c)?c.slots[Math.min(c.si||0,c.slots.length-1)]:null,T=sl||c,KO=sl?"op":"pop",KB=sl?"bl":"pbl";

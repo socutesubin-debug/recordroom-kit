@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="1797573573">
+<meta name="rr-build" content="1798360372">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151517">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -784,7 +784,7 @@ function fromData(d){
     if(t!=="grid"&&c.mg==="col"&&Array.isArray(c.boxes)&&c.boxes.length){n.mg="col";n.boxes=c.boxes.slice(0,24).map(b=>({x:Math.max(-1600,Math.min(1000,+b.x||0)),y:Math.max(-1600,Math.min(1000,+b.y||0)),w:Math.max(80,Math.min(1600,+b.w||400)),h:Math.max(80,Math.min(1600,+b.h||400))}))}
     if(t!=="grid"&&(LAYOUTS[c.mg]||n.mg==="free"||n.mg==="col")){n.mg=n.mg||c.mg;for(const k of ["gsc","gsx","gsy"])if(isFinite(c[k]))n[k]=Math.max(20,Math.min(100,Math.round(+c[k])));for(const k of ["gox","goy"])if(isFinite(c[k])&&c[k])n[k]=Math.max(-1300,Math.min(1300,Math.round(+c[k])));n.slots=newSlots();ensureSlots(n,Array.isArray(c.slots)?c.slots.length:0);n.si=0;if(c.fit==="cover")n.fit="cover";if(isFinite(c.gg))n.gg=Math.max(0,Math.min(120,+c.gg));if(isFinite(c.gh2))n.gh2=Math.max(30,Math.min(85,+c.gh2));for(const k of ["gx","gy","gm","gmT","gmB","gmL","gmR"])if(isFinite(c[k]))n[k]=Math.max(0,Math.min(200,+c[k]));if(isFinite(c.gz))n.gz=Math.max(30,Math.min(200,+c.gz))}
     if(c.type==="checklist"){n.dim=0;n.decos.push({t:"memo",text:(String(raw.head||"").trim()?raw.head+"\n":"")+String(raw.item||""),x:null,y:null,s:(+c.ms||100)/100,chk:!!c.chk,hf:c.hf,hfH:c.hfH})}
-    if(Array.isArray(c.decos))for(const o of c.decos)if(o&&DECO[o.t])n.decos.push({mst:o.t==="memo"&&o.mst&&typeof o.mst==="object"?JSON.parse(JSON.stringify(o.mst)):undefined,chk:o.t==="memo"?!!o.chk:undefined,hf:typeof o.hf==="string"?o.hf:undefined,hfH:typeof o.hfH==="string"?o.hfH:undefined,t:o.t,text:String(o.text||""),x:typeof o.x==="number"?o.x:null,y:typeof o.y==="number"?o.y:null,s:typeof o.s==="number"?o.s:1,fw:+o.fw>=100&&+o.fw<=900?+o.fw:undefined,rot:+o.rot||0,st:o.st&&typeof o.st==="object"?JSON.parse(JSON.stringify(o.st)):undefined,under:o.under===2?2:o.under?1:undefined,al:["left","center","right"].includes(o.al)?o.al:undefined,ls:isFinite(o.ls)&&o.ls?Math.max(-60,Math.min(150,+o.ls)):undefined,lh:isFinite(o.lh)&&o.lh!==100?Math.max(60,Math.min(250,+o.lh)):undefined,ff:typeof o.ff==="string"&&FONTS.some(x=>x.n===o.ff)?o.ff:undefined,lo:o.lo&&typeof o.lo==="object"?(q=>{const z={};for(const k in q){const v=q[k];if(/^\d+$/.test(k)&&v&&isFinite(v.x)&&isFinite(v.y))z[k]={x:Math.max(-2000,Math.min(2000,+v.x)),y:Math.max(-2000,Math.min(2000,+v.y))}}return Object.keys(z).length?z:undefined})(o.lo):undefined,pl:o.pl&&typeof o.pl==="object"?(q=>{const z={},hx=v=>/^#[0-9a-f]{6}$/i.test(v||"");for(const k of ["bg","tc","sc"])if(hx(q[k]))z[k]=q[k];if(typeof q.so==="boolean")z.so=q.so;if(isFinite(q.sw)&&q.sw!==null)z.sw=Math.max(0,Math.min(20,+q.sw));return z})(o.pl):undefined});
+    if(Array.isArray(c.decos))for(const o of c.decos)if(o&&DECO[o.t])n.decos.push({mw:o.t==="text"&&+o.mw>0?Math.min(8000,+o.mw):undefined,nsh:o.nsh?1:undefined,mst:o.t==="memo"&&o.mst&&typeof o.mst==="object"?JSON.parse(JSON.stringify(o.mst)):undefined,chk:o.t==="memo"?!!o.chk:undefined,hf:typeof o.hf==="string"?o.hf:undefined,hfH:typeof o.hfH==="string"?o.hfH:undefined,t:o.t,text:String(o.text||""),x:typeof o.x==="number"?o.x:null,y:typeof o.y==="number"?o.y:null,s:typeof o.s==="number"?o.s:1,fw:+o.fw>=100&&+o.fw<=900?+o.fw:undefined,rot:+o.rot||0,st:o.st&&typeof o.st==="object"?JSON.parse(JSON.stringify(o.st)):undefined,under:o.under===2?2:o.under?1:undefined,al:["left","center","right"].includes(o.al)?o.al:undefined,ls:isFinite(o.ls)&&o.ls?Math.max(-60,Math.min(150,+o.ls)):undefined,lh:isFinite(o.lh)&&o.lh!==100?Math.max(60,Math.min(250,+o.lh)):undefined,ff:typeof o.ff==="string"&&FONTS.some(x=>x.n===o.ff)?o.ff:undefined,lo:o.lo&&typeof o.lo==="object"?(q=>{const z={};for(const k in q){const v=q[k];if(/^\d+$/.test(k)&&v&&isFinite(v.x)&&isFinite(v.y))z[k]={x:Math.max(-2000,Math.min(2000,+v.x)),y:Math.max(-2000,Math.min(2000,+v.y))}}return Object.keys(z).length?z:undefined})(o.lo):undefined,pl:o.pl&&typeof o.pl==="object"?(q=>{const z={},hx=v=>/^#[0-9a-f]{6}$/i.test(v||"");for(const k of ["bg","tc","sc"])if(hx(q[k]))z[k]=q[k];if(typeof q.so==="boolean")z.so=q.so;if(isFinite(q.sw)&&q.sw!==null)z.sw=Math.max(0,Math.min(20,+q.sw));return z})(o.pl):undefined});
     for(const [k,dt] of [["badge","badge"],["bubble","bubble"],["comment","box"]])if(typeof raw[k]==="string"&&raw[k].trim())n.decos.push({t:dt,text:raw[k],x:null,y:null,s:1});for(const k of ["px","py","ox","oy","zoom","dim","gh","gs","scale","ls","lh"])if(typeof c[k]==="number")n[k]=c[k];if(["mirror","blur","color","black","white"].includes(c.fill))n.fill=c.fill;if(/^#[0-9a-f]{6}$/i.test(c.gc||""))n.gc=c.gc;if(c.fw&&typeof c.fw==="object"){n.fw={};for(const k in c.fw)if(+c.fw[k]>=100&&+c.fw[k]<=900)n.fw[k]=+c.fw[k]}
     if(c.fs&&typeof c.fs==="object"){n.fs={};for(const k in c.fs)if(+c.fs[k]>=40&&+c.fs[k]<=250)n.fs[k]=+c.fs[k]}
     if(c.off&&typeof c.off==="object"){n.off={};for(const k in c.off){const q=c.off[k];if(q&&isFinite(q.x)&&isFinite(q.y))n.off[k]={x:Math.max(-W,Math.min(W,+q.x)),y:Math.max(-H,Math.min(H,+q.y))}}}
@@ -806,7 +806,7 @@ function fromData(d){
 }
 function toData(){const r=toDataRaw();r.pid=S.pid;r.cards.forEach((o,i)=>{const c=S.cards[i];if(c.img)o.m=mid(c.img);if(c.slots)o.slots=c.slots.map(q=>({m:q.img?mid(q.img):null,px:q.px,py:q.py,zoom:q.zoom,fillc:q.fillc||undefined,op:q.op!=null&&q.op<100?q.op:undefined,bl:q.bl||undefined}));if(c.si)o.si=c.si;
   o.idecos=c.decos.map((d,j)=>d.t==="img"&&d.img?{j,m:mid(d.img),rot:d.rot||0,shape:d.shape,iz:d.iz,ix:d.ix,iy:d.iy,bw:d.bw,bc:d.bc,x:d.x,y:d.y,s:d.s,under:d.under||undefined,sh:d.sh?1:undefined,shp:d.shp||undefined,flip:d.flip?1:undefined,ol:d.ol?1:undefined,olc:d.olc||undefined,olw:d.olw||undefined}:null).filter(Boolean);if(c.fs)o.fs=c.fs});return r}
-function toDataRaw(){return {brandLock:!!S.brandLock,brandCat:S.brandCat,id:S.id,corner:S.corner,hl:S.hl,hdr:S.hdr,hdrPos:S.hdrPos,subBox:S.subBox,ac:S.ac,fontT:S.fontT,fontB:S.fontB,hwa:S.hwa,hwb:S.hwb,showHeader:S.showHeader,sample:S.sample,check:S.check,caption:S.caption,cards:S.cards.map(c=>({type:c.type,f:c.f,mg:c.mg||undefined,gox:c.mg&&c.gox?c.gox:undefined,gsc:c.mg&&c.gsc!=null&&c.gsc!==100?c.gsc:undefined,gsx:c.mg&&c.gsx!=null&&c.gsx!==100?c.gsx:undefined,gsy:c.mg&&c.gsy!=null&&c.gsy!==100?c.gsy:undefined,goy:c.mg&&c.goy?c.goy:undefined,lay:c.mg==="free"?(c.lay||null):undefined,boxes:c.mg==="col"?c.boxes:undefined,fit:c.mg?c.fit:undefined,gg:c.mg&&c.gg!=null?c.gg:undefined,gx:c.mg&&c.gx!=null?c.gx:undefined,gy:c.mg&&c.gy!=null?c.gy:undefined,gm:c.mg&&c.gm!=null?c.gm:undefined,gh2:c.mg?c.gh2:undefined,gmT:c.mg?c.gmT:undefined,gmB:c.mg?c.gmB:undefined,gmL:c.mg?c.gmL:undefined,gmR:c.mg?c.gmR:undefined,gz:c.mg&&c.gz?c.gz:undefined,splitInit:c.splitInit||undefined,rule:c.rule||undefined,bg:c.bg||undefined,psh:c.psh&&typeof c.psh==="object"?c.psh:undefined,pop:c.pop!=null&&c.pop<100?c.pop:undefined,pbl:c.pbl||undefined,pf:c.pf&&!c.mg?c.pf:undefined,tc:c.tc||undefined,lv:c.lv||undefined,v2:c.v2||undefined,up:c.up||undefined,w2:c.w2||undefined,bal:c.bal&&Object.keys(c.bal).length?c.bal:undefined,rnd:c.rnd&&Object.keys(c.rnd).length?c.rnd:undefined,fx:c.fx&&Object.keys(c.fx).length?c.fx:undefined,pfit:c.pfit||undefined,famT:c.famT||undefined,pfAuto:c.pfAuto?1:undefined,famB:c.famB||undefined,tsh:typeof c.tsh==="boolean"?c.tsh:undefined,note:c.note||undefined,chk:c.chk||undefined,hf:c.hf||undefined,hfH:c.hfH||undefined,ms:c.ms||undefined,ty:c.ty||undefined,off:c.off&&Object.keys(c.off).length?c.off:undefined,px:c.px,py:c.py,ox:c.ox||0,oy:c.oy||0,zoom:c.zoom,dim:c.dim,scale:c.scale,ls:c.ls,lh:c.lh,gh:c.gh,gs:c.gs,gc:c.gc,fill:c.fill,decos:c.decos.filter(o=>o.t!=="img").map(o=>({t:o.t,mst:o.mst||undefined,chk:o.chk||undefined,hf:o.hf||undefined,hfH:o.hfH||undefined,text:o.text,x:o.x,y:o.y,s:o.s,fw:o.fw,rot:o.rot||0,st:o.st||undefined,under:o.under||undefined,al:o.al||undefined,ls:o.ls||undefined,lh:o.lh||undefined,ff:o.ff||undefined,pl:o.pl||undefined,lo:o.lo||undefined})),fw:c.fw}))}}
+function toDataRaw(){return {brandLock:!!S.brandLock,brandCat:S.brandCat,id:S.id,corner:S.corner,hl:S.hl,hdr:S.hdr,hdrPos:S.hdrPos,subBox:S.subBox,ac:S.ac,fontT:S.fontT,fontB:S.fontB,hwa:S.hwa,hwb:S.hwb,showHeader:S.showHeader,sample:S.sample,check:S.check,caption:S.caption,cards:S.cards.map(c=>({type:c.type,f:c.f,mg:c.mg||undefined,gox:c.mg&&c.gox?c.gox:undefined,gsc:c.mg&&c.gsc!=null&&c.gsc!==100?c.gsc:undefined,gsx:c.mg&&c.gsx!=null&&c.gsx!==100?c.gsx:undefined,gsy:c.mg&&c.gsy!=null&&c.gsy!==100?c.gsy:undefined,goy:c.mg&&c.goy?c.goy:undefined,lay:c.mg==="free"?(c.lay||null):undefined,boxes:c.mg==="col"?c.boxes:undefined,fit:c.mg?c.fit:undefined,gg:c.mg&&c.gg!=null?c.gg:undefined,gx:c.mg&&c.gx!=null?c.gx:undefined,gy:c.mg&&c.gy!=null?c.gy:undefined,gm:c.mg&&c.gm!=null?c.gm:undefined,gh2:c.mg?c.gh2:undefined,gmT:c.mg?c.gmT:undefined,gmB:c.mg?c.gmB:undefined,gmL:c.mg?c.gmL:undefined,gmR:c.mg?c.gmR:undefined,gz:c.mg&&c.gz?c.gz:undefined,splitInit:c.splitInit||undefined,rule:c.rule||undefined,bg:c.bg||undefined,psh:c.psh&&typeof c.psh==="object"?c.psh:undefined,pop:c.pop!=null&&c.pop<100?c.pop:undefined,pbl:c.pbl||undefined,pf:c.pf&&!c.mg?c.pf:undefined,tc:c.tc||undefined,lv:c.lv||undefined,v2:c.v2||undefined,up:c.up||undefined,w2:c.w2||undefined,bal:c.bal&&Object.keys(c.bal).length?c.bal:undefined,rnd:c.rnd&&Object.keys(c.rnd).length?c.rnd:undefined,fx:c.fx&&Object.keys(c.fx).length?c.fx:undefined,pfit:c.pfit||undefined,famT:c.famT||undefined,pfAuto:c.pfAuto?1:undefined,famB:c.famB||undefined,tsh:typeof c.tsh==="boolean"?c.tsh:undefined,note:c.note||undefined,chk:c.chk||undefined,hf:c.hf||undefined,hfH:c.hfH||undefined,ms:c.ms||undefined,ty:c.ty||undefined,off:c.off&&Object.keys(c.off).length?c.off:undefined,px:c.px,py:c.py,ox:c.ox||0,oy:c.oy||0,zoom:c.zoom,dim:c.dim,scale:c.scale,ls:c.ls,lh:c.lh,gh:c.gh,gs:c.gs,gc:c.gc,fill:c.fill,decos:c.decos.filter(o=>o.t!=="img").map(o=>({t:o.t,mst:o.mst||undefined,chk:o.chk||undefined,hf:o.hf||undefined,hfH:o.hfH||undefined,text:o.text,x:o.x,y:o.y,s:o.s,fw:o.fw,rot:o.rot||0,st:o.st||undefined,under:o.under||undefined,al:o.al||undefined,ls:o.ls||undefined,lh:o.lh||undefined,ff:o.ff||undefined,pl:o.pl||undefined,lo:o.lo||undefined,mw:o.mw||undefined,nsh:o.nsh||undefined})),fw:c.fw}))}}
 function persist(){try{localStorage.setItem("rr-kit",JSON.stringify(toData()))}catch(e){}}
 function newPid(){return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function restore(){try{const t=localStorage.getItem("rr-kit");if(t)return fromData(JSON.parse(t))}catch(e){}return fromData(SAMPLE)}
@@ -914,7 +914,7 @@ function drawRich(ctx,lines,x,y,lh,o){
       for(const r of wd.runs){useRun(ctx,r);shadow(ctx,!!o.shadow&&!r.hl&&!r.bgc);ctx.fillStyle=r.col||(r.c?(S.ac||"#DDF53F"):o.color);if(lse){LS+=lse;if(NATIVE_LS)ctx.letterSpacing=LS.toFixed(2)+"px"}T(ctx,r.t,cx,by);decoLines(ctx,r,cx,by,rw(r),size,o);cx+=rw(r)}
     })});
   useBase(ctx);
-  if(o.field&&CC&&lines.length){const w=widest(lines),x0=lx(w);(CC._hits||(CC._hits=[])).push({f:o.field,x:x0-12,y:y-size*0.95-10,w:w+24,h:spanH(lines,lh)+size*1.3+20})}
+  if(o.field&&CC&&lines.length){const w=widest(lines),x0=lx(w);(CC._hits||(CC._hits=[])).push({f:o.field,x:x0-12,y:y-size*0.95-10,w:w+24,h:spanH(lines,lh)+size*1.3+20,sz:size,col:o.color,lh,sh:!!o.shadow,al:al||o.align})}
 }
 const isVid=c=>!!(c&&c.img&&c.img.tagName==="VIDEO");
 /* 제품 3컷: 왼쪽 세로 1장 + 오른쪽 2장. 원본 레이아웃에서 잰 칸 위치 */
@@ -1153,7 +1153,7 @@ function drawDeco0(ctx,d,selected){
       ctx.fillStyle=P.bg;rr(ctx,px,py,pw,ph,ph/2);ctx.fill();if(P.so&&P.sw>0){ctx.lineWidth=P.sw;ctx.strokeStyle=P.sc;rr(ctx,px+P.sw/2,py+P.sw/2,pw-P.sw,ph-P.sw,(ph-P.sw)/2);ctx.stroke()}
       drawRich(ctx,[ln],px+padX,py+ph/2+fs*0.36,fs,{size:fs,align:"left",color:P.tc,shadow:false})});
     ctx.restore();d._lr=lr;const bx0=Math.min(...lr.map(r=>r.x)),by0=Math.min(...lr.map(r=>r.y)),bx1=Math.max(...lr.map(r=>r.x+r.w)),by1=Math.max(...lr.map(r=>r.y+r.h));d._b={x:bx0,y:by0,w:bx1-bx0,h:by1-by0}}else{
-  const lines=rich(ctx,d.text||" ",t==="box"?720:560),lh=fs*1.4*(d.lh||100)/100,padX=t==="text"?6:t==="badge"?26:t==="bubble"?46:40,padY=t==="text"?4:t==="badge"?13:t==="bubble"?31:26;
+  const lines=rich(ctx,d.text||" ",t==="box"?720:t==="text"&&d.mw?d.mw:560),lh=fs*1.4*(d.lh||100)/100,padX=t==="text"?6:t==="badge"?26:t==="bubble"?46:40,padY=t==="text"?4:t==="badge"?13:t==="bubble"?31:26;
   const tw=widest(lines),w=tw+padX*2,h=spanH(lines,lh)+fs*1.12+padY*2;
   if(d.x==null||d.y==null){d.x=t==="box"?W-w/2+2:t==="bubble"?W-116-w/2:t==="badge"?110+w/2:W-210;d.y=t==="box"?92+h/2:t==="bubble"?213+h/2:t==="badge"?905:480}
   ctx.save();ctx.translate(d.x,d.y);ctx.scale(d.s,d.s);const x=-w/2,y=-h/2;shadow(ctx,false);
@@ -1161,8 +1161,8 @@ function drawDeco0(ctx,d,selected){
     ctx.beginPath();ctx.moveTo(x+w-24,y+h);ctx.lineTo(x+w+15,y+h);ctx.quadraticCurveTo(x+w+1,y+h-5,x+w,y+h-26);ctx.lineTo(x+w-24,y+h-26);ctx.closePath();ctx.fill()}
   else if(t==="box"){ctx.fillStyle="#FCFCFC";ctx.fillRect(x,y,w,h);ctx.strokeStyle="#141414";ctx.lineWidth=1.5;ctx.strokeRect(x,y,w,h)}
   else if(t==="badge"){ctx.fillStyle="#141414";ctx.fillRect(x,y,w,h)}
-  else shadow(ctx,true);
-  {const al=d.al||"left";drawRich(ctx,lines,al==="center"?x+w/2:al==="right"?x+w-padX:x+padX,y+padY+fs*0.9,lh,{size:fs,align:al,color:t==="box"?"#141414":"#fff",shadow:t==="text"})}
+  else shadow(ctx,!d.nsh);
+  {const al=d.al||"left";drawRich(ctx,lines,al==="center"?x+w/2:al==="right"?x+w-padX:x+padX,y+padY+fs*0.9,lh,{size:fs,align:al,color:t==="box"?"#141414":"#fff",shadow:t==="text"&&!d.nsh})}
   ctx.restore();
   d._b={x:d.x-w*d.s/2,y:d.y-h*d.s/2,w:w*d.s,h:h*d.s};}}finally{DLS=0;DFF=""}
   if(selected){const q=d._b;ctx.save();shadow(ctx,false);ctx.lineWidth=3;ctx.setLineDash([14,10]);ctx.strokeStyle="rgba(0,0,0,.55)";ctx.strokeRect(q.x-10,q.y-10,q.w+20,q.h+20);ctx.lineDashOffset=12;ctx.strokeStyle="#fff";ctx.strokeRect(q.x-10,q.y-10,q.w+20,q.h+20);
@@ -1867,12 +1867,12 @@ function removeFlatBg(src,tol){
 async function decodeImg(blob){
   if(window.createImageBitmap){try{return await createImageBitmap(blob)}catch(e){}}
   return await new Promise((res,rej)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);res(im)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("img"))};im.src=u})}
-async function addSticker(blob){
+async function addSticker(blob,noCut){
   const gif=await gifCanvas(blob);if(gif){const c=S.cards[cur],d={t:"img",text:"",img:gif,x:null,y:null,s:1};c.decos.push(d);sel=c.decos.length-1;buildDecos();paint();openSheet("deco","half");say("toast","움직이는 GIF예요 · 이 카드는 영상으로 저장돼요");return d}
   const src=await decodeImg(blob),sw=src.width||src.naturalWidth,shh=src.height||src.naturalHeight,k=Math.min(1,2000/Math.max(sw,shh));
   const cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(sw*k));cv.height=Math.max(1,Math.round(shh*k));cv.getContext("2d").drawImage(src,0,0,cv.width,cv.height);
-  const c=S.cards[cur],d={t:"img",text:"",img:trimAlpha(cv),x:null,y:null,s:1};c.decos.push(d);sel=c.decos.length-1;buildDecos();paint();openSheet("deco","half");
-  if($("autoCut").checked&&!hasAlpha(cv))await cutDeco(d);return d}
+  const c=S.cards[cur],d={t:"img",text:"",img:trimAlpha(cv),x:null,y:null,s:1};c.decos.push(d);sel=c.decos.length-1;msel.clear();multi=false;buildDecos();paint();if(!noCut)openSheet("deco","half");else renderDock();
+  if(!noCut&&$("autoCut").checked&&!hasAlpha(cv))await cutDeco(d);return d}
 try{const v=localStorage.getItem("rr-autocut");if(v!==null)$("autoCut").checked=v==="1"}catch(e){}
 $("autoCut").onchange=e=>{try{localStorage.setItem("rr-autocut",e.target.checked?"1":"0")}catch(x){}};
 let pendingShape="circle";
@@ -1893,7 +1893,6 @@ $("stickerPaste").onclick=async()=>{
   try{const items=await navigator.clipboard.read();for(const it of items){const t=it.types.find(x=>x.startsWith("image/"));if(t){const before=$("stickerStatus").textContent;await addSticker(await it.getType(t));if($("stickerStatus").textContent===before)say("stickerStatus","붙여넣었어요. 미리보기에서 위치와 크기를 맞춰 주세요.");return}}
     say("stickerStatus","복사된 이미지가 없어요. 사진첩에서 피사체를 길게 눌러 '복사'한 뒤 다시 눌러 주세요.",true)}
   catch(e){say("stickerStatus","붙여넣기를 허용하지 않았거나 읽을 수 없는 이미지예요. '이미지 올리기'로 올려 주세요.",true)}};
-document.addEventListener("paste",async e=>{const f=[...(e.clipboardData&&e.clipboardData.files||[])].find(x=>x.type.startsWith("image/"));if(!f)return;e.preventDefault();try{await addSticker(f)}catch(x){say("stickerStatus","이 이미지는 열 수 없어요.",true)}});
 for(const k in DECO){const b=document.createElement("button");b.textContent="+ "+DECO[k].label;b.onclick=()=>{const c=S.cards[cur];c.decos.push({t:k,text:DECO[k].text,x:null,y:null,s:1});sel=c.decos.length-1;buildDecos();paint()};$("decoAdd").append(b)}
 function snapBox(b){const T=16;let dx=0,dy=0,bx=T+1,by=T+1;snapX=snapY=null;
   for(const g of GX)for(const e of [b.x,b.x+b.w/2,b.x+b.w]){const d=g-e;if(Math.abs(d)<bx){bx=Math.abs(d);dx=d;snapX=g}}
@@ -2556,7 +2555,7 @@ function goHist(d){clearTimeout(histTimer);record();const n=HI+d;if(n<0||n>=HIST
   for(const c of S.cards){if(c._m)c.img=MEDIA.get(c._m)||null;if(c.slots)for(const q of c.slots)if(q._m)q.img=MEDIA.get(q._m)||null;for(const d of c.decos)if(d._m)d.img=MEDIA.get(d._m)||null;c.decos=c.decos.filter(d=>d.t!=="img"||d.img)}
   cur=Math.max(0,Math.min(S.cards.length-1,o._cur|0));sel=-1;buildAll();histBusy=false;histBtns();say("toast",d<0?"되돌렸어요":"다시 했어요")}
 $("undoBtn").onclick=()=>goHist(-1);$("redoBtn").onclick=()=>goHist(1);
-addEventListener("keydown",e=>{if(!(e.metaKey||e.ctrlKey)||e.key.toLowerCase()!=="z")return;const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"))return;e.preventDefault();goHist(e.shiftKey?1:-1)});
+addEventListener("keydown",e=>{if(!(e.metaKey||e.ctrlKey)||(e.key.toLowerCase()!=="z"&&e.code!=="KeyZ"))return;const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"))return;e.preventDefault();goHist(e.shiftKey?1:-1)});
 
 /* ---------- 처음 화면 ---------- */
 async function showHome(){const h=$("home");h.hidden=false;{const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),app=navigator.standalone||matchMedia("(display-mode: standalone)").matches;$("installHint").hidden=!(ios&&!app)}const live=S&&!S.sample;$("homeContinue").hidden=!live;$("homeClose").hidden=!live;
@@ -2884,7 +2883,7 @@ const TOOLS={
   {k:"save",l:"기본값 저장",ic:"save",act:()=>{$("saveStyle").click();say("toast","지금 스타일을 기본값으로 저장했어요")}},
   {k:"more",l:"전체 설정",ic:"more",act:()=>openSheet("card","full")}]};
 let dockCat="photo",dockTool=null;
-let DOCK_TOOLS=[],DECO_CLIP=null;
+let DOCK_TOOLS=[];
 /* 격자 칸: 사진 가장자리 색으로 칸 배경 채우기 / 누끼 */
 function edgeColor(im){const t=document.createElement("canvas"),n=64;t.width=n;t.height=n;const x=t.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0,n,n);const d=x.getImageData(0,0,n,n).data;let r=0,g=0,b=0,k=0;
   for(let i=0;i<n;i++)for(const [px,py] of [[i,0],[i,n-1],[0,i],[n-1,i]]){const o=(py*n+px)*4;if(d[o+3]<20)continue;r+=d[o];g+=d[o+1];b+=d[o+2];k++}
@@ -2896,17 +2895,16 @@ async function cellCut(mode,all){const c=S.cards[cur],qs=all?c.slots.slice(0,mul
   paint();say("toast","누끼를 땄어요 · '원래대로'로 되돌릴 수 있어요")}
 /* 꾸미기 요소 복제(같은 카드에 살짝 옆으로) / 복사(다른 카드에서 붙여넣기) */
 function cloneDeco(d){const o={};for(const k in d){if(k==="_b"||k==="_box")continue;const v=d[k];o[k]=(k==="img"||k==="_mask")?v:(v&&typeof v==="object"&&!(v instanceof HTMLElement)?JSON.parse(JSON.stringify(v)):v)}return o}
-function dupDeco(toClip){const c=S.cards[cur],d=c.decos[sel];if(!d)return;if(toClip){DECO_CLIP=cloneDeco(d);say("toast","복사했어요 · 다른 카드에서 꾸미기 탭 '붙여넣기'를 누르세요");renderDock();return}
+function dupDeco(){const c=S.cards[cur],d=c.decos[sel];if(!d)return;
   const n=cloneDeco(d);if(n.x!=null){n.x+=36;n.y+=36}c.decos.push(n);sel=c.decos.length-1;msel.clear();buildDecos();paint();renderDock();say("toast","복제했어요")}
-function pasteDeco(){if(!DECO_CLIP)return;const c=S.cards[cur],n=cloneDeco(DECO_CLIP);c.decos.push(n);sel=c.decos.length-1;msel.clear();buildDecos();paint();renderDock();say("toast","붙여넣었어요")}
 const LOCKK={tyls:1,fontT:1,fontB:1,dim:2,gh:2,gs:2,gc:2};
 function brandPref(){try{localStorage.setItem("rr-brand",JSON.stringify({on:!!S.brandLock,cat:S.brandCat}))}catch(e){}}
 function setBrand(on){S.brandLock=on;if(!S.brandCat)S.brandCat="Fashion";brandPref();S.sample=false;if(on&&dockTool&&LOCKK[dockTool])dockTool=null;paint();renderDock();say("toast",on?"레코드룸 공식 프리셋으로 잠갔어요 · Pretendard·자간 -2%·그라데이션 고정":"잠금을 풀었어요 · 카드마다 원래 설정으로 돌아가요")}
 function renderDock(){const dt=$("dtools");if(!dt)return;let tools=TOOLS[dockCat]||[];dt.textContent="";
   if(dockCat==="text"&&S&&S.cards[cur]&&S.cards[cur].type==="split")tools=tools.slice(0,1).concat([{k:"rule",l:"구분선",ic:"height",...chipsFrom([["없음",()=>{delete S.cards[cur].rule;paint()},()=>!S.cards[cur].rule],["얇게",()=>{S.cards[cur].rule=1;paint()},()=>S.cards[cur].rule===1],["굵게",()=>{S.cards[cur].rule=2;paint()},()=>S.cards[cur].rule===2]])}],tools.slice(1));
   if(dockCat==="text"&&S&&S.cards[cur]&&S.cards[cur].type==="intro")tools=tools.slice(0,1).concat([{k:"note",l:S.cards[cur].note?"노트 배경 끄기":"노트 배경 켜기",ic:"bg",act:()=>{const c=S.cards[cur];c.note=!c.note;paint();renderDock();say("toast",c.note?"글 뒤에 노트를 깔았어요":"노트 배경을 껐어요")}}],tools.slice(1));
-  if(dockCat==="deco"){const d=S&&S.cards[cur]&&S.cards[cur].decos[sel];tools=(d&&d.t==="memo"?MEMO_TOOLS:(d&&d.t!=="img"?[{k:"dedit",l:"글 고치기",ic:"edit",type:"decoedit"},DCONV_TOOL]:[]).concat([{k:"preset",l:"글자 스타일",ic:"font",type:"preset"}])).concat(d&&d.t==="text"?TXT_TOOLS:[],d&&d.t==="memo"?[]:tools,d?[{k:"ddup",l:"복제",ic:"stack",act:()=>dupDeco(false)},{k:"dcopy",l:"복사",ic:"stack",act:()=>dupDeco(true)},{k:"del",l:"삭제",ic:"trash",act:()=>{S.cards[cur].decos.splice(sel,1);sel=-1;msel.clear();buildDecos();paint();renderDock();say("toast","지웠어요 · 위의 ↩로 되돌릴 수 있어요")}}]:[]);
-    if(DECO_CLIP)tools=tools.concat([{k:"dpaste",l:"붙여넣기",ic:"plus",act:pasteDeco}]);
+  if(dockCat==="deco"){const d=S&&S.cards[cur]&&S.cards[cur].decos[sel];tools=(d&&d.t==="memo"?MEMO_TOOLS:(d&&d.t!=="img"?[{k:"dedit",l:"글 고치기",ic:"edit",type:"decoedit"},DCONV_TOOL]:[]).concat([{k:"preset",l:"글자 스타일",ic:"font",type:"preset"}])).concat(d&&d.t==="text"?TXT_TOOLS:[],d&&d.t==="memo"?[]:tools,d?[{k:"ddup",l:"복제",ic:"stack",act:()=>dupDeco(false)},{k:"dcopy",l:"복사",ic:"stack",act:()=>doCopy(null,false,null)},{k:"del",l:"삭제",ic:"trash",act:()=>{S.cards[cur].decos.splice(sel,1);sel=-1;msel.clear();buildDecos();paint();renderDock();say("toast","지웠어요 · 위의 ↩로 되돌릴 수 있어요")}}]:[]);
+    tools=tools.concat([{k:"dpaste",l:"붙여넣기",ic:"plus",act:pasteBtn}]);
     {const key=["mtog","align","dmove"],front=[{k:"mtog",l:multi?"선택 끝내기":"여러 개 선택",ic:"stack",act:()=>{$("multiBtn").click();if(multi&&dockTool!=="align")dockTool="align";renderDock()},on:()=>multi},{k:"dmove",l:"위치",ic:"move",type:"dnudge"},tools.find(t=>t.k==="align")].filter(Boolean);
       tools=tools.filter(t=>!key.includes(t.k));if(d||multi){const at=tools[0]&&(tools[0].k==="dedit"||tools[0].k==="medit")?1:0;tools.splice(at,0,...front)}else tools.splice(Math.min(1,tools.length),0,front[0],front[2])}
     {const mv=tools.filter(t=>t.k==="ddup"||t.k==="dcopy");if(mv.length){tools=tools.filter(t=>!mv.includes(t));const at=tools[0]&&(tools[0].k==="dedit"||tools[0].k==="medit")?1:0;tools.splice(at,0,...mv)}}
@@ -2929,6 +2927,7 @@ function renderDock(){const dt=$("dtools");if(!dt)return;let tools=TOOLS[dockCat
     if(R&&dockCat==="photo")tools=tools.filter(t=>!["mfit","layout","mygrid","solid"].includes(t.k));if(!R&&dockCat==="photo")tools=[];tools=own.concat(tools)}
   if(["photo","text","card"].includes(dockCat)&&S&&S.cards[cur]&&S.cards[cur].type==="film"){const c=S.cards[cur],own=[{k:"filmn",l:"장면 수",ic:"stack",...chipsFrom([1,2,3].map(n=>[n+"분할",()=>{setFilm(c,n);S.sample=false;buildAll();paint();renderDock()},()=>filmN(c)===n]))}];
     if(dockCat==="text")own.push({k:"filmi",l:"자막 기울임",ic:"edit",...chipsFrom([["기울임",()=>{delete c.up;S.sample=false;paint()},()=>!c.up],["똑바로",()=>{c.up=1;S.sample=false;paint()},()=>!!c.up]])});tools=own.concat(tools)}
+  if(S&&S.cards[cur]&&(dockCat==="photo"||dockCat==="card")){const at=dockCat==="card"?3:Math.min(tools.length,tools.findIndex(t=>t.k==="add"||/사진 넣기/.test(t.l))+2||2);tools=tools.slice();tools.splice(at,0,...CLIPTOOLS(dockCat))}
   DOCK_TOOLS=tools;
   for(const t of tools){const b=document.createElement("button");b.className="tool"+(t.act?" act":"");b.innerHTML=svg(t.ic)+"<span></span>";b.lastChild.textContent=t.l;
     const on=t.act?(t.on?t.on():false):dockTool===t.k;b.setAttribute("aria-pressed",on);
@@ -3303,10 +3302,8 @@ function ftFx(){const c=S.cards[cur];return !FD()&&ft&&c.fx&&c.fx[ft.field]||nul
 function ftFxClean(){const c=S.cards[cur];if(c.fx){for(const k in c.fx)if(!Object.keys(c.fx[k]).length)delete c.fx[k];if(!Object.keys(c.fx).length)delete c.fx}}
 let TXT_CLIP=null;
 function ftClipSync(){const b=$("ftPaste");if(!b)return;b.disabled=!TXT_CLIP;$("ftClipV").textContent=TXT_CLIP?"'"+TXT_CLIP.label+"' 복사됨":""}
-$("ftCopy").onclick=()=>{if(!ft)return;const c=S.cards[cur],f=ft.field,lab=FD()?"글 요소":((TYPES[c.type].fields.find(x=>x[0]===f)||[,f])[1]||f).replace(/\s*[(—].*$/,"");
-  TXT_CLIP={text:ftGetT(),fw:ftGetW()!==ftDW()?ftGetW():undefined,fs:FD()?undefined:(c.fs&&c.fs[f]),st:ftStyleGet(),label:(cur+1)+"번 "+lab};ftClipSync();
-  try{navigator.clipboard&&navigator.clipboard.writeText(plain(String(TXT_CLIP.text)).replace(/==/g,"")).catch(()=>{})}catch(e){}
-  say("toast","복사했어요 · 다른 카드 글을 눌러 [붙여넣기]를 누르세요")};
+$("ftCopy").onclick=()=>{if(!ft)return;const c=S.cards[cur];if(FD()){const d=FD();TXT_CLIP={text:ftGetT(),fw:ftGetW()!==ftDW()?ftGetW():undefined,st:ftStyleGet(),label:(cur+1)+"번 글 요소"};const k={k:"deco",items:[cloneDeco(d)],from:c,n:0,txt:cleanTxt(d.text),msg:DECO[d.t].label,p:{k:"deco",ix:[ft.deco]}};CLIP=k;k.sys=true;try{navigator.clipboard.writeText(k.txt).catch(()=>{k.sys=false})}catch(e){k.sys=false}ftClipSync();say("toast","복사했어요 · 다른 카드에서 [붙여넣기]를 누르세요");return}
+  doCopy(null,false,null,null)};
 $("ftPaste").onclick=()=>{if(!ft||!TXT_CLIP)return;ftSetT(TXT_CLIP.text);ftSetW(TXT_CLIP.fw||ftDW());if(!FD())ftSetZ(TXT_CLIP.fs||100);if(TXT_CLIP.st)ftStyleSet(TXT_CLIP.st);S.sample=false;
   paint();ftSync();say("toast","'"+TXT_CLIP.label+"' 글을 붙여넣었어요 · ↩로 되돌릴 수 있어요")};
 $("ftEdit").onclick=()=>{if(FD()){const el=$("qedit");if(el)el.focus();return}const f=ft&&ft.field;hideFT();if(f)openField(f)};
@@ -3405,6 +3402,117 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
   $("updGo").onclick=async()=>{$("updGo").disabled=true;$("updGo").textContent="저장 중…";try{await saveProject()}catch(e){}location.reload()};
   $("updLater").onclick=()=>{$("updBar").hidden=true};
   check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});addEventListener("pageshow",check);addEventListener("focus",check);setInterval(check,120000)})();
+
+/* ---------- 모든 요소 복사·붙여넣기 (Ctrl/⌘ + C · X · V · D) ----------
+   CLIP: KIT 안에서 복사한 것. 시스템 클립보드에도 글(또는 이름표)을 같이 써 두고, 붙여넣을 때 그 글이 그대로면 CLIP을, 바뀌었으면 밖에서 새로 복사한 이미지·글을 쓴다 */
+let CLIP=null,PICKED={k:"card"},edTouched=false;
+const isEdit=t=>!!t&&(t.tagName==="TEXTAREA"||t.isContentEditable||(t.tagName==="INPUT"&&/^(text|search|url|email|number|password|tel)?$/.test(t.type||"text")));
+const isElEd=t=>!!t&&t.tagName==="TEXTAREA"&&(t.id==="qedit"||/^f-|^deco-t-/.test(t.id));
+const clipOff=()=>!S||!S.cards[cur]||!$("home").hidden||!$("igv").hidden||!!PICK;
+const cleanTxt=t=>plain(String(t||"")).trim();
+const normTxt=t=>String(t||"").replace(/\r/g,"").trim();
+$("preview").addEventListener("pointerdown",e=>{const pv=$("preview"),r=pv.getBoundingClientRect(),p={x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height},c=S.cards[cur];
+  if(sel>=0||(multi&&msel.size)){PICKED={k:"deco",cur};return}
+  const f=textAt(p);if(f&&f!=="_box"&&f in c.f){PICKED={k:"text",f,cur};return}
+  const i=isSlotted(c)?slotAt(p):0;PICKED=i>=0?{k:"photo",si:i,cur}:{k:"card",cur}});
+$("strip").addEventListener("pointerdown",e=>{if(e.target.closest(".thumb"))PICKED={k:"card"}});
+/* 받침에 맞춰 을/를 */
+const eul=t=>{const m=/([\uAC00-\uD7A3])[^\uAC00-\uD7A3]*$/.exec(t),k=m?m[1].charCodeAt(0)-0xAC00:0;return t+(k%28?"을":"를")};
+/* 지금 고른 것 */
+function pickedNow(t){const c=S.cards[cur];
+  if(isElEd(t)){const m=/^f-(.+)$/.exec(t.id);if(m&&m[1] in c.f)return {k:"text",f:m[1]};if(t.id==="qedit"&&!qDeco&&qField in c.f)return {k:"text",f:qField};const d=/^deco-t-(\d+)$/.exec(t.id);if(d)return {k:"deco",ix:[+d[1]]}}
+  const ix=selIdx();if(ix.length)return {k:"deco",ix};
+  if(ft&&ft.field&&ft.field in c.f)return {k:"text",f:ft.field};
+  if(PICKED.cur===cur&&PICKED.k==="text"&&PICKED.f in c.f)return PICKED;
+  if(PICKED.cur===cur&&PICKED.k==="photo")return PICKED;
+  return {k:"card"}}
+const holder=(c,i)=>isSlotted(c)?c.slots[i]:c;
+const fieldName=(c,f)=>((TYPES[c.type].fields.find(x=>x[0]===f)||[,f])[1]||f).replace(/\s*[(—].*$/,"");
+function photoGet(c,i){const q=holder(c,i),s=isSlotted(c);return {img:q.img,src:q.src||null,px:q.px,py:q.py,zoom:q.zoom,ox:q.ox||0,oy:q.oy||0,op:s?q.op:c.pop,bl:s?q.bl:c.pbl,slot:s}}
+function photoPut(c,i,p){const q=holder(c,i),s=isSlotted(c),same=p.slot===s;q.img=p.img;q.orig=null;if(p.src)q.src=p.src;else delete q.src;delete q.fillc;
+  q.px=same?p.px:50;q.py=same?p.py:50;q.zoom=same?p.zoom:100;q.ox=same?p.ox:0;q.oy=same?p.oy:0;
+  for(const [a,b] of [[s?"op":"pop",p.op],[s?"bl":"pbl",p.bl]])if(b==null)delete q[a];else q[a]=b}
+/* 글 칸 → 다른 칸이나 다른 카드에 새 글 요소로도 붙일 수 있게 크기·색·글꼴·줄바꿈 폭까지 담는다 */
+function fieldGet(c,f){const keep=ft;ft={field:f};let r;try{r={text:c.f[f]||"",fw:ftGetW()!==ftDW()?ftGetW():undefined,fs:c.fs&&c.fs[f],st:ftStyleGet(),label:(cur+1)+"번 "+fieldName(c,f)};
+    const h=(c._hits||[]).find(x=>x.f===f),w0=ftGetW();if(h){const s=h.sz/30,hex=normHex(h.col)||"#FFFFFF",it=c.type==="film"&&!c.up,ls=r.text.split("\n").map(x=>{if(!x.trim())return x;let t=x;if(it)t="<i>"+t+"</i>";if(hex!=="#FFFFFF"&&!/<k/.test(t))t="<k"+hex+">"+t+"</k>";return t});
+      const e={t:"text",text:ls.join("\n"),x:Math.round(h.x+h.w/2),y:Math.round(h.y+h.h/2),s:Math.round(s*1000)/1000,fw:w0,al:["left","center","right"].includes(h.al)?h.al:"left",mw:Math.ceil((h.w-24)/s)+3};
+      if(r.st.ff)e.ff=r.st.ff;const l=Math.round(r.st.ls-(c.ls!=null?c.ls:-20));if(l)e.ls=Math.max(-60,Math.min(150,l));const lh=h.lh?Math.round(h.lh/h.sz/1.4*100):0;if(lh&&lh!==100)e.lh=Math.max(60,Math.min(250,lh));if(!h.sh)e.nsh=1;r.deco=e}}finally{ft=keep}return r}
+function fieldPut(c,f,t){const keep=ft;ft={field:f};try{const q=$("qedit"),was=qField;ftSetT(t.text);ftSetW(t.fw||ftDW());ftSetZ(t.fs||100);if(t.st)ftStyleSet(t.st)}finally{ft=keep}}
+function clipMake(t){const c=S.cards[cur],p=pickedNow(t);
+  if(p.k==="deco"){const ds=p.ix.map(i=>c.decos[i]).filter(Boolean);if(!ds.length)return null;const tx=ds.map(d=>d.t==="img"?"":cleanTxt(d.text)).filter(Boolean).join("\n");
+    return {k:"deco",items:ds.map(cloneDeco),from:c,n:0,txt:tx||"[레코드룸 KIT] 이미지 요소 "+ds.length+"개",msg:ds.length>1?"요소 "+ds.length+"개":ds[0].t==="img"?"이미지 요소":DECO[ds[0].t].label,p}}
+  if(p.k==="text"){const g=fieldGet(c,p.f);if(!cleanTxt(g.text))return null;return {k:"text",...g,f:p.f,from:c,n:0,txt:cleanTxt(g.text),msg:"'"+fieldName(c,p.f)+"' 글",p}}
+  if(p.k==="photo"&&holder(c,p.si)&&holder(c,p.si).img)return {k:"photo",ph:photoGet(c,p.si),si:p.si,from:c,n:0,txt:"[레코드룸 KIT] 사진 · "+(cur+1)+"번 카드",msg:"사진",p};
+  return {k:"card",card:cloneCard(c),from:c,n:0,txt:"[레코드룸 KIT] "+(cur+1)+"번 카드 · "+TYPES[c.type].label,msg:(cur+1)+"번 카드",p:{k:"card"}}}
+function setClip(k){CLIP=k;if(k.k==="text"){TXT_CLIP={text:k.text,fw:k.fw,fs:k.fs,st:k.st,label:k.label};ftClipSync()}renderDock()}
+function clipCut(k){const c=S.cards[cur],p=k.p;S.sample=false;
+  if(p.k==="deco"){const rm=new Set(p.ix);c.decos=c.decos.filter((_,i)=>!rm.has(i));sel=-1;msel.clear();hideFT();buildDecos();paint();renderDock()}
+  else if(p.k==="text"){c.f[p.f]="";hideFT();buildFields();paint()}
+  else if(p.k==="photo"){const q=holder(c,p.si);q.img=null;q.orig=null;delete q.src;buildFields();paint()}
+  else{if(S.cards.length<2){say("toast","마지막 카드는 잘라낼 수 없어요 · 복사만 했어요");return false}S.cards.splice(cur,1);cur=Math.max(0,cur-1);sel=-1;buildAll()}
+  k.from=null;return true}
+/* e: 복사 이벤트(단축키). 없으면 버튼이라 직접 클립보드에 쓴다 */
+function doCopy(e,cut,t,force){const old=PICKED;if(force)PICKED=force;let k;try{k=force&&force.k==="card"?(()=>{const s0=sel,m0=multi,f0=ft;sel=-1;multi=false;ft=null;try{return clipMake(null)}finally{sel=s0;multi=m0;ft=f0}})():clipMake(t)}finally{PICKED=old}
+  if(!k){say("toast","복사할 내용이 비어 있어요");return}
+  setClip(k);k.sys=true;if(e){e.preventDefault();e.clipboardData.setData("text/plain",k.txt)}else{try{navigator.clipboard.writeText(k.txt).catch(()=>{k.sys=false})}catch(x){k.sys=false}}
+  if(cut){if(clipCut(k))say("toast",eul(k.msg)+" 잘라냈어요 · 붙여넣기로 옮기세요")}else say("toast",eul(k.msg)+" 복사했어요 · 다른 카드에도 붙여넣을 수 있어요")}
+function addDecos(list,msg){const c=S.cards[cur],a=c.decos.length;c.decos.push(...list);hideFT();msel.clear();if(list.length>1){multi=true;mselCard=cur;for(let i=a;i<c.decos.length;i++)msel.add(i)}else multi=false;sel=c.decos.length-1;PICKED={k:"deco",cur};S.sample=false;for(const d of list)if(d.ff)useFont(d.ff);buildDecos();paint();renderDock();if(msg)say("toast",msg)}
+const NOPH=["rndr","rtext","receipt"];
+/* 비어 있는 사진 자리(고른 칸 먼저) */
+function emptySpot(c){if(isSlotted(c)){const n=slotRects(c).length,a=PICKED.k==="photo"&&PICKED.cur===cur?PICKED.si:-1;if(a>=0&&a<n&&!c.slots[a].img)return a;for(let i=0;i<n;i++)if(!c.slots[i].img)return i;return -1}return !c.img&&!c.bg&&!NOPH.includes(c.type)?0:-1}
+function photoTarget(){const c=S.cards[cur],p=pickedNow(null);if(p.k==="photo")return p.si;if(p.k==="deco")return -1;return emptySpot(c)}
+function pasteClip(){const k=CLIP,c=S.cards[cur];if(!k)return;const again=()=>{k.n=k.from===c?k.n+1:0;if(k.from!==c){k.from=c}return k.n*36};
+  if(k.k==="card"){const n=cloneCard(k.card);S.cards.splice(cur+1,0,n);cur++;sel=-1;PICKED={k:"card"};S.sample=false;buildAll();say("toast",k.msg+"를 "+(cur+1)+"번 자리에 붙여넣었어요");return}
+  if(k.k==="deco"){const o=again();addDecos(k.items.map(d=>{const n=cloneDeco(d);if(n.x!=null){n.x+=o;n.y+=o}return n}),eul(k.msg)+" 붙여넣었어요");return}
+  if(k.k==="text"){const p=pickedNow(null);
+    if(p.k==="text"&&!(k.from===c&&k.f===p.f)){fieldPut(c,p.f,k);S.sample=false;buildFields();paint();say("toast","'"+fieldName(c,p.f)+"'에 글과 모양을 붙여넣었어요 · ↩로 되돌릴 수 있어요");return}
+    if(k.deco){const o=again(),n=cloneDeco(k.deco);n.x+=o;n.y+=o;addDecos([n],"새 글 요소로 붙여넣었어요 · 끌어서 옮기세요");return}return}
+  if(k.k==="photo"){const p=pickedNow(null);let i=p.k==="photo"&&!(k.from===c&&k.si===p.si)?p.si:p.k==="deco"?-1:emptySpot(c);
+    if(i<0){const o=again();addDecos([{t:"img",text:"",img:k.ph.img,x:W/2+o,y:H*0.42+o,s:1}],"사진을 요소로 올렸어요 · 끌어서 옮기세요");return}
+    photoPut(c,i,k.ph);if(isSlotted(c))c.si=i;S.sample=false;buildFields();paint();say("toast",(isSlotted(c)?(i+1)+"번 칸에 ":"")+"사진을 붙여넣었어요 · ↩로 되돌릴 수 있어요")}}
+/* 밖에서 복사한 이미지: 고른 사진 칸 → 빈 사진 자리 → 없으면 카드 위에 이미지 요소로 */
+async function pasteImgs(files){let bad=0,a=0,b=0;for(const f of files){const c=S.cards[cur],i=photoTarget();
+    try{if(i>=0){const m=await loadMedia(holder(c,i),f);if(!m)throw 0;if(isSlotted(c))c.si=i;if(files.length>1)PICKED={k:"card"};a++;S.sample=false;buildFields();paint()}
+      else{const was=PICKED;await addSticker(f,true);PICKED=files.length>1?was:{k:"deco",cur};if(files.length>1)sel=-1;b++}}catch(x){console.error(x);bad++}}
+  if(bad&&!a&&!b){say("toast","이 이미지는 열 수 없어요");return}
+  say("toast",a&&!b?"사진 자리에 붙여넣었어요 · ↩로 되돌릴 수 있어요":b&&!a?"이미지를 카드 위에 올렸어요 · 끌어서 옮기세요":"이미지 "+(a+b)+"장을 붙여넣었어요")}
+function pasteTxt(t){t=normTxt(t);if(!t){say("toast","붙여넣을 내용이 없어요");return}
+  if(/^(<\?xml[^>]*>\s*)?<svg[\s>]/i.test(t)){pasteImgs([new Blob([t],{type:"image/svg+xml"})]);return}
+  const c=S.cards[cur],p=pickedNow(null);t=t.replace(/</g,"‹").replace(/==/g,"=");
+  if(t.length>500){say("toast","글이 너무 길어요(500자까지) · 글 칸을 눌러 그 안에 붙여넣어 주세요");return}
+  if(p.k==="text"){c.f[p.f]=t;S.sample=false;buildFields();paint();say("toast","'"+fieldName(c,p.f)+"' 글을 바꿨어요 · ↩로 되돌릴 수 있어요");return}
+  addDecos([{t:"text",text:t,x:W/2,y:H*0.42,s:1.4}],"글 요소로 붙여넣었어요 · 끌어서 옮기세요")}
+const sameClip=t=>!!CLIP&&normTxt(t)===normTxt(CLIP.txt);
+/* 버튼용 붙여넣기(폰): 밖에서 새로 복사한 게 있으면 그것부터 */
+async function pasteBtn(){if(CLIP&&CLIP.sys===false){pasteClip();return}
+  try{const its=await navigator.clipboard.read();let txt=null;const im=[];for(const it of its){const ty=it.types.find(x=>x.startsWith("image/"));if(ty)im.push(await it.getType(ty));else if(it.types.includes("text/plain"))txt=await (await it.getType("text/plain")).text()}
+    if(im.length)return pasteImgs(im);if(txt!=null&&!sameClip(txt)&&normTxt(txt))return pasteTxt(txt);if(CLIP)return pasteClip();say("toast","복사된 것이 없어요 · 요소나 이미지를 먼저 복사하세요")}
+  catch(x){if(CLIP)pasteClip();else say("toast","붙여넣기를 허용하지 않았어요 · 다시 눌러 '붙여넣기'를 허용해 주세요")}}
+/* 단축키 */
+document.addEventListener("focusin",()=>{edTouched=false});
+for(const ev of ["click","beforeinput"])document.addEventListener(ev,e=>{if(isElEd(e.target))edTouched=true},true);
+const natSel=t=>isEdit(t)?t.selectionStart!==t.selectionEnd:(()=>{const g=getSelection();return !!g&&!g.isCollapsed&&!!String(g).trim()})();
+/* 글칸 안에서 드래그로 고른 글이 있으면 보통 복사, 없으면 그 요소를 통째로 */
+const natCopy=t=>clipOff()||natSel(t)||(isEdit(t)&&!isElEd(t));
+let gotC=0,gotV=0;
+for(const [ev,cut] of [["copy",false],["cut",true]])document.addEventListener(ev,e=>{gotC=1;const t=document.activeElement;if(natCopy(t)||!e.clipboardData)return;if(cut&&isElEd(t)&&edTouched)return;doCopy(e,cut,t)});
+for(const ev of ["beforecopy","beforecut"])document.addEventListener(ev,e=>{if(!natCopy(document.activeElement))e.preventDefault()});
+document.addEventListener("beforepaste",e=>{if(!clipOff()&&!isEdit(document.activeElement))e.preventDefault()});
+document.addEventListener("paste",e=>{gotV=1;if(clipOff()||!e.clipboardData)return;const t=document.activeElement,D=e.clipboardData,txt=D.getData("text/plain"),inner=sameClip(txt),fs=[...(D.files||[])].filter(x=>x.type.startsWith("image/"));
+  if(isEdit(t)){if(!fs.length||inner){if(!(inner&&isElEd(t)&&!edTouched))return}}
+  if(inner){e.preventDefault();if(isElEd(t))t.blur();pasteClip();return}
+  if(fs.length){e.preventDefault();pasteImgs(fs);return}
+  if(txt.trim()){e.preventDefault();pasteTxt(txt);return}
+  if(/figmeta|figma/i.test(D.getData("text/html"))){e.preventDefault();say("toast","피그마에서는 요소를 우클릭 → Copy as PNG로 복사해야 붙여넣을 수 있어요")}});
+addEventListener("keydown",e=>{if(clipOff()||e.repeat&&!["KeyV","KeyD"].includes(e.code))return;const t=document.activeElement,ed=isEdit(t);
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey){
+    /* 사파리처럼 고른 글이 없으면 복사 이벤트를 안 보내는 브라우저 대비 */
+    if(e.code==="KeyC"||e.code==="KeyX"){if(natCopy(t)||(e.code==="KeyX"&&isElEd(t)&&edTouched))return;gotC=0;setTimeout(()=>{if(!gotC)doCopy(null,e.code==="KeyX",t)},90)}
+    else if(e.code==="KeyV"){if(ed)return;gotV=0;setTimeout(()=>{if(!gotV)pasteBtn()},120)}
+    else if(e.code==="KeyD"&&!(ed&&!isElEd(t))){e.preventDefault();const keep=CLIP,kt=TXT_CLIP,k=clipMake(t);if(!k)return;const p=PICKED;if(k.k==="photo"||k.k==="text")PICKED={k:"card"};const f0=ft;if(k.k==="text")ft=null;CLIP=k;if(isElEd(t))t.blur();pasteClip();CLIP=keep;TXT_CLIP=kt;renderDock();ftClipSync()}
+    return}
+  if(!ed&&!e.ctrlKey&&!e.metaKey&&(e.key==="Delete"||e.key==="Backspace")){const ix=selIdx();if(!ix.length)return;e.preventDefault();clipCut({p:{k:"deco",ix}});say("toast","지웠어요 · ↩로 되돌릴 수 있어요")}});
+const CLIPTOOLS=k=>[{k:"ccopy",l:k==="card"?"카드 복사":"사진 복사",ic:"stack",act:()=>doCopy(null,false,null,k==="card"?{k:"card"}:{k:"photo",si:S.cards[cur].si||0,cur})},{k:"cpaste",l:"붙여넣기",ic:"plus",act:pasteBtn}];
 
 /* ---------- 시작 ---------- */
 S=restore();buildAll();resetHistory();fillOutroPhotos();renderDock();layout();

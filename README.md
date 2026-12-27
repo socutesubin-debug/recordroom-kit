@@ -33,3 +33,7 @@
 - 실행 엔진: [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) 1.22.0 (jsDelivr에서 불러옴, MIT License).
 - 글꼴: [Pretendard](https://github.com/orioncactus/pretendard) (SIL Open Font License), Google Fonts.
 - 묶음 저장: [JSZip](https://github.com/Stuk/jszip) 3.10.1.
+
+## 고칠 때
+
+`index.html`을 고쳐 올릴 때마다 맨 위 `rr-build` 값을 지금 시각(`date +%s`)으로 바꾼다. 이 값이 바뀌어야 열려 있는 앱에 업데이트 알림이 뜬다.

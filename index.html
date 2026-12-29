@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="1798557729">
+<meta name="rr-build" content="1798557976">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151517">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2099,7 +2099,7 @@ function tLight(p){try{const cv=document.createElement("canvas");cv.width=W;cv.h
   const end=e=>{pts.delete(e.pointerId);if(!drag)return;snapX=snapY=null;if(drag.lt){clearTimeout(drag.lt);drag.lt=0}
     if(drag.mode==="pline"){drag=null;S.sample=false;paint();renderCtl&&renderCtl();return}
     if(drag.mode==="div"||drag.mode==="bmove"||drag.mode==="bsize"||drag.mode==="gmove"){const cv=drag.conv;drag=null;S.sample=false;paint();if(cv){renderDock();renderCtl()}else renderCtl();return}
-    if(drag.mode==="group"){const g=drag;drag=null;if(!g.moved&&g.was&&e.type==="pointerup")msel.delete(g.i);buildDecos();paint();return}
+    if(drag.mode==="group"){const g=drag;drag=null;if(!g.moved&&g.was&&e.type==="pointerup")msel.delete(g.i);buildDecos();paint();if(!g.moved&&FXTOOL())renderCtl();return}
     if(drag.mode==="text"&&drag.moved){const g=drag;drag=null;paint();const c0=S.cards[cur],now=(c0.off&&c0.off[g.f])||{x:0,y:0};if(now.x!==g.o0.x||now.y!==g.o0.y)undoSnack(c0,g.f,g.o0);return}
     const tapped=!drag.moved&&e.type==="pointerup"&&(drag.mode==="tap"||drag.mode==="photo"||drag.mode==="move"||drag.mode==="text");
     if(tapped&&dockTool==="num"&&drag.tf!=="_box"){drag=null;hideFT();dockCat=sel>=0?"deco":PICKED.k==="text"?"text":"photo";buildDecos();renderDock();renderCtl();draw();return}
@@ -2942,6 +2942,10 @@ const TPRE=[
 const SW_COLORS=["#ffffff","#000000","#cbffa5","#81ff84","#edb5ff","#ff3cce","#0A7CFF","#FFD43B"];
 function colorChips(chips,curv,set){for(const c0 of SW_COLORS){const c=document.createElement("button");c.className="chip sw";c.style.background=c0;c.setAttribute("aria-label",c0);c.setAttribute("aria-pressed",(curv||"").toLowerCase()===c0.toLowerCase());c.onclick=()=>{set(c0);renderCtl()};chips.append(c)}
   const pk=document.createElement("input");pk.type="color";pk.value=curv||"#ffffff";pk.className="chip sw";pk.style.padding="0";pk.setAttribute("aria-label","다른 색");pk.oninput=()=>set(pk.value);chips.append(pk)}
+/* 그림자·스티커 테두리 창: 기준 이미지의 값이 바뀌면 함께 고른 이미지에도 넣는다 */
+{const KS={dsh:["sh","shp"],dol:["ol","olc","olw"]},sig=()=>{const d=KS[dockTool]&&fxMain();return isIm(d)?JSON.stringify(KS[dockTool].map(k=>d[k])):""};let s0="",d0=null;
+ for(const ev of ["pointerdown","keydown","focusin"])$("dctl").addEventListener(ev,()=>{s0=sig();d0=fxMain()},true);
+ for(const ev of ["input","change","click","dblclick"])$("dctl").addEventListener(ev,()=>{const ks=KS[dockTool];if(!ks)return;const d=fxMain(),n=sig();if(d!==d0||n===s0){s0=n;d0=d;return}s0=n;const ps=fxPeers(d);if(!ps.length)return;for(const x of ps)for(const k of ks)if(d[k]==null)delete x[k];else x[k]=JSON.parse(JSON.stringify(d[k]));ev==="input"?drawSoon():paint()})}
 function curTextDeco(){const d=S.cards[cur].decos[sel];return d&&d.t==="text"?d:null}
 function applyPreset(pr){let d=curTextDeco();const keep=d&&d.text&&d.text!==DECO.text.text;
   if(!d){d={t:"text",text:pr.t,x:null,y:null,s:1};S.cards[cur].decos.push(d);sel=S.cards[cur].decos.length-1}
@@ -3124,16 +3128,37 @@ function typePicker(box,lab,onPick,curType){const row=document.createElement("di
   box.classList.add("dtall");box.append(row);setTimeout(()=>{const a=row.querySelector("[aria-pressed=true]");if(a)a.scrollIntoView({inline:"center",block:"nearest"})},0)}
 /* 이미지 효과 조절: only가 있으면 그 효과 하나만(외부 광선 바로가기) */
 let fxSel="og";
+/* 여러 개를 고르면 조절 창의 값이 고른 이미지 모두에 같이 들어간다. 기준은 마지막에 고른 이미지 */
+const isIm=d=>!!d&&d.t==="img";
+function fxImgs(){const c=S&&S.cards[cur];return c?selIdx().map(i=>c.decos[i]).filter(isIm):[]}
+function fxMain(){const c=S&&S.cards[cur],a=fxImgs(),d=c&&c.decos[sel];return a.includes(d)||!a.length?d:a[a.length-1]}
+const fxPeers=d=>fxImgs().filter(x=>x!==d);
+/* 이미지에 준 모양 전부: 효과 + 그림자 + 스티커 테두리 */
+const FXKEYS=["efx","sh","shp","ol","olc","olw"];
+const fxGrab=d=>{const o={};for(const k of FXKEYS)if(d[k]!=null)o[k]=JSON.parse(JSON.stringify(d[k]));return o};
+const fxPut=(d,o)=>{for(const k of FXKEYS){if(o[k]==null)delete d[k];else d[k]=JSON.parse(JSON.stringify(o[k]))}};
+const fxHas=o=>fxAny(o)||!!o.sh||!!o.ol;
+let FXCLIP=null;
+const FXTOOL=()=>["dfx","dog","dsh","dol"].includes(dockTool);
+function fxCopy(){const d=fxMain();if(!isIm(d)){say("toast","효과를 복사할 이미지를 먼저 골라 주세요");return}const o=fxGrab(d);if(!fxHas(o)){say("toast","이 이미지에는 켜진 효과가 없어요");return}FXCLIP=o;if(FXTOOL())renderCtl();say("toast","효과를 복사했어요 · 다른 이미지를 고르고 [효과 붙여넣기]")}
+function fxPaste(){const a=fxImgs();if(!FXCLIP){say("toast","먼저 효과가 있는 이미지에서 [효과 복사]를 눌러 주세요");return}if(!a.length){say("toast","효과를 넣을 이미지를 먼저 골라 주세요");return}for(const x of a)fxPut(x,FXCLIP);S.sample=false;buildDecos();paint();if(FXTOOL())renderCtl();say("toast","이미지 "+a.length+"개에 효과를 붙여넣었어요")}
+/* 효과·그림자·테두리 창 맨 아래 공통 줄 */
+function fxShare(box){const c=S.cards[cur],d=fxMain();if(!isIm(d))return;const ps=fxPeers(d),r=document.createElement("div");r.className="chips fxshare";
+  const ch=(txt,fn,dis)=>{const b=document.createElement("button");b.className="chip";b.textContent=txt;b.disabled=!!dis;b.onclick=fn;r.append(b)};
+  const all=(list,msg)=>{const o=fxGrab(d);for(const x of list)fxPut(x,o);S.sample=false;buildDecos();paint();renderCtl();say("toast",msg)};
+  if(ps.length)ch("고른 "+(ps.length+1)+"개 모두 똑같이",()=>all(ps,"고른 이미지 "+(ps.length+1)+"개의 효과를 똑같이 맞췄어요"));
+  else{const ot=c.decos.filter(x=>x!==d&&isIm(x));if(ot.length)ch("이 카드 이미지 모두 똑같이",()=>all(ot,"이 카드의 이미지 "+(ot.length+1)+"개를 똑같이 맞췄어요"))}
+  ch("효과 복사",fxCopy);ch("효과 붙여넣기",fxPaste,!FXCLIP);
+  if(ps.length){const t=document.createElement("span");t.className="dl tipw";t.textContent="이미지 "+(ps.length+1)+"개를 골랐어요 · 여기서 바꾸는 값이 모두에 같이 들어가요";box.append(t)}box.append(r)}
 const DIRN={"90":"아래","-90":"위","0":"오른쪽","180":"왼쪽","-180":"왼쪽"};
-function renderFx(box,lab,only){const c=S.cards[cur],d=c&&c.decos[sel];box.classList.add("dmemo","dfx");const row=()=>{const r=document.createElement("div");r.className="chips";return r};const r0=row();
+function renderFx(box,lab,only){const c=S.cards[cur],d=fxMain();box.classList.add("dmemo","dfx");const row=()=>{const r=document.createElement("div");r.className="chips";return r};const r0=row();
   if(!d||d.t!=="img"){const hd=document.createElement("span");hd.className="dl";hd.textContent="카드 위의 사진(도형 사진·누끼 이미지)을 먼저 눌러 골라 주세요";r0.append(hd);box.append(lab,r0);return}
   const ch=(r,txt,pr,fn)=>{const b=document.createElement("button");b.className="chip";b.textContent=txt;if(pr!=null)b.setAttribute("aria-pressed",pr);b.onclick=fn;r.append(b);return b},on=k=>!!(d.efx&&d.efx[k]&&d.efx[k].on),done=()=>{S.sample=false;paint();renderCtl()};
   if(!only){lab.classList.add("wlab");box.append(lab);r0.classList.add("fxl");for(const k in FX){const b=ch(r0,FX[k].l,fxSel===k,()=>{fxSel=k;renderCtl()});b.classList.toggle("fxon",on(k));if(on(k))b.setAttribute("aria-label",FX[k].l+" (켜짐)")}box.append(r0);setTimeout(()=>{const a=r0.querySelector("[aria-pressed=true]");if(a&&r0.scrollWidth>r0.clientWidth)r0.scrollLeft=a.offsetLeft-r0.offsetLeft-60},0)}
-  const k=only||fxSel,T=FX[k],r1=row();const set=(n,v)=>{d.efx=Object.assign({},d.efx);d.efx[k]=Object.assign(fxDef(k),d.efx[k]||{},{[n]:v})};
+  const k=only||fxSel,T=FX[k],r1=row();const set=(n,v)=>{d.efx=Object.assign({},d.efx);d.efx[k]=Object.assign(fxDef(k),d.efx[k]||{},{[n]:v});for(const x of fxPeers(d))x.efx=Object.assign({},x.efx,{[k]:Object.assign({},d.efx[k])})};
   if(only)box.append(lab);ch(r1,"끄기",!on(k),()=>{set("on",0);done()});ch(r1,"켜기",on(k),()=>{set("on",1);done()});
-  if(!only&&fxAny(d)){ch(r1,"효과 모두 끄기",null,()=>{for(const q in d.efx)d.efx[q]=Object.assign({},d.efx[q],{on:0});done();say("toast","효과를 모두 껐어요 · 값은 남아 있어서 다시 켜면 그대로예요")});
-    const ot=c.decos.filter(x=>x!==d&&x.t==="img");if(ot.length)ch(r1,"이 카드의 다른 이미지에도",null,()=>{for(const x of ot)x.efx=JSON.parse(JSON.stringify(d.efx));done();say("toast","다른 이미지 "+ot.length+"개에도 같은 효과를 넣었어요")})}
-  box.append(r1);const tip=document.createElement("span");tip.className="dl tipw";tip.textContent=T.h;box.append(tip);if(!on(k))return;
+  if(!only&&fxAny(d)){ch(r1,"효과 모두 끄기",null,()=>{for(const x of [d,...fxPeers(d)])for(const q in x.efx)x.efx[q]=Object.assign({},x.efx[q],{on:0});done();say("toast","효과를 모두 껐어요 · 값은 남아 있어서 다시 켜면 그대로예요")});}
+  box.append(r1);const tip=document.createElement("span");tip.className="dl tipw";tip.textContent=T.h;box.append(tip);fxShare(box);if(!on(k))return;
   const V=fxG(d,k),cols=row();
   for(const [n,l2,t,def,a,b,u] of T.p){
     if(t==="c"){if(k==="no"&&(V.t==="m"||(n==="e"&&V.t!=="2")))continue;const l=document.createElement("label");l.className="pcol";const ci=document.createElement("input");ci.type="color";ci.value=V[n];ci.setAttribute("aria-label",T.l+" "+l2);ci.oninput=()=>{set(n,ci.value);S.sample=false;drawSoon()};ci.onchange=()=>paint();l.append(ci,l2);if(!cols.parentNode)box.append(cols);cols.append(l);continue}
@@ -3287,10 +3312,10 @@ $("dctl").classList.remove("dmemo","dfx");const box=$("dctl"),all=[{k:"dedit",ty
     const mv=to=>{to=Math.max(0,Math.min(n-1,to));if(to===k)return;const b=c.boxes.splice(k,1)[0],q=c.slots.splice(k,1)[0];c.boxes.splice(to,0,b);c.slots.splice(to,0,q);c.si=to};
     const ch=(txt,to,dis)=>{const b=document.createElement("button");b.className="chip";b.textContent=txt;b.disabled=dis;b.onclick=()=>{mv(to);S.sample=false;buildFields&&buildFields();paint();renderCtl();say("toast","사진 칸 순서를 바꿨어요")};row.append(b)};
     ch("맨 앞으로",n-1,k===n-1);ch("한 칸 앞으로",k+1,k===n-1);ch("한 칸 뒤로",k-1,k===0);ch("맨 뒤로",0,k===0);return}
-  if(t.type==="dol"){const c=S.cards[cur],d=c&&c.decos[sel];box.classList.add("dmemo");const r1=document.createElement("div");r1.className="chips";box.append(lab,r1);
+  if(t.type==="dol"){const c=S.cards[cur],d=fxMain();box.classList.add("dmemo");const r1=document.createElement("div");r1.className="chips";box.append(lab,r1);
     if(!d||d.t!=="img"||(d.shape&&d.shape!=="none")){const hd=document.createElement("span");hd.className="dl";hd.textContent=d&&d.t==="img"?"도형 사진은 [사진 추가]의 테두리를 써 주세요. 스티커 테두리는 누끼·원본 사진에 둘러져요":"카드 위의 누끼 이미지를 먼저 눌러 골라 주세요";r1.append(hd);return}
     const chip=(txt,pr,fn)=>{const b=document.createElement("button");b.className="chip";b.textContent=txt;b.setAttribute("aria-pressed",pr);b.onclick=()=>{fn();S.sample=false;paint();renderCtl()};r1.append(b)};
-    chip("끄기",!d.ol,()=>{d.ol=false});chip("켜기",!!d.ol,()=>{d.ol=true});
+    chip("끄기",!d.ol,()=>{d.ol=false});chip("켜기",!!d.ol,()=>{d.ol=true});fxShare(box);
     if(d.ol){const row=document.createElement("div");row.className="shrow";const l=document.createElement("label");l.className="pcol";const ci=document.createElement("input");ci.type="color";ci.value=d.olc||OL0.c;ci.setAttribute("aria-label","테두리 색");
       ci.oninput=()=>{d.olc=ci.value;S.sample=false;drawSoon()};ci.onchange=()=>paint();l.append(ci,"색");
       const nl=document.createElement("span");nl.className="dl";nl.textContent="두께";const r=document.createElement("input");r.type="range";r.min=2;r.max=40;r.value=d.olw||OL0.w;r.setAttribute("aria-label","테두리 두께");const v=document.createElement("span");v.className="dv";v.textContent=r.value;
@@ -3298,10 +3323,10 @@ $("dctl").classList.remove("dmemo","dfx");const box=$("dctl"),all=[{k:"dedit",ty
       const pr=document.createElement("div");pr.className="pillrow";const rc=document.createElement("div");rc.className="chips";rc.append(l);row.append(nl,r,v);pr.append(rc,row);box.append(pr)}
     return}
   if(t.type==="dfx"){renderFx(box,lab,t.fx);return}
-  if(t.type==="dsh"){const c=S.cards[cur],d=c&&c.decos[sel];box.classList.add("dmemo");const r1=document.createElement("div");r1.className="chips";box.append(lab,r1);
+  if(t.type==="dsh"){const c=S.cards[cur],d=fxMain();box.classList.add("dmemo");const r1=document.createElement("div");r1.className="chips";box.append(lab,r1);
     if(!d||d.t!=="img"){const hd=document.createElement("span");hd.className="dl";hd.textContent="카드 위의 사진(도형 사진·누끼 이미지)을 먼저 눌러 골라 주세요";r1.append(hd);return}
     const on=!!d.sh,chip=(txt,pr,fn)=>{const b=document.createElement("button");b.className="chip";b.textContent=txt;b.setAttribute("aria-pressed",pr);b.onclick=()=>{fn();S.sample=false;paint();renderCtl()};r1.append(b)};
-    chip("끄기",!on,()=>{d.sh=false});chip("켜기",on,()=>{d.sh=true;d.shp=Object.assign({},DSH0,d.shp||{})});
+    chip("끄기",!on,()=>{d.sh=false});chip("켜기",on,()=>{d.sh=true;d.shp=Object.assign({},DSH0,d.shp||{})});fxShare(box);
     if(on){d.shp=Object.assign({},DSH0,d.shp||{});{const rc=document.createElement("div");rc.className="chips";const l=document.createElement("label");l.className="pcol";const ci=document.createElement("input");ci.type="color";ci.value=d.shp.c||"#000000";ci.setAttribute("aria-label","그림자 색");ci.oninput=()=>{d.shp.c=ci.value;S.sample=false;drawSoon()};ci.onchange=()=>paint();l.append(ci,"색");rc.append(l);box.append(rc)}
       if(d.shp.s==null)d.shp.s=0;for(const [k,l2,mn,mx,u] of [["o","진하기",0,100,"%"],["b","흐림",0,120,""],["s","퍼짐",0,60,""],["d","거리",0,120,""],["a","방향",-180,180,"°"]]){const def=DSH0[k]||0,row=document.createElement("div");row.className="shrow";
       const nl=document.createElement("span");nl.className="dl";nl.textContent=l2;const r=document.createElement("input");r.type="range";r.min=mn;r.max=mx;r.value=d.shp[k];r.setAttribute("aria-label","그림자 "+l2);
@@ -3787,6 +3812,7 @@ async function copyPng(what){const c=S.cards[cur];
   try{if(!navigator.clipboard||!window.ClipboardItem)throw 0;await navigator.clipboard.write([new ClipboardItem({"image/png":make()})]);
     say("toast",(what==="deco"?"고른 요소를 배경 투명한 PNG로":(cur+1)+"번 카드를 PNG로")+" 복사했어요 · 피그마나 메신저에 붙여넣으세요"+(what!=="deco"&&isAnim(c)?" (움직임은 빠져요)":""))}
   catch(e){console.warn(e);say("toast","이 브라우저에서는 PNG 복사가 막혀 있어요 · [저장]으로 내려받아 주세요")}}
+addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.altKey&&!e.shiftKey&&(e.code==="KeyC"||e.code==="KeyV")&&!clipOff()&&!isEdit(document.activeElement)){e.preventDefault();e.code==="KeyC"?fxCopy():fxPaste()}});
 addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.shiftKey&&!e.altKey&&e.code==="KeyC"&&!clipOff()){e.preventDefault();copyPng(selIdx().length?"deco":"card")}});
 
 /* ---------- 시작 ---------- */

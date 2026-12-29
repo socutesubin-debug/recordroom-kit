@@ -26,6 +26,18 @@
 - 이미 배경이 투명한 PNG는 그대로 올린다.
 - 결과가 마음에 들지 않으면 "원래대로", 흰 배경 제품 사진은 "단색 배경 빼기"도 쓸 수 있다.
 
+## 이미지 효과
+
+꾸미기의 이미지(누끼·도형 사진)를 고르고 [외부 광선] 또는 [효과]를 누른다. 여러 효과를 함께 켤 수 있다.
+
+- 포토샵 계열: 외부·내부 광선, 내부 그림자, 경사·엠보스, 새틴, 색 덮기, 그라디언트, 패턴, 불투명도·혼합
+- 피그마 계열: 레이어 흐림, 유리(배경 흐림 포함), 노이즈, 텍스처
+- 값은 요소의 `efx`에 저장한다. 목록과 기본값은 `index.html`의 `FX`에 있다. 사파리는 `ctx.filter`가 꺼져 있어 쓰지 않는다.
+
+## 화면 배치
+
+폭 900px 이상에서는 왼쪽에 분류와 도구, 가운데에 카드, 오른쪽에 조절 창이 놓인다. 그보다 좁으면 도구가 아래에 놓인다.
+
 ## 사용한 외부 자료
 
 - AI 모델: [MI-GAN](https://github.com/Picsart-AI-Research/MI-GAN) (Picsart AI Research, MIT License). `models/migan.onnx`는 [andraniksargsyan/migan](https://huggingface.co/andraniksargsyan/migan)의 공개 파일이며 라이선스 전문은 `models/MIGAN-LICENSE.txt`.

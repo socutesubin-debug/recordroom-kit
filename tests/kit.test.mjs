@@ -37,7 +37,7 @@ async function run(name){
     const png=Buffer.from(await p.evaluate(()=>{const c=document.createElement('canvas');c.width=108;c.height=135;const x=c.getContext('2d');x.fillStyle='#00f';x.fillRect(0,0,108,135);return c.toDataURL('image/png').split(',')[1]}),'base64');
     await p.click('#igPub');await p.waitForTimeout(500);
     t('미리보기: PC에서 폰 크기로 나란히',await p.evaluate(()=>{const a=$('igPost').getBoundingClientRect(),b=$('igProf').getBoundingClientRect();return a.width===390&&b.width===390&&b.left>a.right&&a.bottom<=innerHeight}));
-    await p.click('#igNextB');await p.waitForTimeout(900);t('미리보기: 다음 장',/^2\/6/.test(await p.textContent('#igCnt')),await p.textContent('#igCnt'));
+    await p.click('#igNextB');await p.waitForFunction(()=>/^2\/6/.test($('igCnt').textContent),null,{timeout:8000}).catch(()=>{});t('미리보기: 다음 장',/^2\/6/.test(await p.textContent('#igCnt')),await p.textContent('#igCnt'));
     await p.setInputFiles('#igPastIn',[1,2].map(i=>({name:i+'.png',mimeType:'image/png',buffer:png})));await p.waitForFunction(()=>!$('igPastClear').hidden,null,{timeout:8000});await p.waitForTimeout(300);
     const cells=()=>p.evaluate(()=>[...$('igGrid').children].map(d=>{const e=d.querySelector('canvas,img');if(!e)return '';const c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');x.drawImage(e,0,0,1,1);const q=x.getImageData(0,0,1,1).data;return e.tagName+(q[2]>200?'파랑':'')}));
     const G=await cells();t('미리보기: 새 표지가 맨 앞, 지난 표지가 뒤',G.length===9&&G[0]==='CANVAS'&&G[1]==='IMG파랑'&&G[2]==='IMG파랑'&&!G[3],G);

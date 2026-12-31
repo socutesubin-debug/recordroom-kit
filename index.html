@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="1798693955">
+<meta name="rr-build" content="1798694622">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151517">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -34,6 +34,7 @@ body{overscroll-behavior:none;overflow:hidden}
 .bar{flex:none;display:flex;align-items:center;gap:10px;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;background:var(--surface);border-bottom:1px solid var(--line);min-height:52px}
 .bar h1{font-size:16px;white-space:nowrap}
 .bar .spacer{flex:1}
+#saveState{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;margin-left:4px}#saveState.bad{color:#FF6B6B}
 #cardLabel{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:10px 12px}
 #preview{display:block;border-radius:6px;background:#c9cbce;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;box-shadow:0 1px 10px rgba(0,0,0,.18);width:auto;height:auto;max-width:100%;max-height:100%;aspect-ratio:4/5}
@@ -108,7 +109,7 @@ button,input,select,textarea{font-size:16px}
 }
 .ftool.docked{position:static;max-width:none;margin:0;background:none;box-shadow:none;padding:0}.ftool.docked #ftEdit,.ftool.docked #ftClose{display:none}
 .ftool{position:absolute;z-index:8;left:8px;right:8px;max-width:420px;margin:0 auto;background:#1c1c1e;color:#fff;border-radius:16px;padding:6px;box-shadow:0 6px 24px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:4px}
-.ftool[hidden]{display:none}
+.ftool[hidden],.ftool .frow[hidden],.fmt[hidden]{display:none}.ftool .fmt{flex-wrap:wrap;box-shadow:none;background:none;border-radius:0;padding:0}.ftool .fmt button{width:auto;height:38px;border-radius:10px}
 .ftool .frow{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none}
 .ftool .frow::-webkit-scrollbar{display:none}
 .ftool button{flex:none;min-height:38px;min-width:38px;padding:0 8px;border:0;border-radius:10px;background:transparent;color:#fff;font-size:15px;font-weight:700}
@@ -205,7 +206,9 @@ h2 small{display:block;font-weight:500;margin-top:2px}
 .dots{display:flex;justify-content:center;gap:6px}
 .dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}
 .dots i.on{background:var(--accent)}
-.pubActions{border-top:0;padding-top:0}
+.pubActions{border-top:0;padding-top:0}.pubL,.pubR{display:contents}#pubBtn{flex:none;white-space:nowrap}.pubR>.group:first-child{border-top:0;padding-top:0}
+.pubSave{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));z-index:3;background:var(--bg,#0d0d0f);margin:0 -16px;padding:10px 16px calc(12px + env(safe-area-inset-bottom))}.pubSave button{width:100%}.pubSave button+button{margin-top:8px}.pubSave .status{margin:6px 0 0}.pubSave .status:empty{display:none}
+@media (min-width:900px){#pub .pubBody{max-width:1000px;display:grid;grid-template-columns:400px minmax(0,1fr);gap:18px 40px;align-content:start}#pub .pubCheck{grid-column:1/-1}.pubL,.pubR{display:flex;flex-direction:column;gap:14px;min-width:0}}
 .pubCheck{margin:0 0 10px;border-radius:14px;background:var(--surface);padding:10px 14px}.pubCheck summary{font-weight:700;font-size:15px;cursor:pointer;list-style:none}.pubCheck summary::-webkit-details-marker{display:none}
 .pubCheck.ok summary{color:#1F9D55}.pubCheck.bad summary{color:#D9822B}.pubCheck ul{margin:8px 0 2px;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
 .pubCheck li{font-size:13.5px;line-height:1.45;display:flex;gap:8px;align-items:flex-start}.pubCheck li b{flex:none;min-width:44px;font-weight:600;color:var(--muted)}.pubCheck li button{margin-left:auto;flex:none;font-size:12px;padding:4px 10px;min-height:0}
@@ -345,6 +348,7 @@ ul.check{margin:0;padding-left:18px;color:var(--warn);font-size:13.5px}
   <header class="bar">
     <button class="homeBtn" id="homeBtn" aria-label="처음 화면·최근 작업"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <span id="cardLabel"></span>
+    <span id="saveState" hidden></span>
     <span class="pill" id="sampleTag">예시</span>
     <span class="spacer"></span>
     <button class="iconBtn" id="undoBtn" aria-label="되돌리기" title="되돌리기 (Ctrl+Z)" disabled><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
@@ -363,7 +367,7 @@ ul.check{margin:0;padding-left:18px;color:var(--warn);font-size:13.5px}
         <span class="fgrp"><button id="ftWm" aria-label="얇게">−</button><span id="ftWv">굵기</span><button id="ftWp" aria-label="굵게">+</button></span>
         <span class="fgrp"><button id="ftSm" aria-label="작게">−</button><span id="ftSv">크기</span><button id="ftSp" aria-label="크게">+</button></span>
         <button class="fx" id="ftClose" aria-label="닫기">×</button></div>
-      <div class="frow"><button data-w="b" class="f-b">B</button><button data-w="i" class="f-i">I</button><button data-w="u" class="f-u">U</button><button data-w="s" class="f-s">S</button><button class="f-c" id="ftCol">색 ▾</button><button data-w="hl" class="f-hl">형광</button><button class="ffont" id="ftFont">글꼴 ▾</button></div>
+      <div class="frow" id="ftFmt"><button data-w="b" class="f-b">B</button><button data-w="i" class="f-i">I</button><button data-w="u" class="f-u">U</button><button data-w="s" class="f-s">S</button><button class="f-c" id="ftCol">색 ▾</button><button data-w="hl" class="f-hl">형광</button><button class="ffont" id="ftFont">글꼴 ▾</button></div>
       <div class="frow" id="ftTy"><span class="ftyl" id="ftTyL">제목 전체</span>
         <span class="fgrp"><button data-al="left" aria-label="왼쪽 정렬">⇤</button><button data-al="center" aria-label="가운데 정렬">↔</button><button data-al="right" aria-label="오른쪽 정렬">⇥</button></span>
         <span class="fgrp"><button id="ftLm" aria-label="자간 좁게">−</button><span id="ftLv">자간</span><button id="ftLp" aria-label="자간 넓게">+</button></span>
@@ -568,14 +572,25 @@ ul.check{margin:0;padding-left:18px;color:var(--warn);font-size:13.5px}
   <header class="bar"><button class="ghost" id="pubBack">← 편집</button><h1>게시 준비</h1><span class="spacer"></span><span id="pubCount" class="hint"></span></header>
   <div class="pubBody">
     <details class="pubCheck" id="pubCheck"><summary id="pubCheckSum">게시 전 검수</summary><ul id="pubCheckList"></ul></details>
-    <div class="gridPrev" id="gridPrev" hidden><canvas id="gridCv" width="270" height="360"></canvas><div><b>프로필 격자에서 보이는 표지</b><p class="hint" id="gridMsg"></p></div></div>
+    <div class="pubL"><div class="gridPrev" id="gridPrev" hidden><canvas id="gridCv" width="270" height="360"></canvas><div><b>프로필 격자에서 보이는 표지</b><p class="hint" id="gridMsg"></p></div></div>
     <div class="swipe" id="swipe"></div>
-    <div class="dots" id="dots"></div>
-    <div class="group pubActions">
+    <div class="dots" id="dots"></div></div>
+    <div class="pubR">
+      <div class="group">
+        <div class="row" style="justify-content:space-between"><h2>캡션</h2><button id="copyCap">캡션 복사</button></div>
+        <textarea id="caption" style="min-height:140px" aria-label="캡션" placeholder="선택한 이유로 시작 → 카드에 못 넣은 이야기 하나 → 원문 출처"></textarea>
+        <div class="row"><button id="capTail">고정 마무리 붙이기</button><button id="spellBtn">맞춤법 검사기 열기<small class="hint"> 글은 자동 복사</small></button><button id="copyAlt">카드별 글 복사<small class="hint"> 대체 텍스트용</small></button></div>
+        <label class="chk" for="aiPhoto"><input type="checkbox" id="aiPhoto">AI로 만든 사진이 들어 있어요</label>
+        <p class="status" id="capStatus"></p>
+      </div>
+    <div class="pubSave">
       <button class="primary big" id="pubGo">사진첩에 저장 + 캡션 복사<small>저장이 끝나면 인스타그램을 열 수 있어요</small></button>
-      <div class="row"><button id="openIg" hidden>인스타그램 열기</button><button id="igPub">올린 모습 미리보기</button><button id="saveOne">지금 보는 카드만 저장</button></div>
-      <p class="status" id="saveStatus"></p>
       <button class="primary" id="shareNow" hidden>사진첩에 저장하기</button>
+      <button id="openIg" hidden>인스타그램 열기</button>
+      <p class="status" id="saveStatus"></p>
+    </div>
+    <div class="group pubActions">
+      <div class="row"><button id="igPub">올린 모습 미리보기</button><button id="saveOne">지금 보는 카드만 저장</button></div>
       <button id="reelBtn" aria-expanded="false">짧은 릴스 영상으로 내보내기</button>
       <div class="reelBox" id="reelBox" hidden>
         <div class="seg" id="reelRatio"><button data-r="916" aria-pressed="true">9:16 릴스</button><button data-r="45" aria-pressed="false">4:5 피드</button></div>
@@ -587,14 +602,7 @@ ul.check{margin:0;padding-left:18px;color:var(--warn);font-size:13.5px}
       </div>
     </div>
       <div class="group">
-        <div class="row" style="justify-content:space-between"><h2>캡션</h2><button id="copyCap">캡션 복사</button></div>
-        <textarea id="caption" style="min-height:140px" aria-label="캡션" placeholder="선택한 이유로 시작 → 카드에 못 넣은 이야기 하나 → 원문 출처"></textarea>
-        <div class="row"><button id="capTail">고정 마무리 붙이기</button><button id="spellBtn">맞춤법 검사기 열기<small class="hint"> 글은 자동 복사</small></button><button id="copyAlt">카드별 글 복사<small class="hint"> 대체 텍스트용</small></button></div>
-        <label class="chk" for="aiPhoto"><input type="checkbox" id="aiPhoto">AI로 만든 사진이 들어 있어요</label>
-        <p class="status" id="capStatus"></p>
-      </div>
-      <div class="group">
-        <h2>저장</h2>
+        <h2>다른 방법으로 저장</h2>
         <label for="kid">저장 파일 이름 (브리핑 날짜-번호를 쓰면 찾기 쉬워요)<input type="text" id="kid" placeholder="1122-04"></label>
         <div class="row"><button class="primary" id="saveAll">모든 카드 저장</button><button id="saveZip">ZIP 파일로 받기</button></div>
         <p class="hint" id="saveHow"></p>
@@ -604,6 +612,7 @@ ul.check{margin:0;padding-left:18px;color:var(--warn);font-size:13.5px}
       <h2>이미지로 펼치기 — 길게 눌러 '사진에 저장'</h2>
       <div class="out" id="out"></div>
     </section>
+    </div>
   </div>
 </div>
 <div class="overlay igv" id="igv" role="dialog" aria-label="인스타 미리보기" hidden>
@@ -942,7 +951,8 @@ function decoBg(ctx,st,x,y,w,size,o){if(st&&st.bgc){shadow(ctx,false);ctx.fillSt
 function decoLines(ctx,st,x,y,w,size,o){if(!st||!(st.u||st.s))return;shadow(ctx,!!o.shadow&&!st.hl);ctx.fillStyle=o.color;const t=Math.max(2,size*0.065);
   if(st.u)ctx.fillRect(x,y+size*0.12,w,t);if(st.s)ctx.fillRect(x,y-size*0.36,w,t)}
 /* o: {size, align:"left"|"center", color, shadow, hl} */
-function drawRich(ctx,lines,x,y,lh,o){if(INKM&&o&&o.field&&!BLX&&lines.length)inkField(ctx,lines,x,y,lh,o);
+function drawRich(ctx,lines,x,y,lh,o){if(GHOST&&o&&o.field===GHOST&&!BLX&&ctx.globalAlpha===1){ctx.globalAlpha=.55;try{drawRich(ctx,lines,x,y,lh,o)}finally{ctx.globalAlpha=1}return}
+  if(INKM&&o&&o.field&&!BLX&&lines.length)inkField(ctx,lines,x,y,lh,o);
   o=Object.assign({align:"left",color:"#fff",shadow:true},o);if(o.field&&CC&&!BLX){if(CC.tc)o.color=CC.tc;if(typeof CC.tsh==="boolean")o.shadow=CC.tsh;const x=CC.fx&&CC.fx[o.field];if(x){if(x.tc)o.color=x.tc;if(typeof x.tsh==="boolean")o.shadow=x.tsh}}useBase(ctx);const sw=M(ctx," "),size=o.size;
   const of=o.field&&!o.noOff?OFF(o.field):{x:0,y:0};y+=of.y;
   const al=o.field&&!o.fixAl&&CC?tyOf(o.field).al:"",col=o.align==="center"?[110,W-110]:[x,W-x];
@@ -1722,7 +1732,14 @@ function buildAlign(){const box=$("alignBtns");if(!box)return;const n=selIdx().l
   $("alignInfo").textContent=!tot?"꾸미기 요소를 올리면 정렬할 수 있어요.":multi?(n?n+"개 선택됨 · 카드에서 눌러 더 고르기":"카드나 아래 목록에서 정렬할 요소를 눌러요"):(n?"1개는 카드 기준으로 정렬돼요":"요소를 하나 누르거나, 여러 개 선택을 켜요");
   $("alignBar").hidden=false}
 function toggleM(i){selIdx();if(msel.has(i))msel.delete(i);else msel.add(i);sel=i}
-function render(c,canvas,transparent,showSel){
+/* 글이 하나도 없는 카드는 편집 화면에만 흐린 안내 글을 보여 준다. 누르면 그 칸을 바로 쓴다. 저장·미리보기에는 나가지 않는다 */
+const GHOST_F={cover:["title","제목을 써 주세요"],body:["text","본문을 써 주세요"],qa:["q","질문을 써 주세요"],product:["name","제품명을 써 주세요"],intro:["title","제목을 써 주세요"],frame:["text","본문을 써 주세요"]};
+let GHOST=null;
+function ghostOf(c){const g=GHOST_F[c.type];return g&&!TYPES[c.type].fields.some(x=>plain(c.f[x[0]]||"").trim())&&!(c.decos||[]).some(d=>d.t!=="img")?g:null}
+function render(c,canvas,transparent,showSel){const g=showSel&&!transparent?ghostOf(c):null;if(!g){if(showSel)c._gh=null;return render0(c,canvas,transparent,showSel)}
+  const f0=c.f;GHOST=g[0];c.f=Object.assign({},f0,{[g[0]]:g[1]});try{render0(c,canvas,transparent,showSel)}finally{c.f=f0;GHOST=null}
+  c._gh=(c._hits||[]).find(h=>h.f===g[0])||null;c._hits=(c._hits||[]).filter(h=>h.f!==g[0])}
+function render0(c,canvas,transparent,showSel){
   CC=c;c._hits=[];for(const m of cardGifs(c))gifSeek(m,animT());balFix(c);const ctx=canvas.getContext("2d");ctx.save();ctx.textBaseline="alphabetic";ctx.textAlign="left";shadow(ctx,false);
   {const ms1=showSel&&multi&&mselCard===cur?msel:null;UNDER=c.decos.some(d=>d.under===2)?()=>{BLX=true;try{c.decos.forEach((d,i)=>{if(d.under===2)drawDeco(ctx,d,!!showSel&&(ms1?ms1.has(i):i===sel))})}finally{BLX=false}}:null}
   if(c.type==="grid"){ctx.clearRect(0,0,W,H);if(!transparent){ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H)}runUnder()}
@@ -1926,8 +1943,10 @@ function applyWrap(tg,v){const el=fmtTarget;if(!el||!el.isConnected)return;let [
   const op=v?"<"+tg+T.pre+v+">":"",nv=b2+op+mid+(v?"</"+tg+">":"")+a2,ns=b2.length+op.length;el.value=nv;el.dispatchEvent(new Event("input",{bubbles:true}));try{el.focus();el.setSelectionRange(ns,ns+mid.length)}catch(x){}fmtSel=[ns,ns+mid.length]}
 function fmtSync(){const el=fmtTarget;if(!el)return;if(document.activeElement===el)fmtSel=[el.selectionStart,el.selectionEnd];
   const st=fmtState(el.value,fmtSel[0]);for(const b of fmtBar.children)if(b.dataset.k)b.setAttribute("aria-pressed",b.dataset.k==="w"?!!st.wt:b.dataset.k==="z"?!!st.zs:b.dataset.k==="t"?!!st.tr:b.dataset.k==="k"?!!st.col:b.dataset.k==="f"?!!st.ff:b.dataset.k==="L"?false:!!st[b.dataset.k])}
-document.addEventListener("focusin",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.fmt){fmtTarget=t;if(fmtBar.nextSibling!==t)t.before(fmtBar);fmtSync()}});
-document.addEventListener("selectionchange",()=>{fmtSync();const l=$("ftCols");if(l&&!l.hidden&&document.activeElement===fmtTarget){const hd=l.querySelector(".fct");if(hd)hd.textContent=ftSelRange()?"고른 글자에 적용돼요":"글을 길게 눌러 고르면 그 부분만, 안 고르면 이 칸 전체에 적용돼요"}});
+document.addEventListener("focusin",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.fmt){fmtTarget=t;if(t.id==="qedit"&&$("ftool").classList.contains("docked")){if(fmtBar.parentElement!==$("ftool"))$("ftFmt").before(fmtBar)}else if(fmtBar.nextSibling!==t)t.before(fmtBar);fmtSync()}});
+/* 폰 입력 칸: 서식 줄은 하나만. 글자를 고르면 고른 글자용, 아니면 칸 전체용 */
+function fmtOne(){const row=$("ftFmt");if(!row)return;const inn=fmtBar.parentElement===$("ftool"),on=inn&&!!ftSelRange();fmtBar.hidden=inn&&!on;row.hidden=on}
+document.addEventListener("selectionchange",()=>{fmtSync();fmtOne();const l=$("ftCols");if(l&&!l.hidden&&document.activeElement===fmtTarget){const hd=l.querySelector(".fct");if(hd)hd.textContent=ftSelRange()?"고른 글자에 적용돼요":"글을 길게 눌러 고르면 그 부분만, 안 고르면 이 칸 전체에 적용돼요"}});
 for(const ev of ["keyup","mouseup","touchend","input"])document.addEventListener(ev,e=>{if(e.target===fmtTarget)fmtSync()});
 function applyFmt(k){
   const el=fmtTarget;if(!el||!el.isConnected)return;
@@ -2082,7 +2101,7 @@ function tLight(p){try{const cv=document.createElement("canvas");cv.width=W;cv.h
     if(i>=0&&(multi||e.shiftKey)){if(!multi){multi=true;selIdx();if(sel>=0)msel.add(sel)}const was=msel.has(i);if(!was)toggleM(i);else sel=i;
       const ix=selIdx();drag={mode:"group",x0:p.x,y0:p.y,moved:false,was,i,start:ix.map(k=>({d:ds[k],x:ds[k].x,y:ds[k].y}))};try{pv.setPointerCapture(e.pointerId)}catch(x){}buildDecos();draw();return}
     if(i<0){const c0=S.cards[cur];if(multi&&msel.size&&!e.shiftKey){}else if(sel>=0){sel=-1;buildDecos();draw()}
-      {const tf0=pts.size<2&&textAt(p);if(tf0==="_box"){drag={mode:"tap",x0:p.x,y0:p.y,moved:false,tf:"_box"};return}if(tf0){const o=(c0.off&&c0.off[tf0])||{x:0,y:0};drag={mode:"text",f:tf0,tf:tf0,x0:p.x,y0:p.y,o0:{x:o.x,y:o.y},moved:false};try{pv.setPointerCapture(e.pointerId)}catch(x){}return}}
+      {const tf0=pts.size<2&&textAt(p);if(tf0==="_box"){drag={mode:"tap",x0:p.x,y0:p.y,moved:false,tf:"_box"};return}if(tf0&&c0._gh&&c0._gh.f===tf0){drag={mode:"tap",x0:p.x,y0:p.y,moved:false,tf:tf0,gh:1};return}if(tf0){const o=(c0.off&&c0.off[tf0])||{x:0,y:0};drag={mode:"text",f:tf0,tf:tf0,x0:p.x,y0:p.y,o0:{x:o.x,y:o.y},moved:false};try{pv.setPointerCapture(e.pointerId)}catch(x){}return}}
       if(isSlotted(c0)){const k=slotAt(p);if(k<0){drag=null;return}if((c0.si||0)!==k){c0.si=k;buildFields();draw();if(dockTool==="sord"||dockTool==="pfx")renderCtl()}}
       const c=ph(c0);
       if(pts.size>=2&&c.img){const [a,b]=[...pts.values()];drag={mode:"pzoom",d0:Math.hypot(a.x-b.x,a.y-b.y)||1,z0:c.zoom};return}
@@ -2136,6 +2155,7 @@ function tLight(p){try{const cv=document.createElement("canvas");cv.width=W;cv.h
     if(tapped&&dockTool==="num"&&drag.tf!=="_box"){drag=null;hideFT();dockCat=sel>=0?"deco":PICKED.k==="text"?"text":"photo";buildDecos();renderDock();renderCtl();draw();return}
     if(tapped&&drag.tf==="_box"){drag=null;const c0=S.cards[cur];c0.chk=!c0.chk;paint();return}
     if(drag.tf==="_box"){drag=null;return}
+    if(tapped&&drag.gh){const f=drag.tf;drag=null;hideFT();openField(f,true);return}
     if(tapped&&drag.tf){const f=drag.tf;drag=null;if(ft&&ft.field===f){if(WIDE.matches){hideFT();openField(f)}else{const el=$("qedit");if(el)el.focus()}}else showFT(f);return}
     if(tapped)hideFT();
     if(drag.mode==="tap"){drag=null;if(tapped){if(ph(S.cards[cur]).bg){dockCat="photo";dockTool="solid";renderDock();layoutSoon()}else $("photo").click()}return}
@@ -2856,20 +2876,21 @@ async function keepShow(idx){const m=backupMap(),bx=$("keepBox"),old=idx[idx.len
   let kept=false;try{kept=!!(navigator.storage&&navigator.storage.persisted&&await navigator.storage.persisted())}catch(e){}
   $("keepInfo").textContent=idx.length?(last?"마지막 백업: "+(days(last)?days(last)+"일 전":"오늘"):"아직 백업한 적이 없어요")+" · "+(kept?"브라우저가 작업을 함부로 지우지 않게 해 뒀어요":"브라우저가 오래된 작업을 지울 수 있으니 중요한 작업은 [다른 기기로 보내기]로 백업하세요"):""}
 function projTitle(){const c=S.cards.find(x=>x.type==="cover")||S.cards[0];const t=c?plain(c.f.title||c.f.text||c.f.name||"").replace(/\s+/g," ").trim():"";return t||S.id||"제목 없는 작업"}
-function saveProjectSoon(){clearTimeout(projTimer);projTimer=setTimeout(saveProject,1200)}
+function saveUI(k){const e=$("saveState");e.hidden=!k;e.className=k==="bad"?"bad":"";e.textContent=k==="ing"?"저장 중":k==="bad"?"저장 안 됨":WIDE.matches?"자동 저장됨":"저장됨"}
+function saveProjectSoon(){saveUI(S&&!S.sample?"ing":"");clearTimeout(projTimer);projTimer=setTimeout(saveProject,1200)}
 async function saveProject(){if(!S||S.sample)return;try{
   const keys=await saveMedia(),data=toData(),tc=document.createElement("canvas");tc.width=216;tc.height=270;render(S.cards[0],off,false);tc.getContext("2d").drawImage(off,0,0,216,270);if(S.cards[cur])render(S.cards[cur],$("preview"),false,true);
   const thumb=tc.toDataURL("image/jpeg",0.7),rec={pid:S.pid,updated:Date.now(),title:projTitle(),thumb,keys,n:S.cards.length};
   await kv.set("p:"+S.pid,{data});let idx=(await kv.get("projIndex"))||[];idx=[rec,...idx.filter(x=>x.pid!==S.pid)];
   const drop=idx.slice(PMAX);idx=idx.slice(0,PMAX);await kv.set("projIndex",idx);
   for(const d of drop)await kv.del("p:"+d.pid);
-  if(drop.length){await gcMedia(idx);say("toast","20개가 넘어서 가장 오래된 '"+drop[0].title+"' 작업을 정리했어요")}keepAsk()}
-  catch(e){if(!saveFailed){saveFailed=true;say("toast","이 기기에 저장하지 못했어요 · [다른 기기로 보내기]로 백업해 주세요",true)}}}
+  if(drop.length){await gcMedia(idx);say("toast","20개가 넘어서 가장 오래된 '"+drop[0].title+"' 작업을 정리했어요")}saveUI("ok");keepAsk()}
+  catch(e){saveUI("bad");if(!saveFailed){saveFailed=true;say("toast","이 기기에 저장하지 못했어요 · [다른 기기로 보내기]로 백업해 주세요",true)}}}
 async function gcMedia(idx){const keep=new Set();for(const r of idx)for(const k of r.keys||[])keep.add(k);
   try{const db=await kv.open();const all=await new Promise((res,rej)=>{const q=db.transaction("kv").objectStore("kv").getAllKeys();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
     for(const k of all)if(typeof k==="string"&&k.startsWith("m:")&&!keep.has(k.slice(2))){await kv.del(k);SAVED.delete(k.slice(2))}}catch(e){}}
 async function openProject(pid){let r;try{r=await kv.get("p:"+pid)}catch(e){}if(!r||!r.data)return false;
-  S=fromData(r.data);S.pid=pid;S.sample=false;cur=0;sel=-1;buildAll();resetHistory();await hydrate();try{localStorage.setItem("rr-kit",JSON.stringify(toData()))}catch(e){}return true}
+  saveUI("ok");S=fromData(r.data);S.pid=pid;S.sample=false;cur=0;sel=-1;buildAll();resetHistory();await hydrate();try{localStorage.setItem("rr-kit",JSON.stringify(toData()))}catch(e){}return true}
 async function deleteProject(pid){try{let idx=(await kv.get("projIndex"))||[];idx=idx.filter(x=>x.pid!==pid);await kv.set("projIndex",idx);await kv.del("p:"+pid);await gcMedia(idx.concat(S&&!S.sample?[{keys:await saveMedia()}]:[]))}catch(e){}}
 
 /* 되돌리기 / 다시 하기: 바뀐 뒤 잠깐 멈추면 한 단계로 기록 */
@@ -3239,7 +3260,7 @@ const TOOLS={
   {k:"rm",l:"사진 빼기",ic:"trash",act:clickId("rmPhoto")},
   {k:"more",l:"전체 설정",ic:"more",act:()=>openSheet("photo","full")}],
  text:[
-  {k:"edit",l:"글 고치기",ic:"edit",act:()=>{const c=S.cards[cur],fs=fieldsOf(c);if(WIDE.matches||!fs.length){openSheet("text","text");return}openField(fs.find(x=>plain(c.f[x[0]]||"").trim())?.[0]||fs[0][0])}},
+  {k:"edit",l:"글 고치기",ic:"edit",act:()=>{const c=S.cards[cur],fs=fieldsOf(c);if(!fs.length){openSheet("text","text");return}openField(fs.find(x=>plain(c.f[x[0]]||"").trim())?.[0]||fs[0][0])}},
   {k:"tcol",l:"글자색",ic:"color",type:"chipsDyn",get:()=>{const c=S.cards[cur],set=v=>{if(v)c.tc=v;else delete c.tc;S.sample=false;paint()};
     return [["기본",()=>set(null),()=>!c.tc]].concat(TC_SW.map(([n,v])=>[n,()=>set(v),()=>c.tc===v]),[[S.hl&&!TC_SW.some(x=>x[1]===S.hl)?"포인트색":"",()=>set(S.hl),()=>c.tc===S.hl]].filter(x=>x[0]),[[c.tc&&!TC_SW.some(x=>x[1]===c.tc)&&c.tc!==S.hl?"직접 고른 색 ✓":"직접 고르기…",()=>pickColor(c.tc||"#ffffff",v=>{set(v);renderCtl()}),()=>!!c.tc&&!TC_SW.some(x=>x[1]===c.tc)&&c.tc!==S.hl]])}},
   {k:"tsh",l:"글 그림자",ic:"soft",type:"chipsDyn",get:()=>{const c=S.cards[cur],set=v=>{if(v==null)delete c.tsh;else c.tsh=v;S.sample=false;paint()};return [["기본",()=>set(null),()=>typeof c.tsh!=="boolean"],["켜기",()=>set(true),()=>c.tsh===true],["끄기",()=>set(false),()=>c.tsh===false]]}},
@@ -3696,13 +3717,13 @@ $("dctl").classList.remove("dmemo","dfx");const box=$("dctl"),all=[{k:"dedit",ty
   box.append(lab,chips)}
 /* ---------- 카드 위 작은 도구 막대 ---------- */
 let ft=null;
-function showFT(field){if(!WIDE.matches){openField(field,false);return}const c=S.cards[cur],h=(c._hits||[]).find(x=>x.f===field);if(!h)return openField(field);ft={field};
+function showFT(field){if(!WIDE.matches){openField(field,false);return}const c=S.cards[cur],h=(c._hits||[]).find(x=>x.f===field);if(!h)return openField(field);if(sheetTab!=="text")showTab("text");ft={field};{const el=$("f-"+field);if(el)el.scrollIntoView({block:"nearest"})}
   const t=$("ftool");t.hidden=false;$("ftFonts").hidden=true;$("ftCols").hidden=true;ftSync();placeFT();draw();hideHint()}
 function placeFT(){if(!ft||$("ftool").classList.contains("docked"))return;const c=S.cards[cur],h=(c._hits||[]).find(x=>x.f===ft.field),t=$("ftool"),pv=$("preview"),st=$("stage");if(!h){hideFT();return}
   const r=pv.getBoundingClientRect(),sr=st.getBoundingClientRect(),k=r.width/W,top=r.top-sr.top+h.y*k,bot=r.top-sr.top+(h.y+h.h)*k,th=t.offsetHeight||96;
   let y=top-th-8;if(y<4)y=Math.min(st.clientHeight-th-4,bot+8);t.style.top=Math.max(4,y)+"px"}
 function hideFT(){if(!ft)return;ft=null;const t=$("ftool");t.hidden=true;if(t.classList.contains("docked")){t.classList.remove("docked");$("stage").append(t)}draw()}
-function ftSync(){if(!ft)return;ftClipSync();
+function ftSync(){if(!ft)return;ftClipSync();fmtOne();
   if(FD()){const d=FD();$("ftWv").textContent=ftGetW();$("ftSv").textContent=ftGetZ()+"%";$("ftFont").hidden=false;for(const b of document.querySelectorAll("#ftool [data-w]"))b.setAttribute("aria-pressed",wholeHas(d.text||"",b.dataset.w));ftPos();
     $("ftTy").hidden=false;$("ftTyL").textContent="이 글";const ls=d.st?(d.st.ls||0):(d.ls||0),lh=d.st?Math.round((1.12+(d.st.lh||0)*0.05)/1.12*100):(d.lh||100),al=d.al||(d.st?"center":"left");
     $("ftLv").textContent="자간 "+Math.round(ls/10)+"%";$("ftHv").textContent="행간 "+lh+"%";for(const b of document.querySelectorAll("#ftTy [data-al]"))b.setAttribute("aria-pressed",al===b.dataset.al);return}
@@ -3811,7 +3832,7 @@ function buildPMap(){const g=$("pgrid");if(!g)return;g.textContent="";
 /* 카드에서 누른 곳에 맞는 편집 창 열기 */
 let qField=null;
 /* 폰: 글자를 누르면 카드 아래에 '입력 칸 + 굵기·크기·정렬·위치 도구'가 한 번에 열림 (키보드는 입력 칸을 누를 때만) */
-function openField(field,focus){if(!WIDE.matches&&S.cards[cur]&&field in S.cards[cur].f){qField=field;ft={field};dockCat="text";dockTool="qedit";renderDock();renderCtl();draw();hideHint();
+function openField(field,focus){if(!WIDE.matches&&S.cards[cur]&&field in S.cards[cur].f){qField=field;ft={field};dockCat="text";dockTool="qedit";renderDock();renderCtl();draw();hideHint();if(focus===true){const el=$("qedit");if(el)el.focus({preventScroll:true})}
     setTimeout(()=>{const el=$("qedit");if(el&&focus!==false){el.focus({preventScroll:true});const n=el.value.length;try{el.setSelectionRange(n,n)}catch(e){}}layoutSoon()},30);return}
   openSheet("text","text");const el=$("f-"+field)||$("f-name")||$("f-title");if(!el)return;
   try{el.focus({preventScroll:true});const n=el.value.length;el.setSelectionRange(n,n)}catch(e){}
@@ -3837,7 +3858,7 @@ addEventListener("keydown",e=>{if(!ft)return;const t=e.target;if(t&&(t.tagName==
   const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d)return;e.preventDefault();
   if(!nudge){if(FD())nudge={deco:1,n:0,key:1};else{const c=S.cards[cur],o=(c.off||{})[ft.field]||{x:0,y:0};nudge={c,f:ft.field,o0:{x:o.x,y:o.y},n:0,key:1}}}const st=e.shiftKey?20:5;nudgeBy(d[0]*st,d[1]*st)});
 addEventListener("keyup",e=>{if(nudge&&nudge.key&&/^Arrow/.test(e.key))nudgeEnd()});
-function textAt(p){const hs=(S.cards[cur]&&S.cards[cur]._hits)||[];for(let i=hs.length-1;i>=0;i--){const h=hs[i];if(p.x>=h.x&&p.x<=h.x+h.w&&p.y>=h.y&&p.y<=h.y+h.h)return h.f}return null}
+function textAt(p){const hs=(S.cards[cur]&&S.cards[cur]._hits)||[];for(let i=hs.length-1;i>=0;i--){const h=hs[i];if(p.x>=h.x&&p.x<=h.x+h.w&&p.y>=h.y&&p.y<=h.y+h.h)return h.f}const g=S.cards[cur]&&S.cards[cur]._gh;return g&&p.x>=g.x&&p.x<=g.x+g.w&&p.y>=g.y-30&&p.y<=g.y+g.h+30?g.f:null}
 try{const t=localStorage.getItem("rr-tab");if(t&&$("tab-"+t))sheetTab=t}catch(e){}
 showTab(sheetTab);
 document.addEventListener("focusin",e=>{if(e.target.closest&&e.target.closest("#decoList")&&$("tab-deco").hidden)openSheet("deco")});
@@ -4070,7 +4091,16 @@ addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.shiftKey&&!e.altKey&
 
 /* ---------- 시작 ---------- */
 S=restore();buildAll();resetHistory();fillOutroPhotos();renderDock();layout();
-hydrate();if(S.sample)showHome();
+hydrate();if(S.sample)showHome();else saveUI("ok");
+/* 브라우저 뒤로 가기: 키트를 나가지 않고 한 화면씩 닫는다 (미리보기 → 게시 준비 → 편집 → 처음 화면) */
+(()=>{const down={edit:showHome,pub:()=>$("pubBack").click(),igv:()=>$("igClose").click()},st=[];let skip=false,homeSeen=!$("home").hidden;
+  /* 편집 화면은 처음 화면을 거쳐 왔을 때만 한 단계로 센다 */
+  const open={edit:()=>homeSeen&&$("home").hidden,pub:()=>!$("pub").hidden,igv:()=>!$("igv").hidden};
+  if($("home").hidden&&history.state&&history.state.rr){homeSeen=true;st.push("edit")}
+  new MutationObserver(()=>{if(!$("home").hidden)homeSeen=true;let n=0;
+    for(const k in open){const on=open[k](),i=st.indexOf(k);if(on&&i<0){st.push(k);history.pushState({rr:k},"")}else if(!on&&i>=0){st.splice(i,1);n++}}
+    if(n){skip=true;history.go(-n)}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:["hidden"]});
+  addEventListener("popstate",()=>{if(skip){skip=false;return}const k=st.pop();if(k)down[k]()})})();
 if(document.fonts&&document.fonts.load){Promise.all([300,400,500,600,700,800].map(w=>document.fonts.load(w+' 40px Pretendard',"가A"))).then(()=>{draw()}).catch(()=>{})}
 (async()=>{const C=window.claude;if(!C||!C.use){initGen(null);return}
   C.use("downloads").then(d=>{downloads=d}).catch(()=>{});

@@ -47,6 +47,14 @@ async function run(name){
     await p.evaluate(()=>showHome());const bk=await get(p,'#homeExport','backup.json');await p.setInputFiles('#importFile',bk);await p.waitForTimeout(1500);t('백업 파일 왕복',await p.evaluate(()=>S.cards.length===6&&!!S.cards[2].slots[0].img));
     for(const k of [0,1,2,3])t('기획 세트 '+(k+1),await p.evaluate(k=>{showHome();openHomeBox('homeSet',true);setShow();document.querySelectorAll('#setGrid button')[k].click();$('setGo').click();return S.cards.length>4&&S.cards[0].type==='cover'&&S.caption.includes('@recordroom.mag')},k));
     await p.evaluate(()=>{applyKit({cards:Array.from({length:21},()=>({type:'body',text:'글'}))});showPub()});t('검수: 20장 초과',/20장까지/.test(await p.textContent('#pubCheckList')));
+    /* 제품 소개 유형: 원고에서 고르기, 제품 카드에서 바꾸기, 글이 길어도 카드 안, 저장 왕복 */
+    const it=await p.evaluate(()=>{const g=msRead('P01. COVER\n표지\n\nP02. PRODUCT\n브랜드: 가나\n제품명: 다라 모자\n가격: 12,000원\n코멘트: 귀까지 덮어요.').pages[1],m=msCard(g,'item');
+      applyKit({cards:[{type:'product',brand:'가',name:'나',price:'1원',comment:'한 줄 <b>평</b>'},{type:'item',brand:'가',name:'긴 이름 '.repeat(14),price:'1원',text:'글 '.repeat(90)}]});$('pub').hidden=true;hideHome();changeType(0,'item');
+      const c=S.cards[0],v=document.createElement('canvas');v.width=W;v.height=H;S.cards[1]._hits=[];render(S.cards[1],v,false,false);const hs=S.cards[1]._hits,d=fromData(JSON.parse(JSON.stringify(toData()))).cards[0];
+      return {m:m.f,left:m.left,f:c.f,deco:c.decos.length,low:Math.max(...hs.map(h=>h.y+h.h)),n:hs.length,back:d.type+d.f.text+d.fx.name.ls}});
+    t('제품 소개: 원고의 코멘트까지 읽기',it.m.brand==='가나'&&it.m.name==='다라 모자'&&it.m.price==='12,000원'&&it.m.text==='귀까지 덮어요.'&&!it.left.length,it);
+    t('제품 소개: 제품 카드에서 바꾸면 코멘트도 옮김',it.f.brand==='가'&&it.f.price==='1원'&&it.f.text==='한 줄 <b>평</b>'&&it.deco===0,it);
+    t('제품 소개: 긴 글도 카드 안, 저장 왕복',it.n===4&&it.low<1350&&it.back==='item한 줄 <b>평</b>-18',it);
     t('PC 화면 오류 없음',!p.errs.length,p.errs);
     /* 처음 쓰는 사람의 흐름: 빈 카드에서 바로 쓰기, 고른 것에 맞는 설정, 저장 표시, 뒤로 가기 */
     const flow=async(q,ph)=>{const n=ph?'폰 ':'PC ',shot=k=>q.screenshot({path:path.join(OUT,name+(ph?'-ph-':'-pc-')+k+'.png')});let fc=0;q.on('filechooser',()=>fc++);

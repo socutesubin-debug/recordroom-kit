@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="1798691913">
+<meta name="rr-build" content="1798692260">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151517">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3049,7 +3049,7 @@ $("reelGo").onclick=async()=>{if(reelBusy)return;const mime=reelMime(),probe=doc
   catch(e){say("reelStatus","영상을 만들지 못했어요. 다시 한 번 눌러 주세요."+(e&&e.message&&e.message!=="empty"?" ("+e.message+")":""),true)}
   finally{reelBusy=false;recording=false;recT=null;for(const c of S.cards)for(const v of cardVids(c))v.pause();$("reelGo").disabled=false;paint();showMedia()}};
 $("reelSave").onclick=async()=>{if(!reelBlob)return;const ext=reelBlob.type.includes("mp4")?"mp4":"webm",name=(S.id||$("kid").value||"recordroom")+"-reel."+ext,file=new File([reelBlob],name,{type:reelBlob.type});
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});say("reelStatus","공유 시트에서 '비디오 저장'을 누르면 사진첩에 들어가요");return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{if((IOS||ANDROID)&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});say("reelStatus","공유 시트에서 '비디오 저장'을 누르면 사진첩에 들어가요");return}}catch(e){if(e&&e.name==="AbortError")return}
   const a=document.createElement("a");a.href=URL.createObjectURL(reelBlob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);say("reelStatus","'"+name+"' 파일로 받았어요")};
 /* ---------- 인스타 미리보기 ---------- */
 function showIg(){const sw=$("igSw"),dots=$("igDots");sw.textContent="";dots.textContent="";

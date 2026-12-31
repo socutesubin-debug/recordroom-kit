@@ -1,6 +1,6 @@
 /* 키트 시험: 원고 읽기, 기획 세트, 검수, 저장, 복원, 백업, MP4. 실행: npm test (브라우저 고르기: BROWSERS=chromium,webkit) */
 import * as pw from 'playwright';
-import fs from 'node:fs';import http from 'node:http';import path from 'node:path';import {fileURLToPath} from 'node:url';
+import fs from 'node:fs';import os from 'node:os';import http from 'node:http';import path from 'node:path';import {fileURLToPath} from 'node:url';
 const HERE=path.dirname(fileURLToPath(import.meta.url)),ROOT=path.dirname(HERE),OUT=path.join(HERE,'out');fs.mkdirSync(OUT,{recursive:true});
 const MIME={'.html':'text/html','.js':'text/javascript','.png':'image/png','.woff2':'font/woff2','.webmanifest':'application/json'};
 const srv=http.createServer((q,r)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html'));if(!f.startsWith(ROOT)){r.writeHead(403);r.end();return}
@@ -12,13 +12,16 @@ let fail=0;
 function mp4(b){const top=[];for(let i=0;i+8<=b.length;){let n=b.readUInt32BE(i);const k=b.toString('latin1',i+4,i+8);if(n===1)n=Number(b.readBigUInt64BE(i+8));top.push(k);if(n<8)break;i+=n}
   const m=b.indexOf('mvhd'),v=b[m+4],ts=b.readUInt32BE(m+(v?24:16)),d=v?Number(b.readBigUInt64BE(m+28)):b.readUInt32BE(m+20);return {top,sec:d/ts,avc:b.includes('avc1'),aac:b.includes('mp4a')}}
 async function run(name){
-  const log=[],t=(n,c,x)=>{if(!c)fail++;log.push((c?'  통과 ':'  실패 ')+n+(c?'':' '+JSON.stringify(x??null)))};
+  const log=[],ctxs=[],t=(n,c,x)=>{if(!c)fail++;log.push((c?'  통과 ':'  실패 ')+n+(c?'':' '+JSON.stringify(x??null)))};
   const b=await (name==='chrome'?pw.chromium.launch({channel:'chrome'}):pw[name].launch(process.env.CHROME&&name==='chromium'?{executablePath:process.env.CHROME,args:['--no-sandbox']}:{}));
-  const open=async o=>{const c=await b.newContext({acceptDownloads:true,serviceWorkers:'block',...o}),p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('dialog',d=>d.accept());
+  const open=async o=>{const op={acceptDownloads:true,serviceWorkers:'block',...o};
+    /* WebKit은 임시 창에서 사진(Blob)을 IndexedDB에 못 넣는다. 실제 사파리처럼 저장 공간이 있는 창으로 연다 */
+    const c=name==='webkit'?await pw.webkit.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(),'rr-')),op):await b.newContext(op),p=await c.newPage();ctxs.push(c);
+    await p.addInitScript(()=>{try{Object.defineProperty(Navigator.prototype,'canShare',{value:()=>false,configurable:true})}catch(e){}});p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));p.on('dialog',d=>d.accept());
     await p.route('**/jszip.min.js',r=>r.fulfill({path:zipJs,contentType:'text/javascript'}));await p.route(/fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr\.net/,r=>r.abort());
     await p.goto(URL_);await p.waitForFunction(()=>typeof S!=='undefined'&&S&&S.cards&&S.cards.length);await p.waitForTimeout(500);return p};
   const paste=async(p,x)=>{await p.evaluate(()=>{showHome();openHomeBox('homeCode',true)});await p.fill('#homeCodeIn',x);await p.click('#homeCodeGo')};
-  const get=async(p,sel,file)=>{const [d]=await Promise.all([p.waitForEvent('download',{timeout:90000}),p.evaluate(s=>{document.querySelector(s).click()},sel)]);const f=path.join(OUT,name+'-'+file);await d.saveAs(f);return f};
+  const get=async(p,sel,file)=>{const [d]=await Promise.all([p.waitForEvent('download',{timeout:45000}),p.evaluate(s=>{document.querySelector(s).click()},sel)]);const f=path.join(OUT,name+'-'+file);await d.saveAs(f);return f};
   try{
     const p=await open({viewport:{width:1440,height:1000}});
     await paste(p,draft);t('원고를 카드 6장으로 읽기',await p.evaluate(()=>MSD&&MSD.pages.length===6));
@@ -31,7 +34,7 @@ async function run(name){
     t('맞춤법용 글 모으기',await p.evaluate(()=>{const x=allText();return x.includes('골라 봐요')&&x.includes('#a')}));
     t('ZIP 저장',fs.statSync(await get(p,'#saveZip','all.zip')).size>10000);
     await p.waitForTimeout(1800);await p.reload();await p.waitForTimeout(1500);
-    t('새로고침 뒤 복원',await p.evaluate(()=>S.cards.length===6&&!!S.cards[0].img&&!!S.cards[1].slots[1].img));
+    t('새로고침 뒤 복원',await p.evaluate(()=>S.cards.length===6&&!!S.cards[0].img&&!!S.cards[1].slots[1].img),await p.evaluate(()=>[S.cards.length,!!S.cards[0].img,!!S.cards[1].slots?.[1]?.img]));
     await p.evaluate(()=>showHome());const bk=await get(p,'#homeExport','backup.json');await p.setInputFiles('#importFile',bk);await p.waitForTimeout(1500);t('백업 파일 왕복',await p.evaluate(()=>S.cards.length===6&&!!S.cards[2].slots[0].img));
     for(const k of [0,1,2,3])t('기획 세트 '+(k+1),await p.evaluate(k=>{showHome();openHomeBox('homeSet',true);setShow();document.querySelectorAll('#setGrid button')[k].click();$('setGo').click();return S.cards.length>4&&S.cards[0].type==='cover'&&S.caption.includes('@recordroom.mag')},k));
     await p.evaluate(()=>{applyKit({cards:Array.from({length:21},()=>({type:'body',text:'글'}))});showPub()});t('검수: 20장 초과',/20장까지/.test(await p.textContent('#pubCheckList')));
@@ -56,5 +59,5 @@ async function run(name){
     for(const k of ['photo','text','deco','card'])await m.click(`.tabs button[data-tab=${k}]`);await m.screenshot({path:path.join(OUT,name+'-phone.png')});
     t('폰 화면 오류 없음',!m.errs.length,m.errs);
   }catch(e){fail++;log.push('  실패 멈춤: '+e.message)}
-  await b.close();return name+'\n'+log.join('\n')}
+  for(const c of ctxs)await c.close().catch(()=>{});await b.close();return name+'\n'+log.join('\n')}
 const res=await Promise.all((process.env.BROWSERS||'chromium').split(',').map(run));console.log(res.join('\n'));console.log(fail?`실패 ${fail}개`:'모두 통과');process.exit(fail?1:0);

@@ -1,0 +1,7 @@
+{
+  "name": "recordroom-kit",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node tests/kit.test.mjs" },
+  "devDependencies": { "jszip": "3.10.1", "playwright": "1.66.1" }
+}

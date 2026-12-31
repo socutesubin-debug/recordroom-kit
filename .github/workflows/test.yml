@@ -1,0 +1,33 @@
+name: 키트 시험
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: 크로미움, os: ubuntu-latest, browsers: chromium, install: chromium }
+          - { name: 맥 크롬과 사파리 엔진, os: macos-latest, browsers: "chrome,webkit", install: webkit }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps ${{ matrix.install }}
+      - run: npm test
+        env: { BROWSERS: "${{ matrix.browsers }}" }
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: "result-${{ matrix.os }}", path: tests/out }

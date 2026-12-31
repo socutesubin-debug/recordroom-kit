@@ -60,7 +60,20 @@
 - 누끼 모델: [IS-Net](https://github.com/xuebinqin/DIS) general-use (Apache-2.0 코드). 용량을 줄이려고 가중치를 8비트로 다시 저장한 `models/isnet-w8.onnx`를 쓴다. 자세한 내용은 `models/ISNET-LICENSE.txt`.
 - 실행 엔진: [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) 1.22.0 (jsDelivr에서 불러옴, MIT License).
 - 글꼴: [Pretendard](https://github.com/orioncactus/pretendard) (SIL Open Font License), Google Fonts.
+- MP4 만들기: [Mediabunny](https://github.com/Vanilagy/mediabunny) 1.66.8 (MPL-2.0). 고치지 않고 쓰는 부분만 묶은 `lib/mediabunny.min.js`이며 라이선스 전문은 `lib/MEDIABUNNY-LICENSE.txt`.
 - 묶음 저장: [JSZip](https://github.com/Stuk/jszip) 3.10.1.
+
+## 영상 저장
+
+릴스와 움직이는 카드는 Mediabunny로 한 장면씩 그려 H.264 MP4로 만든다(`mp4Out`, `cardMp4`). 브라우저가 못 만들거나 기기가 느리면 예전 화면 녹화 방식으로 넘어간다.
+
+## 맞춤법
+
+게시 준비의 [맞춤법 검사기 열기]는 카드 글과 캡션을 복사하고 바른한글 검사기를 연다. 이 검사기의 무료 사용은 개인·비상업용이라 키트에서 자동으로 글을 보내지 않는다.
+
+## 시험
+
+`npm install` 뒤 `npm test`. main에 올리거나 PR을 만들면 GitHub Actions가 크로미움, 맥 크롬, 사파리 엔진(WebKit)에서 같은 시험을 돌린다. 시험이 실패해도 Pages 배포는 막지 않는다.
 
 ## 고칠 때
 

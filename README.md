@@ -69,6 +69,10 @@
 - 고른 글 모두에 글꼴, 굵기, 크기, 행간, 자간, 정렬, 색, 그림자가 같이 들어간다. 값이 서로 다르면 "여러 값"으로 보이고, −·+와 방향키는 각자 값에서 같은 만큼 바꾼다.
 - 카드 글은 칸별 `c.fx`·`c.fw`·`c.fs`에, 흰 박스·배지·말풍선 글자색은 요소의 `xc`에 저장한다. 읽고 쓰는 곳은 `index.html`의 `TP`.
 
+## 번호 스티커
+
+[꾸미기] > [번호 스티커]. 처음엔 1, 다시 누르면 마지막 번호의 모양을 이어받아 다음 번호가 옆에 놓인다. 번호 칸에는 숫자나 글자를 직접 쓴다. 요소 종류는 `num`, 원 색은 `nb`, 숫자 색은 `xc`.
+
 ## 화면 배치
 
 폭 900px 이상에서는 왼쪽에 분류와 도구, 가운데에 카드, 오른쪽에 조절 창이 놓인다. 그보다 좁으면 도구가 아래에 놓인다.
@@ -78,7 +82,7 @@
 - AI 모델: [MI-GAN](https://github.com/Picsart-AI-Research/MI-GAN) (Picsart AI Research, MIT License). `models/migan.onnx`는 [andraniksargsyan/migan](https://huggingface.co/andraniksargsyan/migan)의 공개 파일이며 라이선스 전문은 `models/MIGAN-LICENSE.txt`.
 - 누끼 모델: [IS-Net](https://github.com/xuebinqin/DIS) general-use (Apache-2.0 코드). 용량을 줄이려고 가중치를 8비트로 다시 저장한 `models/isnet-w8.onnx`를 쓴다. 자세한 내용은 `models/ISNET-LICENSE.txt`.
 - 실행 엔진: [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) 1.22.0 (jsDelivr에서 불러옴, MIT License).
-- 글꼴: [Pretendard](https://github.com/orioncactus/pretendard) (SIL Open Font License), Google Fonts.
+- 글꼴: [Pretendard](https://github.com/orioncactus/pretendard) (SIL Open Font License), 번호 스티커 숫자 [Martian Mono](https://github.com/evilmartians/mono) (SIL Open Font License, 전문은 `fonts/MartianMono-LICENSE.txt`), Google Fonts.
 - MP4 만들기: [Mediabunny](https://github.com/Vanilagy/mediabunny) 1.66.8 (MPL-2.0). 고치지 않고 쓰는 부분만 묶은 `lib/mediabunny.min.js`이며 라이선스 전문은 `lib/MEDIABUNNY-LICENSE.txt`.
 - 묶음 저장: [JSZip](https://github.com/Stuk/jszip) 3.10.1.
 

@@ -2,7 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="rr-build" content="1798692260">
+<meta name="rr-build" content="1798693955">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151517">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -181,6 +181,16 @@ h2 small{display:block;font-weight:500;margin-top:2px}
 .fcols .fcm{width:100%;display:flex}.fcols .fcm button{flex:1;min-height:34px}
 .fcols{display:flex;flex-wrap:wrap;gap:6px;padding:6px 2px 2px;align-items:center}.fcols .fct{width:100%;font-size:12px;color:var(--muted)}.fcols button.sw{width:34px;height:34px;min-height:0;border-radius:50%;border:2px solid rgba(255,255,255,.25);padding:0}.fcols button.tx{min-height:34px;padding:0 12px;border-radius:999px;font-size:13px}
 .igv{background:#fff;color:#0f0f0f;font-family:-apple-system,"Pretendard",sans-serif}.igTop{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:calc(env(safe-area-inset-top) + 6px) 8px 6px;border-bottom:1px solid #efefef;text-align:center;font-size:16px}
+.igBody{flex:1;min-height:0;display:flex;justify-content:center}.igPhone{width:100%;min-width:0;display:flex;flex-direction:column;background:#fff}.igLab{display:none}
+.igTabs{display:flex;justify-content:center;gap:4px;justify-self:center;background:#efefef;border-radius:9px;padding:3px}.igTabs button{border:0;background:none;color:#555;font-size:14px;font-weight:600;min-height:34px;padding:0 16px;border-radius:7px}.igTabs button[aria-pressed=true]{background:#fff;color:#0f0f0f}
+.igv:not([data-v=profile]) #igProf,.igv[data-v=profile] #igPost{display:none}
+.igNav{position:absolute;top:50%;translate:0 -50%;width:32px;height:32px;min-height:0;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.85);color:#0f0f0f;font-size:18px;line-height:1;display:none;place-items:center}#igPrevB{left:10px}#igNextB{right:10px}@media (hover:hover){.igNav:not([hidden]){display:grid}}
+.igPH{display:flex;align-items:center;gap:16px;padding:16px 14px}.igPH .igAv{width:72px;height:72px;font-size:22px}.igPH b{display:block;font-size:16px}.igPH span{font-size:13px;color:#737373}
+.igGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;border-top:1px solid #efefef;padding-top:2px}.igGrid>*{position:relative;aspect-ratio:3/4;background:#efefef;overflow:hidden}.igGrid img,.igGrid canvas{width:100%;height:100%;object-fit:cover;display:block}.igGrid svg{position:absolute;top:7px;right:7px;width:18px;height:18px;fill:#fff;filter:drop-shadow(0 0 2px rgba(0,0,0,.4))}
+.igPast{padding:14px;display:flex;flex-direction:column;gap:10px}.igPast p{margin:0;font-size:13px;color:#737373;line-height:1.5}.igPast div{display:flex;gap:8px}.igPast button{border:0;border-radius:8px;background:#efefef;color:#0f0f0f;font-weight:600;font-size:14px;min-height:40px;padding:0 14px}
+@media (min-width:900px){.igv{background:#1b1b1f}.igv .igTop{background:#17171A;color:#F2F2F4;border-color:#2A2A30}.igv .igX{color:#F2F2F4}.igTabs{display:none}.igBody{gap:48px;align-items:center;padding:20px}
+  .igv #igPost,.igv #igProf{display:flex!important;width:390px;height:min(100%,844px);border-radius:28px;overflow:hidden}.igLab{display:block;flex:none;text-align:center;font-size:14px;padding:13px 0 9px;border-bottom:1px solid #efefef}.igTopT{display:inline!important}}
+.igTopT{display:none}
 .igX{background:none;border:0;color:#0f0f0f;font-size:20px;min-height:40px}.igScroll{flex:1;overflow-y:auto;padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
 .igHead{display:flex;align-items:center;gap:10px;padding:10px 12px}.igAv{width:32px;height:32px;border-radius:50%;background:#111;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #d62976}.igName{font-weight:600;font-size:14px}.igMore{margin-left:auto;font-weight:700}
 .igMedia{position:relative}.igSw{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.igSw::-webkit-scrollbar{display:none}.igSw canvas{flex:0 0 100%;width:100%;aspect-ratio:4/5;scroll-snap-align:center;display:block}
@@ -339,7 +349,7 @@ ul.check{margin:0;padding-left:18px;color:var(--warn);font-size:13.5px}
     <span class="spacer"></span>
     <button class="iconBtn" id="undoBtn" aria-label="되돌리기" title="되돌리기 (Ctrl+Z)" disabled><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <button class="iconBtn" id="redoBtn" aria-label="다시 하기" title="다시 하기 (Ctrl+Shift+Z)" disabled><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
-    <button class="iconBtn" id="igBtn" aria-label="인스타 미리보기" title="인스타 미리보기"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button class="iconBtn" id="igBtn" aria-label="올린 모습 미리보기" title="올린 모습 미리보기"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
     <button class="primary" id="pubBtn">게시 준비</button>
   </header>
 
@@ -563,7 +573,7 @@ ul.check{margin:0;padding-left:18px;color:var(--warn);font-size:13.5px}
     <div class="dots" id="dots"></div>
     <div class="group pubActions">
       <button class="primary big" id="pubGo">사진첩에 저장 + 캡션 복사<small>저장이 끝나면 인스타그램을 열 수 있어요</small></button>
-      <div class="row"><button id="openIg" hidden>인스타그램 열기</button><button id="saveOne">지금 보는 카드만 저장</button></div>
+      <div class="row"><button id="openIg" hidden>인스타그램 열기</button><button id="igPub">올린 모습 미리보기</button><button id="saveOne">지금 보는 카드만 저장</button></div>
       <p class="status" id="saveStatus"></p>
       <button class="primary" id="shareNow" hidden>사진첩에 저장하기</button>
       <button id="reelBtn" aria-expanded="false">짧은 릴스 영상으로 내보내기</button>
@@ -597,13 +607,18 @@ ul.check{margin:0;padding-left:18px;color:var(--warn);font-size:13.5px}
   </div>
 </div>
 <div class="overlay igv" id="igv" role="dialog" aria-label="인스타 미리보기" hidden>
-  <div class="igTop"><button class="igX" id="igClose" aria-label="닫기">✕</button><b>게시물</b><span></span></div>
-  <div class="igScroll">
+  <div class="igTop"><button class="igX" id="igClose" aria-label="닫기">✕</button><div><b class="igTopT">올린 모습 미리보기</b><div class="igTabs" id="igTabs"><button data-v="post" aria-pressed="true">게시물</button><button data-v="profile" aria-pressed="false">프로필</button></div></div><span></span></div>
+  <div class="igBody"><section class="igPhone" id="igPost" aria-label="게시물"><b class="igLab">게시물</b><div class="igScroll">
     <div class="igHead"><span class="igAv">RR</span><span class="igName">recordroom.mag</span><span class="igMore">···</span></div>
-    <div class="igMedia"><div class="igSw" id="igSw"></div><span class="igCnt" id="igCnt"></span></div>
+    <div class="igMedia"><div class="igSw" id="igSw"></div><span class="igCnt" id="igCnt"></span><button class="igNav" id="igPrevB" aria-label="이전 장">‹</button><button class="igNav" id="igNextB" aria-label="다음 장">›</button></div>
     <div class="igAct"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.2-8.6C1.3 8.4 3.2 5 6.6 5c2 0 3.4 1.1 4.4 2.6C12 6.1 13.4 5 15.4 5c3.4 0 5.3 3.4 3.8 6.4C19 15.6 12 20 12 20z"/></svg><svg viewBox="0 0 24 24"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.4 7.6L3.5 20.5l1.4-4.6a8.5 8.5 0 1 1 15.6-4.4z"/></svg><svg viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4 18-7z"/></svg><span class="igDots" id="igDots"></span><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-5-6 5z"/></svg></div>
-    <div class="igTxt"><b>좋아요 1,024개</b><p class="igCap" id="igCap"></p><p class="igDate">방금 전</p></div>
-  </div>
+    <div class="igTxt"><p class="igCap" id="igCap"></p><p class="igDate">방금 전</p></div>
+  </div></section>
+  <section class="igPhone" id="igProf" aria-label="프로필"><b class="igLab">프로필</b><div class="igScroll">
+    <div class="igPH"><span class="igAv" style="color:#fff">RR</span><div><b>recordroom.mag</b><span>새 게시물이 맨 앞에 놓여요</span></div></div>
+    <div class="igGrid" id="igGrid"></div>
+    <div class="igPast"><p id="igPastMsg"></p><div><button id="igPastAdd">지난 표지 넣기</button><button id="igPastClear" hidden>비우기</button></div><input type="file" id="igPastIn" accept="image/*" multiple hidden></div>
+  </div></section></div>
 </div>
 <div class="updBar" id="updBar" hidden role="status"><span>새 버전이 나왔어요</span><button id="updGo">지금 업데이트</button><button class="ghost" id="updLater" aria-label="나중에">나중에</button></div>
 <div class="overlay" id="home" role="dialog" aria-label="시작" hidden>
@@ -3052,6 +3067,29 @@ $("reelSave").onclick=async()=>{if(!reelBlob)return;const ext=reelBlob.type.incl
   try{if((IOS||ANDROID)&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});say("reelStatus","공유 시트에서 '비디오 저장'을 누르면 사진첩에 들어가요");return}}catch(e){if(e&&e.name==="AbortError")return}
   const a=document.createElement("a");a.href=URL.createObjectURL(reelBlob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);say("reelStatus","'"+name+"' 파일로 받았어요")};
 /* ---------- 인스타 미리보기 ---------- */
+let igIdx=0;
+/* 보기: 폰은 게시물·프로필을 번갈아, 컴퓨터는 폰 모양 두 개로 나란히 */
+function igView(v){$("igv").dataset.v=v;for(const b of $("igTabs").children)b.setAttribute("aria-pressed",b.dataset.v===v);const i=igIdx;if(v==="post")requestAnimationFrame(()=>igGo(i,true))}
+function igGo(i,now){const sw=$("igSw");i=Math.max(0,Math.min(sw.children.length-1,i));sw.scrollTo({left:sw.clientWidth*i,behavior:now?"instant":"smooth"})}
+/* 프로필 격자: 맨 앞은 지금 표지(3:4로 잘림), 그 뒤는 직접 넣은 지난 표지. 없으면 키트의 최근 작업 표지를 쓴다 */
+const IG_PAST=11;let igUrls=[];
+async function igGrid(){const g=$("igGrid"),cv=document.createElement("canvas"),full=document.createElement("canvas");full.width=W;full.height=H;render(S.cards[0],full,false,false);cv.width=360;cv.height=480;const x=cv.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(full,GRID_X,0,W-GRID_X*2,H,0,0,360,480);
+  let past=[],own=false;try{past=(await kv.get("igPast"))||[];own=past.length>0;if(!own)past=((await kv.get("projIndex"))||[]).filter(r=>r.pid!==S.pid&&r.thumb).slice(0,IG_PAST).map(r=>r.thumb)}catch(e){}
+  for(const u of igUrls)URL.revokeObjectURL(u);igUrls=[];g.textContent="";const cell=(el,multi)=>{const d=document.createElement("div");if(el)d.append(el);if(multi)d.insertAdjacentHTML("beforeend",'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h11a2 2 0 0 1 2 2v11h-2V5H8z"/><rect x="3" y="7" width="14" height="14" rx="2"/></svg>');g.append(d)};
+  cv.setAttribute("role","img");cv.setAttribute("aria-label","새 게시물 표지");cell(cv,S.cards.length>1);
+  for(const p of past){const im=document.createElement("img");let u=p;if(p instanceof Blob){u=URL.createObjectURL(p);igUrls.push(u)}im.src=u;im.alt="지난 게시물 표지";cell(im)}
+  while(g.children.length<9||g.children.length%3)cell();
+  $("igPastClear").hidden=!own;$("igPastMsg").textContent=own?"직접 넣은 지난 표지 "+past.length+"장과 함께 보여 줘요. 이 기기에만 보관해요.":(past.length?"뒤쪽은 키트의 최근 작업이에요. ":"")+"실제 프로필처럼 보려면 이미 올린 게시물의 표지를 최근 것부터 넣어 주세요."}
+$("igTabs").onclick=e=>{const b=e.target.closest("button");if(b)igView(b.dataset.v)};
+$("igPrevB").onclick=()=>igGo(igIdx-1);$("igNextB").onclick=()=>igGo(igIdx+1);
+$("igPastAdd").onclick=()=>$("igPastIn").click();
+$("igPastClear").onclick=async()=>{try{await kv.del("igPast")}catch(e){}igGrid()};
+$("igPastIn").onchange=async e=>{const fs=[...e.target.files].slice(0,IG_PAST),n=e.target.files.length,out=[];e.target.value="";let bad=0;
+  for(const f of fs){try{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const c=document.createElement("canvas");c.width=360;c.height=480;const k=Math.max(360/im.naturalWidth,480/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k,x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(im,(360-w)/2,(480-h)/2,w,h);URL.revokeObjectURL(u);out.push(await new Promise(r=>c.toBlob(r,"image/jpeg",.85)))}catch(x){bad++}}
+  let kept=true;if(out.length)try{await kv.set("igPast",out)}catch(x){kept=false}await igGrid();
+  if(!kept)$("igPastMsg").textContent="이 브라우저에는 사진을 보관할 수 없어요.";else if(bad)$("igPastMsg").textContent="사진 "+bad+"장을 읽지 못했어요. JPG나 PNG로 다시 넣어 주세요.";else if(n>IG_PAST)$("igPastMsg").textContent="앞에서부터 "+IG_PAST+"장만 넣었어요."};
+$("igPub").onclick=showIg;
+addEventListener("keydown",e=>{if($("igv").hidden)return;if(e.key==="ArrowLeft")igGo(igIdx-1);else if(e.key==="ArrowRight")igGo(igIdx+1);else if(e.key==="Escape")$("igClose").click();else return;e.preventDefault();e.stopImmediatePropagation()},true);
 function showIg(){const sw=$("igSw"),dots=$("igDots");sw.textContent="";dots.textContent="";
   S.cards.forEach(c=>{const cv=document.createElement("canvas");cv.width=W;cv.height=H;render(c,cv,false,false);sw.append(cv);dots.append(document.createElement("i"))});
   render(S.cards[cur],$("preview"),false,true);
@@ -3059,10 +3097,10 @@ function showIg(){const sw=$("igSw"),dots=$("igDots");sw.textContent="";dots.tex
   if(cap){const lines=cap.split("\n"),short=lines.length>2||cap.length>90;const body=document.createTextNode(short?(lines.slice(0,2).join("\n").slice(0,90).replace(/[.\s…]+$/,"")+"… "):cap);cp.append(body);
     if(short){const m=document.createElement("span");m.className="more";m.textContent="더 보기";m.onclick=()=>{body.textContent=cap;m.remove()};cp.append(m)}}
   else{const e=document.createElement("span");e.className="more";e.textContent="(캡션이 아직 비어 있어요)";cp.append(e)}
-  $("igv").hidden=false;requestAnimationFrame(()=>{sw.scrollLeft=sw.clientWidth*cur;igDots()})}
-function igDots(){const sw=$("igSw"),n=sw.children.length,i=Math.round(sw.scrollLeft/Math.max(1,sw.clientWidth));[...$("igDots").children].forEach((d,j)=>d.className=j===i?"on":"");$("igCnt").textContent=(i+1)+"/"+n;$("igCnt").hidden=n<2;$("igDots").hidden=n<2}
+  igIdx=cur;igView("post");igGrid();$("igv").hidden=false;requestAnimationFrame(()=>{sw.scrollLeft=sw.clientWidth*cur;igDots()})}
+function igDots(){const sw=$("igSw"),n=sw.children.length;if(!sw.clientWidth)return;const i=igIdx=Math.round(sw.scrollLeft/sw.clientWidth);$("igPrevB").hidden=i<1;$("igNextB").hidden=i>=n-1;[...$("igDots").children].forEach((d,j)=>d.className=j===i?"on":"");$("igCnt").textContent=(i+1)+"/"+n;$("igCnt").hidden=n<2;$("igDots").hidden=n<2}
 $("igSw").addEventListener("scroll",()=>requestAnimationFrame(igDots),{passive:true});
-$("igBtn").onclick=showIg;$("igClose").onclick=()=>{const sw=$("igSw"),i=Math.round(sw.scrollLeft/Math.max(1,sw.clientWidth));$("igv").hidden=true;if(S.cards[i]&&i!==cur){cur=i;sel=-1;buildAll()}layout()};
+$("igBtn").onclick=showIg;$("igClose").onclick=()=>{const i=igIdx;$("igv").hidden=true;if(S.cards[i]&&i!==cur){cur=i;sel=-1;buildAll()}layout()};
 $("pubBtn").onclick=showPub;$("pubBack").onclick=()=>{$("pub").hidden=true;buildAll();layout()};
 $("pubGo").onclick=async()=>{if(S.caption.trim())try{await navigator.clipboard.writeText(S.caption);say("capStatus","캡션을 복사했어요. 인스타그램에서 붙여넣기 하세요.")}catch(e){say("capStatus","캡션 자동 복사가 막혀 있어요. 아래 '캡션 복사'를 눌러 주세요.",true)}
   await $("saveAll").onclick();$("openIg").hidden=false};

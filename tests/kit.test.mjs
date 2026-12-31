@@ -33,6 +33,15 @@ async function run(name){
     const L=await p.textContent('#pubCheckList');t('검수: 해시태그 수·중복·출처',/해시태그가 7개/.test(L)&&/두 번/.test(L)&&/출처/.test(L),L);
     t('맞춤법용 글 모으기',await p.evaluate(()=>{const x=allText();return x.includes('골라 봐요')&&x.includes('#a')}));
     t('ZIP 저장',fs.statSync(await get(p,'#saveZip','all.zip')).size>10000);
+    /* 올린 모습 미리보기: 게시 준비에서 열고, 넘기고, 지난 표지를 넣는다 */
+    const png=Buffer.from(await p.evaluate(()=>{const c=document.createElement('canvas');c.width=108;c.height=135;const x=c.getContext('2d');x.fillStyle='#00f';x.fillRect(0,0,108,135);return c.toDataURL('image/png').split(',')[1]}),'base64');
+    await p.click('#igPub');await p.waitForTimeout(500);
+    t('미리보기: PC에서 폰 크기로 나란히',await p.evaluate(()=>{const a=$('igPost').getBoundingClientRect(),b=$('igProf').getBoundingClientRect();return a.width===390&&b.width===390&&b.left>a.right&&a.bottom<=innerHeight}));
+    await p.click('#igNextB');await p.waitForTimeout(900);t('미리보기: 다음 장',/^2\/6/.test(await p.textContent('#igCnt')),await p.textContent('#igCnt'));
+    await p.setInputFiles('#igPastIn',[1,2].map(i=>({name:i+'.png',mimeType:'image/png',buffer:png})));await p.waitForFunction(()=>!$('igPastClear').hidden,null,{timeout:8000});await p.waitForTimeout(300);
+    const cells=()=>p.evaluate(()=>[...$('igGrid').children].map(d=>{const e=d.querySelector('canvas,img');if(!e)return '';const c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');x.drawImage(e,0,0,1,1);const q=x.getImageData(0,0,1,1).data;return e.tagName+(q[2]>200?'파랑':'')}));
+    const G=await cells();t('미리보기: 새 표지가 맨 앞, 지난 표지가 뒤',G.length===9&&G[0]==='CANVAS'&&G[1]==='IMG파랑'&&G[2]==='IMG파랑'&&!G[3],G);
+    await p.screenshot({path:path.join(OUT,name+'-preview.png')});await p.keyboard.press('Escape');t('미리보기: Esc로 닫고 게시 준비로',await p.evaluate(()=>$('igv').hidden&&!$('pub').hidden));
     await p.waitForTimeout(1800);await p.reload();await p.waitForTimeout(1500);
     t('새로고침 뒤 복원',await p.evaluate(()=>S.cards.length===6&&!!S.cards[0].img&&!!S.cards[1].slots[1].img),await p.evaluate(()=>[S.cards.length,!!S.cards[0].img,!!S.cards[1].slots?.[1]?.img]));
     await p.evaluate(()=>showHome());const bk=await get(p,'#homeExport','backup.json');await p.setInputFiles('#importFile',bk);await p.waitForTimeout(1500);t('백업 파일 왕복',await p.evaluate(()=>S.cards.length===6&&!!S.cards[2].slots[0].img));
@@ -57,6 +66,10 @@ async function run(name){
     await paste(m,draft);await m.click('#msGo');await m.waitForTimeout(400);
     t('폰: 가로로 넘치지 않음',await m.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     for(const k of ['photo','text','deco','card'])await m.click(`.tabs button[data-tab=${k}]`);await m.screenshot({path:path.join(OUT,name+'-phone.png')});
+    await m.click('#igBtn');await m.waitForTimeout(400);await m.evaluate(()=>igGo(2,true));await m.waitForTimeout(300);await m.click('#igTabs [data-v=profile]');await m.waitForTimeout(300);
+    const pr=await m.evaluate(()=>!!$('igGrid').offsetWidth&&!$('igPost').offsetWidth);await m.click('#igTabs [data-v=post]');await m.waitForTimeout(400);
+    t('폰 미리보기: 프로필을 보고 와도 보던 장 그대로',pr&&/^3\/6/.test(await m.textContent('#igCnt')),await m.textContent('#igCnt'));
+    await m.click('#igClose');t('폰 미리보기: 닫으면 그 장으로',await m.evaluate(()=>cur===2));
     t('폰 화면 오류 없음',!m.errs.length,m.errs);
   }catch(e){fail++;log.push('  실패 멈춤: '+e.message)}
   for(const c of ctxs)await c.close().catch(()=>{});await b.close();return name+'\n'+log.join('\n')}

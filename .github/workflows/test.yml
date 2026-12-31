@@ -18,14 +18,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: 크로미움, os: ubuntu-latest, browsers: chromium, install: chromium }
+          - { name: 리눅스 크롬, os: ubuntu-latest, browsers: chrome }
           - { name: 맥 크롬과 사파리 엔진, os: macos-latest, browsers: "chrome,webkit", install: webkit }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - run: npm install --no-audit --no-fund
-      - run: npx playwright install --with-deps ${{ matrix.install }}
+      - if: matrix.install
+        run: npx playwright install ${{ matrix.install }}
       - run: npm test
         env: { BROWSERS: "${{ matrix.browsers }}" }
       - uses: actions/upload-artifact@v4

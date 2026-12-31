@@ -73,7 +73,7 @@
 
 ## 시험
 
-`npm install` 뒤 `npm test`. main에 올리거나 PR을 만들면 GitHub Actions가 크로미움, 맥 크롬, 사파리 엔진(WebKit)에서 같은 시험을 돌린다. 시험이 실패해도 Pages 배포는 막지 않는다.
+`npm install` 뒤 `npm test`. main에 올리거나 PR을 만들면 GitHub Actions가 리눅스 크롬, 맥 크롬, 사파리 엔진(WebKit)에서 같은 시험을 돌린다. 시험이 실패해도 Pages 배포는 막지 않는다.
 
 ## 고칠 때
 
